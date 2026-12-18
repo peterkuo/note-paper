@@ -1,6 +1,6 @@
 # webNotePaper
 
-[Open the local preview](http://127.0.0.1:4319/) after starting the server below, or open [offline.html](offline.html) directly in a browser. There is no public site yet.
+**[Open webNotePaper](https://peterkuo.github.io/webNotePaper/)**
 
 One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, and desktop browsers.
 
@@ -12,7 +12,7 @@ One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, 
 
 ## Privacy
 
-Strokes live in page memory only. The app never uploads them or includes them in downloads. The browser can cache the blank app and remember your language choice. Any notes created by the earlier text prototype are left untouched. No analytics are enabled.
+Strokes live in page memory only. The app never uploads them or includes them in downloads. The browser can cache the blank app and remember your language choice. Any notes created by the earlier text prototype are left untouched. No analytics are enabled. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
 ## Offline use and languages
 
@@ -34,9 +34,9 @@ node --test tools/verify.mjs
 node tools/preview.mjs 4319
 ```
 
-Regenerate the icons after artwork changes and the offline file after editing the HTML, CSS, scripts, translations, version or license. Commit the generated files with their sources. The local server binds to 127.0.0.1. Use a fresh port for development if a previous service worker is still serving the same release.
+[Open the local preview](http://127.0.0.1:4319/). Regenerate the icons after artwork changes and the offline file after editing the HTML, CSS, scripts, translations, version or license. Commit the generated files with their sources. The local server binds to 127.0.0.1. Use a fresh port for development if a previous service worker is still serving the same release.
 
-For an authorized release, confirm the GitHub repository and Pages settings, then run `node tools/publish.mjs` on clean `main` with the confirmed origin. The script versions, builds, tests, pushes and checks the remote commit. Verify Pages deployment and the online app separately.
+GitHub Pages serves the root of `main`. The [sitemap](https://peterkuo.github.io/webNotePaper/sitemap.xml) includes the automatic entry and all 18 language links. For an authorized release, confirm the GitHub repository and Pages settings, then run `node tools/publish.mjs` on clean `main` with the confirmed origin. The script versions, builds, tests, pushes and checks the remote commit. Verify Pages deployment and the online app separately.
 
 ## Author and license
 

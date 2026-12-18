@@ -1,6 +1,6 @@
 # webNotePaper 接手紀錄
 
-2026-12-18。本機 main，v001 尚未發布，沒有遠端。先讀 [AGENTS.md](../AGENTS.md)、[README](../README.md) 和 [權利清單](RIGHTS.md)。從相鄰 webapp-kit 建立獨立專案，未改 webTimer。本次為產品設計修正，無新增通用偏好。
+2026-12-18。首次發布版本 v001，main。先讀 [AGENTS.md](../AGENTS.md)、[README](../README.md) 和 [權利清單](RIGHTS.md)。從相鄰 webapp-kit 建立獨立專案，未改 webTimer。本次為產品設計修正，無新增通用偏好。
 
 ## 已確認的操作
 
@@ -12,11 +12,13 @@
 
 ## 本機驗證
 
-- Node 24 通過 8 項，含單檔與授權、語言、快捷鍵、圖示、筆寬、點與線、觸控取消、多指、重繪、不保存與清空後再寫。
+- Node 24 通過 9 項，含單檔與授權、語言、快捷鍵、圖示、筆寬、點與線、觸控取消、多指、重繪、不保存、清空後再寫及網站地圖對應。
 - Windows 無頭 Edge 以 Playwright 臨時測試，模擬觸控、雙指、滑鼠、橫直切換與重整，驗證畫布像素、紙面縮放比例、語言切換、瀏覽器重整、垃圾桶取消與確認、清空後旋轉與再寫、離線快取。確認手寫未寫入 localStorage。模擬雙指後首個點擊曾被瀏覽器略過，問號補上主要觸控指標放開時的處理。
 - 320×568、360×800、390×844、768×1024、800×1280 和對應橫向，18 語系與自動模式逐一檢查視窗與說明寬度、左右按鈕位置和語言選單順序。Ctrl+S 與問號下載比對建置結果一致，將檔案放到空目錄以新離線環境從 file:// 開啟，測手寫、語言、授權與重整清空。
 - 待 iPhone、iPad Safari、Android 手機和平板 Chrome 實機確認書寫延遲、手掌誤觸、截圖、直橫切換、安全區、主畫面啟動、離線冷啟動與快取升級。Mac ⌘S 僅事件測試，多語待母語校對。
 
-## 發布前
+## 發布與線上驗收
 
-待確認 GitHub 擁有者、可見性、儲存庫、Pages 來源、英文 About 和正式網址。再處理 README 正式連結、canonical、hreflang、網站地圖、GoatCounter 與 Google Search Console。目前沒有統計與搜尋驗證資料。先依權利清單查核商標、服務及隱私。明確要求發布才於乾淨 main 執行 `node tools/publish.mjs`，核對遠端提交、Pages 部署、網站版號、快取及單檔。
+- 使用者已確認公開的 [peterkuo/webNotePaper](https://github.com/peterkuo/webNotePaper) 與 [GitHub Pages](https://peterkuo.github.io/webNotePaper/)，來源為 main 根目錄。已設定 GitHub 英文 About 和 Website。授權查核見 [RIGHTS.md](RIGHTS.md)。
+- 本機乾淨且明確要求發布時執行 `node tools/publish.mjs`，不要直接推送。比較 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`，再以 `gh api repos/peterkuo/webNotePaper/pages/builds/latest` 比對 commit 和 status。核對正式網站 version.js、版號、手寫、丟棄、語言與離線檔。
+- index.html 列出自動入口與 18 個語系連結，site.js 依網址選擇 canonical，sitemap.xml 共 19 個網址。GoatCounter 與 Google Search Console 尚無本專案設定，未啟用統計、未放驗證碼，網站地圖提交與索引狀態未確認。

@@ -146,3 +146,15 @@ test('discard clears all ink across resizes and allows a fresh stroke', () => {
   send('up', 30, 50);
   assert.deepEqual(changes, [true, false, true]);
 });
+
+test('Pages canonical, alternate languages and sitemap agree', () => {
+  const home = 'https://peterkuo.github.io/webNotePaper/';
+  const html = read('index.html');
+  const expected = [['x-default', home], ...Object.keys(messages).map(code => [code, home + '?lang=' + code])];
+  const links = [...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
+  assert.deepEqual(links.map(m => m.slice(1)), expected);
+  assert.ok(html.includes('<link rel="canonical" href="' + home + '">'));
+  const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
+  assert.deepEqual(urls.map(m => m[1]), expected.map(pair => pair[1]));
+  assert.ok(read('README.md').includes('](' + home + ')'));
+});
