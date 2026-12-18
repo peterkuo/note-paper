@@ -11,36 +11,51 @@ function updateCanonical() {
 updateCanonical();
 document.getElementById('language').addEventListener('change', updateCanonical);
 
+function canApplyUpdate() {
+  return document.getElementById('trash').disabled && document.getElementById('undo').disabled;
+}
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const button = document.getElementById('update');
+  const status = document.getElementById('updateStatus');
   const workers = navigator.serviceWorker;
-  const requestVersion = () => workers.controller?.postMessage('webNotePaper:version');
-  let reloading = false;
-  workers.addEventListener('message', event => {
-    if (event.source !== workers.controller || event.data?.type !== 'webNotePaper:version') return;
-    const next = /^v(\d+)$/.exec(event.data.release);
-    if (!next || Number(next[1]) <= Number(RELEASE.slice(1)) || reloading) return;
-
-    // Check at the last moment. A single dot or a recoverable sheet counts as work.
-    if (document.visibilityState !== 'visible' || document.getElementById('guideBox').open ||
-        !document.getElementById('trash').disabled || !document.getElementById('undo').disabled) return;
-    reloading = true;
-    location.reload();
-  });
-  workers.addEventListener('controllerchange', requestVersion);
-
-  // A suspended tab can miss the switch, or resume without a new navigation.
-  const registration = workers.register('./sw.js', {updateViaCache:'none'})
+  workers.register('./sw.js', {updateViaCache:'none'})
     .catch(error => console.warn('Offline cache unavailable', error));
-  async function checkUpdate() {
-    if (document.visibilityState !== 'visible') return;
-    requestVersion();
-    const current = await registration;
-    if (current?.active && !current.installing && navigator.onLine !== false) {
-      try { await current.update(); } catch { /* Keep using the last complete copy. */ }
-    }
+
+  function report(key) {
+    status.dataset.text = key;
+    status.textContent = messages[document.documentElement.lang][key];
   }
-  document.addEventListener('visibilitychange', checkUpdate);
-  window.addEventListener('pageshow', event => { if (event.persisted) checkUpdate(); });
-  window.addEventListener('online', checkUpdate);
-  checkUpdate();
+
+  button.hidden = false;
+  button.onclick = async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    report('checking');
+    const channel = new MessageChannel();
+    let timer;
+    try {
+      const version = await new Promise((resolve, reject) => {
+        timer = setTimeout(reject, 30000);
+        channel.port1.onmessage = event => resolve(event.data);
+        workers.ready.then(reg => {
+          reg.active.postMessage('check-and-update', [channel.port2]);
+        }).catch(reject);
+      });
+      if (!Number.isInteger(version)) throw Error('Update unavailable');
+      if (version <= Number(RELEASE.slice(1))) report('latest');
+      else {
+        report('updated');
+        // Only reload while the person who requested the update is still here.
+        if (document.visibilityState === 'visible' && document.querySelector('dialog').open &&
+            canApplyUpdate()) location.reload();
+      }
+    } catch {
+      report('updateFailed');
+    } finally {
+      clearTimeout(timer);
+      channel.port1.close();
+      button.disabled = false;
+    }
+  };
 }

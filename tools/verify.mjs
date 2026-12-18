@@ -219,102 +219,94 @@ test('Pages canonical, alternate languages and sitemap agree', () => {
   assert.ok(read('README.md').includes('](' + home + ')'));
 });
 
-function updatePage() {
-  const events = {};
-  const listen = (type, handler) => { events[type] = handler; };
-  const elements = {trash:{disabled:true}, undo:{disabled:true}, guideBox:{open:false},
-    language:{addEventListener:listen}};
-  const counts = {checks:0, requests:0, reloads:0};
-  const controller = {postMessage(data) {
-    assert.equal(data, 'webNotePaper:version');
-    counts.requests++;
-  }};
-  const registration = {active:controller, async update() { counts.checks++; }};
-  const document = {visibilityState:'visible', addEventListener:listen,
-    getElementById:id => elements[id], querySelector:() => ({})};
-  const navigator = {onLine:true, serviceWorker:{
-    controller, addEventListener:listen, register:async () => registration
-  }};
-  runInNewContext(read('site.js'), {
-    RELEASE:'v009', matchLanguage:() => null, URLSearchParams, document, navigator,
-    location:{protocol:'https:', search:'?lang=ja', reload:() => counts.reloads++},
-    window:{addEventListener:listen}
-  });
-  const reply = (release, source = controller) =>
-    events.message({source, data:{type:'webNotePaper:version',release}});
-  return {events, elements, counts, document, navigator, reply, registration};
-}
-
-test('a new controller refreshes an empty sheet only once and never downgrades', async () => {
-  const {events, counts, reply} = updatePage();
-  await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(counts, {checks:1, requests:1, reloads:0});
-  events.controllerchange();
-  assert.equal(counts.requests, 2);
-  for (const version of ['v008','v009','invalid']) reply(version);
-  reply('v010', {});
-  assert.equal(counts.reloads, 0);
-  reply('v010');
-  reply('v010');
-  assert.equal(counts.reloads, 1);
-});
-
-test('updates preserve ink, undo, help and background tabs at reply time', async () => {
-  const {events, counts, elements, reply, document} = updatePage();
-  for (const id of ['trash','undo']) {
-    events.controllerchange();
-    elements[id].disabled = false;
-    reply('v010');
-    elements[id].disabled = true;
+test('Help distinguishes manual website updates from fixed offline files', () => {
+  const page = read('index.html');
+  const file = read('offline.html');
+  assert.match(page, /id="update".*data-text="checkUpdate"/);
+  assert.match(page, /id="offline"[\s\S]*data-text="updates"[\s\S]*data-text="fixedVersion"/);
+  assert.match(file, /data-text="fixedVersion"/);
+  assert.doesNotMatch(file, /data-text="updates"|serviceWorker|location\.reload|id="offline"|id="update"|\bfetch\(/);
+  for (const t of Object.values(messages)) {
+    for (const key of ['checking','latest','updated','updateFailed','checkUpdate']) assert.ok(t[key]?.trim());
+    assert.ok(t.updates.includes('HTML') && t.fixedVersion.includes('HTML'));
   }
-  elements.guideBox.open = true;
-  reply('v010');
-  elements.guideBox.open = false;
-  document.visibilityState = 'hidden';
-  await events.visibilitychange();
-  reply('v010');
-  assert.equal(counts.reloads, 0);
-  document.visibilityState = 'visible';
-  await events.visibilitychange();
-  reply('v010');
-  assert.equal(counts.reloads, 1);
+  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
-test('offline, reconnect, failed update and restored navigation keep the sheet usable', async () => {
-  const {events, counts, navigator, registration} = updatePage();
-  await new Promise(resolve => setImmediate(resolve));
-  navigator.onLine = false;
-  await events.visibilitychange();
-  assert.equal(counts.checks, 1);
-  navigator.onLine = true;
-  await events.online();
-  events.pageshow({persisted:true});
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(counts.checks, 3);
-  registration.update = async () => { throw Error('disconnected'); };
-  await events.online();
-  assert.equal(counts.reloads, 0);
+test('a download keeps the blank HTML for the displayed release', async () => {
+  const file = read('offline.html');
+  for (const match of [true,false]) {
+    const link = {href:'./offline.html'};
+    const urls = [];
+    runInNewContext(read('version.js')+'\n'+read('download.js'), {
+      document:{getElementById:()=>link,addEventListener(){}},
+      window:{caches:{}}, navigator:{serviceWorker:{ready:Promise.resolve({scope:'https://example.org/app/'})}},
+      caches:{match:async (url, options) => {
+        assert.equal(options.cacheName, 'webapp:https://example.org/app/:manual');
+        return new Response(match ? file : file.replace(read('version.js').trim(), "const RELEASE = 'other';"));
+      }},
+      URL:{createObjectURL(blob) { urls.push(blob); return 'blob:snapshot'; }}
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(link.href, match ? 'blob:snapshot' : './offline.html');
+    if (match) assert.equal(await urls[0].text(), file);
+  }
 });
 
-test('worker requires a matching cache before taking over and reports the installed version', async () => {
-  const events = {}, calls = [];
-  let cached = 'v009';
-  const cache = {addAll:async () => {}, match:async () => ({text:async () => "const RELEASE = '" + cached + "';"})};
-  const self = {registration:{scope:'https://example.org/project/'},
-    addEventListener(type, fn) { events[type] = fn; },
-    skipWaiting:() => calls.push('skip'), clients:{claim:() => calls.push('claim')}};
-  runInNewContext(read('sw.js'), {self, importScripts(){}, RELEASE:'v010', Request:class {},
-    caches:{open:async () => cache, keys:async () => ['webapp:https://example.org/other/:ink:v009']}});
+test('opening and worker replacement keep the installed release until a manual request', async () => {
+  const events = {}, calls = [], replies = [];
+  let online = 2, installed = 2;
+  const version = n => new Response("const RELEASE = 'v00" + n + "';");
+  const cache = {
+    match:async () => version(installed),
+    addAll:async requests => {
+      calls.push('install');
+      assert.ok(requests.length > 5);
+      if (online === 4) throw Error('incomplete download');
+      installed = online;
+    }
+  };
+  const self = {registration:{scope:'https://example.org/app/'},
+    addEventListener(type, fn) { events[type] = fn; }, skipWaiting(){}, clients:{claim(){}}};
+  runInNewContext(read('sw.js'), {self, Request:class {},
+    caches:{open:async () => cache, keys:async () => ['webapp:https://example.org/other/:manual']},
+    fetch:async url => { calls.push(url); return version(online); }});
   let ready;
-  const lifecycle = {waitUntil(promise) { ready = promise; }};
-  events.install(lifecycle);
-  await assert.rejects(ready, /Inconsistent release/);
+  const event = {waitUntil(p) { ready = p; }, ports:[{postMessage:n => replies.push(n)}]};
+  for (const stage of ['install','activate']) {
+    events[stage](event);
+    await ready;
+  }
   assert.deepEqual(calls, []);
-  cached = 'v010';
-  events.install(lifecycle);
-  await ready;
-  events.activate(lifecycle);
-  await ready;
-  events.message({data:'webNotePaper:version',source:{postMessage:msg => calls.push(msg.release)}});
-  assert.deepEqual(calls, ['skip','claim','v010']);
+  for (online of [2,3,4]) {
+    events.message({...event, data:'check-and-update'});
+    await ready;
+  }
+  assert.deepEqual(calls,['./version.js','./version.js','install','./version.js','install']);
+  assert.deepEqual(replies,[2,3,null]);
+  assert.equal(installed,3);
+});
+
+test('only a click checks for updates and work in progress prevents a reload', async () => {
+  for (const busy of [false,true]) {
+    let checks = 0, reloads = 0;
+    const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
+      trash:{disabled:!busy}, undo:{disabled:true}};
+    const document = {documentElement:{lang:'en'}, visibilityState:'visible',
+      getElementById:id => elements[id], querySelector:() => ({open:true})};
+    const active = {postMessage(message,[port]) {
+      assert.equal(message,'check-and-update');
+      checks++;
+      port.postMessage(10);
+    }};
+    const navigator = {serviceWorker:{register:async () => ({}), ready:Promise.resolve({active})}};
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+      matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
+      location:{protocol:'https:', search:'', reload:() => reloads++}});
+    assert.equal(checks,0);
+    await elements.update.onclick();
+    assert.equal(checks,1);
+    assert.equal(reloads,busy ? 0 : 1);
+    assert.equal(elements.updateStatus.textContent,messages.en.updated);
+  }
 });

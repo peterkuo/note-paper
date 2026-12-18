@@ -19,7 +19,8 @@ Strokes live in page memory only. The app never uploads them or includes them in
 
 - **iPhone and iPad** — Open the hosted app in Safari, tap Share and choose Add to Home Screen, then Add.
 - **Android phones and tablets** — Open the hosted app in Chrome and use the menu to install or add it to the home screen.
-- Open the installed app online once to cache the files. The website checks for updates when you open it, return to it or reconnect. It can show the cached version while checking. A new version loads automatically on a blank sheet, unless Help is open or Undo is available. If you have written anything, keep working and take a screenshot before starting a new sheet. Offline, you can use the last complete version while it remains cached.
+- Open the installed app online once to cache the files. The website and Home Screen app keep this version until you use **? → Check and update**. With ink or Undo available, a new version takes effect on the next launch. Clearing browser data, using another device or losing the cache can load a newer release.
+- To keep a version, download its offline HTML before updating. The file stays on that version even online. Keep the old file when downloading another version.
 - With the website focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the downloaded `webNotePaper.html` alone in a browser with JavaScript enabled. The file includes the app and license. Notes are excluded. Download again to update. Some mobile file viewers disable scripts.
 
 The language menu at the top of **?** offers 18 languages. Automatic mode uses the browser’s first language and falls back to English if unsupported. A URL such as `?lang=zh-TW` overrides your selection for that visit.

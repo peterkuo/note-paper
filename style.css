@@ -102,3 +102,8 @@ select { max-width: 65% }
 a { color: #324d42 }
 footer { font-size: 14px; border-top: 1px solid #0002 }
 pre { white-space: pre-wrap }
+
+#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
+#update:disabled { opacity:.6 }
+#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
+#offline { display:block; margin-top:10px; overflow-wrap:anywhere }
