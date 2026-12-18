@@ -21,11 +21,20 @@ function drawSample(ctx, last, p) {
 const UNDO_MS = 3000;
 const TAP_RADIUS = 12; // CSS pixels from the first contact, independent of screen density.
 
-function setupPaper(canvas, update = () => {}) {
+const DEFAULT_ERASER = 5;
+const MOVE = 3; // Ignore small finger tremors before choosing the moving finger.
+
+function setupPaper(canvas, update = () => {}, showEraser = () => {}, width = () => DEFAULT_ERASER) {
   const ctx = canvas.getContext('2d');
   // Only this page owns these points. Reloading always starts with a blank canvas.
   let strokes = [];
   let active = null;
+  const touches = new Map();
+  let multi = false;
+  function setTool(eraseMM) {
+    ctx.globalCompositeOperation = eraseMM ? 'destination-out' : 'source-over';
+    ctx.lineWidth = (eraseMM || 1) * MM / scale;
+  }
   let scale = 1;
   let right = 0, bottom = 0;
   let discarded = null;
@@ -48,15 +57,22 @@ function setupPaper(canvas, update = () => {}) {
 
   function finish() {
     if (active === null) return;
-    const points = strokes.at(-1);
+    const {points} = strokes.at(-1);
     if (points.length > 1) drawSample(ctx, points.at(-1), null);
     active = null;
+  }
+
+  function resetPointers() {
+    finish();
+    touches.clear();
+    multi = false;
+    showEraser(false);
   }
 
   function resize() {
     const {width, height} = canvas.getBoundingClientRect();
     if (!width || !height) return;
-    finish();
+    resetPointers();
     const density = Math.min(window.devicePixelRatio || 1, Math.sqrt(12000000 / (width * height)));
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
@@ -67,7 +83,8 @@ function setupPaper(canvas, update = () => {}) {
     ctx.lineWidth = MM / scale;
     ctx.lineCap = 'round';
     ctx.strokeStyle = ctx.fillStyle = INK;
-    for (const points of strokes) {
+    for (const {points, eraseMM} of strokes) {
+      setTool(eraseMM);
       for (let i = 0; i < points.length; i++) drawSample(ctx, points[i - 1], points[i]);
       if (points.length > 1) drawSample(ctx, points.at(-1), null);
     }
@@ -75,7 +92,7 @@ function setupPaper(canvas, update = () => {}) {
 
   function sample(event) {
     const rect = canvas.getBoundingClientRect();
-    const points = strokes.at(-1);
+    const {points} = strokes.at(-1);
     const append = e => {
       const x = (e.clientX - rect.left) / scale;
       const y = (e.clientY - rect.top) / scale;
@@ -90,6 +107,7 @@ function setupPaper(canvas, update = () => {}) {
       const p = {x, y, endX:x + dx * fraction, endY:y + dy * fraction};
       drawSample(ctx, last, p);
       points.push(p);
+      if (strokes.at(-1).eraseMM) return;
       right = Math.max(right, Math.min(x, rect.width / scale));
       bottom = Math.max(bottom, Math.min(y, rect.height / scale));
     };
@@ -97,28 +115,65 @@ function setupPaper(canvas, update = () => {}) {
     append(event);
   }
 
-  canvas.onpointerdown = event => {
-    if (active !== null || !event.isPrimary || event.button !== 0) return;
-    event.preventDefault();
-    canvas.setPointerCapture(event.pointerId);
+  function begin(event, erase) {
+    if (erase && !strokes.length) return;
     active = event.pointerId;
     checkExpiry();
     if (strokes.length) expire();
     else update(true, !!discarded);
-    strokes.push([]);
-    sample(event);
+    const eraseMM = erase ? width() : 0;
+    setTool(eraseMM);
+    strokes.push({points:[], eraseMM});
+    // Stored touch events can contain older coalesced samples. Begin at the exact contact.
+    sample({clientX:event.clientX, clientY:event.clientY});
+  }
+
+  canvas.onpointerdown = event => {
+    const finger = event.pointerType === 'touch';
+    if (event.button !== 0 || (!event.isPrimary && !touches.size) ||
+        (!finger && touches.size) || (active !== null && !touches.size)) return;
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    if (!finger) return begin(event, false);
+
+    // Defer a finger dot until movement or release, so the anchor leaves no ink.
+    touches.set(event.pointerId, event);
+    if (touches.size === 2) {
+      finish();
+      multi = true;
+      showEraser(true);
+    }
   };
-  canvas.onpointermove = event => {
-    if (active === event.pointerId) sample(event);
-  };
-  canvas.onpointerup = event => {
-    if (active !== event.pointerId) return;
-    sample(event);
-    finish();
-  };
-  canvas.onpointercancel = canvas.onlostpointercapture = event => {
+
+  function move(event, ending = false) {
+    const start = touches.get(event.pointerId);
+    if (active !== null || (multi && touches.size < 2)) {
+      if (start) touches.set(event.pointerId, event);
+      if (active === event.pointerId) sample(event);
+      return;
+    }
+    if (!start) return;
+    const distance = Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY);
+    if (distance < MOVE && (!ending || multi)) return;
+    touches.set(event.pointerId, event);
+    begin(start, multi);
+    if (active !== null) sample(event);
+  }
+  canvas.onpointermove = event => move(event);
+  function lift(event) {
     if (active === event.pointerId) finish();
+    if (!touches.delete(event.pointerId)) return;
+    if (multi && touches.size < 2) {
+      finish();
+      showEraser(false);
+    }
+    if (!touches.size) multi = false;
+  }
+  canvas.onpointerup = event => {
+    move(event, true);
+    lift(event);
   };
+  canvas.onpointercancel = canvas.onlostpointercapture = lift;
   canvas.oncontextmenu = event => event.preventDefault();
   canvas.addEventListener('wheel', event => {
     if (event.ctrlKey) event.preventDefault();
@@ -126,7 +181,7 @@ function setupPaper(canvas, update = () => {}) {
   for (const name of ['gesturestart','gesturechange']) {
     canvas.addEventListener(name, event => event.preventDefault(), {passive:false});
   }
-  window.addEventListener('blur', finish);
+  window.addEventListener('blur', resetPointers);
   new ResizeObserver(resize).observe(canvas);
   resize();
 
@@ -177,10 +232,26 @@ function start() {
   const el = id => document.getElementById(id);
   const trash = el('trash');
   const undo = el('undo');
+  const eraserWidth = el('eraserWidth');
+  const eraserKey = 'webNotePaper.eraserWidth';
+  for (let n = 1; n <= 10; n++) eraserWidth.add(new Option(n + ' mm', n));
+  eraserWidth.value = DEFAULT_ERASER;
+  try {
+    const saved = localStorage.getItem(eraserKey);
+    if (/^([1-9]|10)$/.test(saved)) eraserWidth.value = saved;
+  } catch {}
+  function displayWidth() {
+    el('eraserSize').textContent = eraserWidth.value + ' mm';
+  }
+  displayWidth();
+  eraserWidth.onchange = () => {
+    displayWidth();
+    try { localStorage.setItem(eraserKey, eraserWidth.value); } catch {}
+  };
   const paper = setupPaper(el('paper'), (hasInk, canUndo) => {
     trash.disabled = !hasInk;
     undo.disabled = !canUndo;
-  });
+  }, visible => { el('eraser').hidden = !visible; }, () => Number(eraserWidth.value));
   onPress(trash, paper.clear);
   onPress(undo, paper.undo);
   const language = el('language');

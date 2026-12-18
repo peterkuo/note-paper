@@ -56,7 +56,7 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-function sheet() {
+function sheet(width) {
   let resize;
   const calls = [];
   const ctx = new Proxy({}, {
@@ -80,13 +80,14 @@ function sheet() {
     ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} }
   };
   runInNewContext(read('app.js'), env);
-  const changes = [];
-  const {clear, undo} = env.module.exports.setupPaper(canvas, (ink, available) => changes.push([ink, available]));
+  const changes = [], modes = [];
+  const {clear, undo} = env.module.exports.setupPaper(canvas,
+    (ink, available) => changes.push([ink, available]), visible => modes.push(visible), width);
   const send = (type, x, y, extra = {}) => canvas['onpointer' + type]({
     pointerId:1, isPrimary:true, button:0, clientX:x + 10, clientY:y + 20,
     preventDefault() {}, ...extra
   });
-  return {send, calls, ctx, canvas, resize, clear, undo, advance, changes};
+  return {send, calls, ctx, canvas, resize, clear, undo, advance, changes, modes};
 }
 
 test('a tap leaves a blue 1 mm dot, pressure does not change the pen', () => {
@@ -309,4 +310,82 @@ test('only a click checks for updates and work in progress prevents a reload', a
     assert.equal(reloads,busy ? 0 : 1);
     assert.equal(elements.updateStatus.textContent,messages.en.updated);
   }
+});
+
+const finger = id => ({pointerId:id, pointerType:'touch', isPrimary:id === 1});
+
+test('two fingers erase with the moving finger and leave no anchor or trailing marks', () => {
+  for (const moving of [1,2]) {
+    const {send, modes, calls, ctx} = sheet();
+    send('down',20,70);
+    send('move',200,70);
+    send('up',200,70);
+    calls.length = 0;
+    send('down',50,90,finger(1));
+    send('down',160,90,finger(2));
+    assert.equal(modes.at(-1),true);
+    assert.equal(calls.length,0);
+    send('move',moving === 1 ? 50 : 160,40,finger(moving));
+    assert.equal(ctx.globalCompositeOperation,'destination-out');
+    assert.deepEqual(calls[1].slice(0,4),['arc',moving === 1 ? 50 : 160,90,5*96/25.4/2]);
+    send('up',50,90,finger(1));
+    assert.equal(modes.at(-1),false);
+    const count = calls.length;
+    send('move',190,50,finger(2));
+    send('up',190,50,finger(2));
+    assert.equal(calls.length,count);
+    send('down',25,75,finger(1));
+    send('up',25,75,finger(1));
+    assert.equal(ctx.globalCompositeOperation,'source-over');
+    assert.equal(ctx.lineWidth,96/25.4);
+  }
+});
+
+test('switching tools mid-stroke never erases from the original pen position', () => {
+  const {send, calls, modes} = sheet();
+  send('down',20,40,finger(1));
+  send('move',130,40,finger(1));
+  send('down',230,120,finger(2));
+  send('down',250,130,finger(3));
+  send('move',160,40,finger(1));
+  assert.deepEqual(calls.filter(c=>c[0] === 'arc').at(-1).slice(1,3),[130,40]);
+  send('cancel',250,130,finger(3));
+  assert.equal(modes.at(-1),true);
+  send('cancel',230,120,finger(2));
+  assert.equal(modes.at(-1),false);
+  send('up',160,40,finger(1));
+});
+
+test('eraser width stays with each stroke across resize and restore', () => {
+  let width = 2;
+  const {send, calls, clear, undo, resize} = sheet(() => width);
+  send('down',10,20);send('up',10,20);
+  for (width of [2,7]) {
+    send('down',50,60,finger(1));
+    send('down',100,60,finger(2));
+    send('move',100,10,finger(2));
+    send('up',100,10,finger(2));
+    send('up',50,60,finger(1));
+  }
+  width = 9;
+  for (const replay of [resize, () => { clear(); undo(); }]) {
+    calls.length = 0;
+    replay();
+    const widths = calls.filter(c=>c[0] === 'arc').map(c=>Math.round(c[3]*2*25.4/96));
+    assert.deepEqual(widths,[1,2,7]);
+  }
+});
+
+test('two-finger resting contact on blank paper keeps discard undo available', () => {
+  const {send, calls, changes, undo} = discardedSheet();
+  calls.length = 0;
+  send('down',50,60,finger(1));
+  send('down',100,60,finger(2));
+  send('move',100,10,finger(2));
+  send('up',100,10,finger(2));
+  send('up',50,60,finger(1));
+  assert.equal(calls.length,0);
+  assert.deepEqual(changes.at(-1),[false,true]);
+  undo();
+  assert.deepEqual(changes.at(-1),[true,false]);
 });
