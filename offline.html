@@ -13,7 +13,9 @@
 :root {
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #33382f;
-  background: #fff4bd;
+  --paper: #fff4bd;
+  background: var(--paper);
+  --toolbar: 48px;
   --line: 44px;
   --top: env(safe-area-inset-top, 0px);
   --left: env(safe-area-inset-left, 0px);
@@ -28,11 +30,20 @@ body {
   height: 100dvh;
   overflow: hidden;
 }
+/* Give iPhone Home Screen mode a solid status bar colour beneath the ink. */
+#paperTop {
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(var(--top) + var(--toolbar));
+  background-color: var(--paper);
+  pointer-events: none;
+  z-index: 0;
+}
 main {
   height: 100%;
   position: relative;
   background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #7f79642b calc(var(--line) - 1px) var(--line))
-    0 calc(var(--top) + 48px) / 100% 100% no-repeat;
+    0 calc(var(--top) + var(--toolbar)) / 100% 100% no-repeat;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -64,7 +75,7 @@ button, select {
   position: absolute;
   top: var(--top);
   z-index: 2;
-  height: 48px;
+  height: var(--toolbar);
   display: grid;
   place-items: center;
   color: #756a44;
@@ -160,6 +171,7 @@ label + label { margin-top: -16px; border-top: none }
 </style>
 </head>
 <body>
+  <div id="paperTop" aria-hidden="true"></div>
   <main>
     <canvas id="paper" data-label="guide" aria-label="Write with one finger. Hold one finger down and slide another to erase. The sheet is saved in this browser. Tap the bin to clear it."></canvas>
     <button id="trash" data-label="discard" aria-label="Discard" disabled>

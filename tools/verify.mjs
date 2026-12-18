@@ -547,3 +547,21 @@ test('switching to erase during incidental movement preserves a cleared sheet fo
   s.undo();
   assert.deepEqual(s.changes.at(-1),[true,false]);
 });
+
+test('iPhone status bar has full-width solid paper behind the writable canvas', () => {
+  for (const file of ['index.html','offline.html']) {
+    const html = read(file);
+    assert.match(html, /<body>\s*<div id="paperTop" aria-hidden="true"><\/div>\s*<main>\s*<canvas/);
+    assert.doesNotMatch(html, /black-translucent/);
+  }
+  const css = read('style.css');
+  const top = css.match(/#paperTop\s*\{([^}]+)\}/)?.[1] || '';
+  assert.match(css, /--paper: #fff4bd;/);
+  assert.match(top, /position: fixed;/);
+  assert.match(top, /inset: 0 0 auto;/);
+  assert.match(top, /height: calc\(var\(--top\) \+ var\(--toolbar\)\);/);
+  assert.match(top, /background-color: var\(--paper\);/);
+  assert.match(top, /pointer-events: none;/);
+  assert.doesNotMatch(top, /filter:|opacity:/);
+  assert.match(css, /canvas\s*\{[^}]*inset: 0;[^}]*z-index: 1;/);
+});

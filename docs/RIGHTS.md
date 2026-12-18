@@ -14,3 +14,4 @@
 
 - 2026-12-18 於[經濟部智慧財產局商標檢索系統](https://cloud.tipo.gov.tw/S282/S282WV1/)以 webNotePaper 查詢文字近似，當時顯示的 25 筆未見完全同名。案號批次查詢顯示 TaiOne 設計字 02553111（009、020）與 02520391（042）為有效註冊案。這是當日檢索紀錄，不能保證沒有混淆或侵權風險。本站使用 webNotePaper 名稱和自製紙張圖示，TaiOne 限純文字作者署名、寄語與著作權聲明，未採用他人設計字。變更品牌或用途前重新查核。
 - 已核對 [MIT 授權原文](https://opensource.org/license/mit)、[GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)及[網站資料收集說明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)。這是免費靜態工具，不處理交易。GitHub Pages 會為安全目的記錄訪客 IP，已於 README 說明。筆跡和偏好為同來源儲存，使用專案前綴。未啟用外部統計。
+- 2026-12-18 參考 [iPhone 主畫面頂部模糊實測](https://github.com/rexdotsh/ios-pwa-top-blur) 與 [WebKit 問題紀錄](https://bugs.webkit.org/show_bug.cgi?id=317153) 理解狀態列取色。自行撰寫本專案的 HTML、CSS 與測試，沒有引入第三方程式、圖片或執行時網路請求。
