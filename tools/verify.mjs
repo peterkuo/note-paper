@@ -67,18 +67,26 @@ function sheet() {
     getBoundingClientRect: () => ({width:360, height:720, left:10, top:20}),
     addEventListener() {}, setPointerCapture() {}
   };
+  let now = 0, timer;
+  function advance(ms, fire = true) {
+    now += ms;
+    if (fire && timer && now >= timer.at) timer.fn();
+  }
   const env = {
+    Date: {now: () => now},
+    setTimeout(fn, delay) { timer = {fn, at: now + delay}; return timer; },
+    clearTimeout(handle) { if (timer === handle) timer = null; },
     module: {}, window: {devicePixelRatio:2, addEventListener() {}},
     ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} }
   };
   runInNewContext(read('app.js'), env);
   const changes = [];
-  const clear = env.module.exports.setupPaper(canvas, hasInk => changes.push(hasInk));
+  const {clear, undo} = env.module.exports.setupPaper(canvas, (ink, available) => changes.push([ink, available]));
   const send = (type, x, y, extra = {}) => canvas['onpointer' + type]({
     pointerId:1, isPrimary:true, button:0, clientX:x + 10, clientY:y + 20,
     preventDefault() {}, ...extra
   });
-  return {send, calls, ctx, canvas, resize, clear, changes};
+  return {send, calls, ctx, canvas, resize, clear, undo, advance, changes};
 }
 
 test('a tap leaves a blue 1 mm dot, pressure does not change the pen', () => {
@@ -131,20 +139,72 @@ test('one temporary canvas, no note storage or zoom controls', () => {
   assert.ok(!sheet().calls.some(c => c[0] === 'arc'));
 });
 
-test('discard clears all ink across resizes and allows a fresh stroke', () => {
-  const {send, calls, clear, changes, resize} = sheet();
-  send('down', 15, 35);
-  send('up', 25, 40);
-  send('down', 45, 65);
-  send('up', 45, 65);
-  assert.deepEqual(changes, [true]);
-  clear();
-  resize();
-  assert.deepEqual(changes, [true, false]);
-  assert.equal(calls.filter(c => c[0] === 'arc').length, 2);
+function discardedSheet() {
+  const s = sheet();
+  s.send('down', 15, 35);
+  s.send('up', 25, 40);
+  s.send('down', 45, 65);
+  s.send('up', 45, 65);
+  assert.deepEqual(s.changes, [[true, false]]);
+  s.clear();
+  assert.deepEqual(s.changes.at(-1), [false, true]);
+  s.calls.length = 0;
+  return s;
+}
+
+test('one stray tap can be replaced with the whole sheet before 3 seconds', () => {
+  const {send, calls, undo, advance, changes, resize} = discardedSheet();
   send('down', 30, 50);
-  send('up', 30, 50);
-  assert.deepEqual(changes, [true, false, true]);
+  send('up', 41, 50);
+  assert.deepEqual(changes.at(-1), [true, true]);
+  advance(2999);
+  undo();
+  assert.deepEqual(changes.at(-1), [true, false]);
+  calls.length = 0;
+  resize();
+  assert.deepEqual(calls.filter(c => c[0] === 'arc').map(c => c.slice(1,3)), [[15,35],[45,65]]);
+  advance(1);
+  assert.deepEqual(changes.at(-1), [true, false]);
+});
+
+test('3 seconds expires even with delayed timers and never erases a new dot', () => {
+  for (const fire of [true, false]) {
+    const {send, calls, undo, changes, advance, resize} = discardedSheet();
+    send('down', 33, 44);
+    send('up', 33, 44);
+    advance(3000, fire);
+    if (fire) assert.deepEqual(changes.at(-1), [true, false]);
+    undo();
+    assert.deepEqual(changes.at(-1), [true, false]);
+    calls.length = 0;
+    resize();
+    assert.deepEqual(calls.filter(c => c[0] === 'arc').map(c => c.slice(1,3)), [[33,44]]);
+  }
+});
+
+test('a 12 px movement or a second stroke ends undo immediately', () => {
+  for (const second of [true, false]) {
+    const {send, changes, undo, calls} = discardedSheet();
+    send('down', 33, 44);
+    if (second) {
+      send('up', 33, 44);
+      send('down', 34, 44);
+    } else send('move', 45, 44);
+    assert.deepEqual(changes.at(-1), [true, false]);
+    const count = calls.length;
+    undo();
+    assert.equal(calls.length, count);
+  }
+});
+
+test('clearing a stray mark does not extend the original deadline', () => {
+  const {send, clear, advance, changes} = discardedSheet();
+  advance(2000);
+  send('down', 33, 44);
+  send('up', 33, 44);
+  clear();
+  advance(1000);
+  assert.deepEqual(changes.at(-1), [false, false]);
 });
 
 test('Pages canonical, alternate languages and sitemap agree', () => {

@@ -2,51 +2,30 @@
 :root {
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #33382f;
-  background: #f6f5ef;
-  --margin: clamp(6px, 1.6vmin, 18px);
-  --fold: clamp(22px, 4.5vmin, 44px);
-  --line: clamp(42px, 7vmin, 60px);
+  background: #fff4bd;
+  --line: 44px;
+  --top: env(safe-area-inset-top, 0px);
+  --left: env(safe-area-inset-left, 0px);
+  --right: env(safe-area-inset-right, 0px);
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  :root { --line: 56px }
 }
 body {
   margin: 0;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  padding: max(var(--margin), env(safe-area-inset-top)) max(var(--margin), env(safe-area-inset-right))
-    max(var(--margin), env(safe-area-inset-bottom)) max(var(--margin), env(safe-area-inset-left));
 }
 main {
   height: 100%;
   position: relative;
-  filter: drop-shadow(0 2px 2px #62481528) drop-shadow(0 4px 6px #62481512);
+  background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #7f79642b calc(var(--line) - 1px) var(--line))
+    0 calc(var(--top) + 48px) / 100% 100% no-repeat;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-}
-main::before, main::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-main::before {
-  inset: 0;
-  border-radius: 4px;
-  clip-path: polygon(0 0,100% 0,100% calc(100% - var(--fold)),calc(100% - var(--fold)) 100%,0 100%);
-  background:
-    linear-gradient(#dcab3329, #e2bb421a 42px, transparent 43px),
-    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #7f79642b calc(var(--line) - 1px) var(--line)) 0 43px / 100% 100% no-repeat,
-    linear-gradient(120deg,#fff6c6,#fff3b9 74%,#f9ebb0);
-  box-shadow: inset 0 -1px 2px #4a350526, inset 0 1px #fff7;
-}
-main::after {
-  width: var(--fold);
-  height: var(--fold);
-  bottom: 0;
-  right: 0;
-  background: linear-gradient(140deg,#fffbe0,#fff1b7 56%,#dcc27d);
-  clip-path: polygon(0 0,100% 0,0 100%);
-  border-top-left-radius: 7px;
 }
 canvas {
   display: block;
@@ -62,6 +41,7 @@ button, select {
   color: inherit;
   font: inherit;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   cursor: pointer;
   min-height: 44px;
   min-width: 44px;
@@ -69,25 +49,28 @@ button, select {
   background: none;
   padding: 0;
 }
-#trash, #help, #version {
+#trash, #undo, #help, #version {
   position: absolute;
-  top: 0;
+  top: var(--top);
   z-index: 2;
-  height: 44px;
+  height: 48px;
   display: grid;
   place-items: center;
   color: #756a44;
 }
 #version {
-  right: 44px;
+  right: calc(var(--right) + 48px);
   font-size: 11px;
   pointer-events: none;
 }
-#help { right: 0 }
-#trash { left: 0; width: 48px; color: #574d33 }
-#trash:disabled { color: #837750; cursor: default }
-#trash svg { width: 24px; height: 24px }
+#help { right: var(--right); width: 48px }
+#trash { left: var(--left); width: 48px; color: #574d33 }
+#undo { left: calc(var(--left) + 48px); width: 48px; color: #183fa7 }
+#trash:disabled, #undo:disabled { color: #999684; cursor: default }
+#trash svg, #undo svg { width: 24px; height: 24px }
+#undo svg { stroke-width: 2.2; stroke-linejoin: round }
 #trash:enabled:active { color: #9b3024 }
+#undo:enabled { background: #ffffff80; border-radius: 50% }
 svg {
   width: 21px;
   height: 21px;
@@ -114,10 +97,6 @@ h2, h3 { margin: 0; font-size: 20px }
 h3 { font-size: 16px }
 h3+p { margin-top: 4px }
 #guideBox form button { font-size: 26px }
-#confirm { width: min(90vw, 340px) }
-#confirm form { margin-top: 20px }
-#confirm button { padding: 0 16px; border-radius: 10px }
-#discard { color: white; background: #a33c30 }
 label { margin-block: 16px; border-block: 1px solid #0002; padding-block: 8px }
 select { max-width: 65% }
 a { color: #324d42 }

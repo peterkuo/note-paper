@@ -7,15 +7,14 @@ const messages = {
     "auto": "Automatic",
     "help": "Help",
     "close": "Close",
-    "guide": "Write with your finger in blue, 1.0 mm. Take a screenshot to keep it. Tap the bin at the top left to confirm discarding, or reload to clear immediately.",
+    "guide": "Write with your finger in blue, 1.0 mm. Take a screenshot to keep it. The bin clears the page instantly. Tap the arrow within 3 seconds to restore it. One small tap is OK. A longer stroke or a second touch ends undo. Reloading erases everything.",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
     "clean": "The download contains a blank sheet.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
-    "question": "Discard all handwriting?",
-    "cancel": "Cancel",
-    "discard": "Discard"
+    "discard": "Discard",
+    "undo": "Undo discard"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -23,15 +22,14 @@ const messages = {
     "auto": "自動偵測",
     "help": "使用說明",
     "close": "關閉",
-    "guide": "直接用手指寫，固定藍色原子筆，筆寬 1.0 mm。想保留就截圖。按左上角垃圾桶可確認丟棄，重整則直接清空。",
+    "guide": "用手指寫，固定藍色原子筆，筆寬 1.0 mm。想保留就截圖。點垃圾桶立即清空，3 秒內按旁邊的箭頭可還原。誤碰一下仍可還原，第一筆寫長或開始第二筆就不能還原。重整會全部清空。",
     "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
     "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
     "download": "下載離線版 HTML",
     "clean": "下載的是空白便條紙。",
     "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "question": "丟棄這張便條的所有筆跡？",
-    "cancel": "取消",
-    "discard": "丟棄"
+    "discard": "丟棄",
+    "undo": "還原丟棄的便條"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -39,15 +37,14 @@ const messages = {
     "auto": "自动检测",
     "help": "使用说明",
     "close": "关闭",
-    "guide": "用手指直接写，蓝色圆珠笔，笔宽固定为 1.0 mm。想保留就截屏，不用就刷新。笔迹不会保存。",
+    "guide": "用手指写，蓝色圆珠笔，笔宽 1.0 mm。想保留就截屏。点垃圾桶立即清空，3 秒内点旁边的箭头可恢复。误碰一下仍可恢复，第一笔写长或开始第二笔后就不能恢复。刷新会全部清空。",
     "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
     "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
     "download": "下载离线版 HTML",
     "clean": "下载的是空白便条纸。",
     "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "question": "丢弃这张便条的所有笔迹？",
-    "cancel": "取消",
-    "discard": "丢弃"
+    "discard": "丢弃",
+    "undo": "撤销清空"
   },
   "ja": {
     "name": "日本語",
@@ -55,15 +52,14 @@ const messages = {
     "auto": "自動",
     "help": "使い方",
     "close": "閉じる",
-    "guide": "指で書ける青いボールペンです。太さは 1.0 mm 固定です。残すにはスクリーンショットを撮ります。自動保存されず、再読み込みで消えます。",
+    "guide": "指で書く青いボールペンです（1.0 mm）。残すにはスクリーンショットを撮ります。ごみ箱で即消去し、3秒以内なら矢印で元に戻せます。軽く一度触れても大丈夫ですが、長く線を引くか2画目を書き始めると戻せません。再読み込みですべて消えます。",
     "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
     "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
     "download": "オフライン版 HTML を保存",
     "clean": "ダウンロードした用紙は白紙です。",
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "question": "書いた内容をすべて消しますか？",
-    "cancel": "キャンセル",
-    "discard": "消去"
+    "discard": "消去",
+    "undo": "消去を取り消す"
   },
   "ko": {
     "name": "한국어",
@@ -71,15 +67,14 @@ const messages = {
     "auto": "자동",
     "help": "도움말",
     "close": "닫기",
-    "guide": "손가락으로 쓰세요. 파란색 볼펜 굵기는 1.0 mm입니다. 보관하려면 화면을 캡처하세요. 필기는 저장되지 않으며 새로고침하면 사라집니다.",
+    "guide": "손가락으로 쓰는 1.0 mm 파란색 펜입니다. 보관하려면 화면을 캡처하세요. 휴지통을 누르면 바로 지워지고 3초 안에 화살표로 복원할 수 있습니다. 살짝 한 번 닿아도 괜찮지만 길게 긋거나 두 번째 획을 시작하면 복원할 수 없습니다. 새로고침하면 모두 사라집니다.",
     "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
     "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
     "download": "오프라인 HTML 다운로드",
     "clean": "빈 메모지가 다운로드됩니다.",
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "question": "필기를 모두 지울까요?",
-    "cancel": "취소",
-    "discard": "지우기"
+    "discard": "지우기",
+    "undo": "지우기 취소"
   },
   "es": {
     "name": "Español",
@@ -87,15 +82,14 @@ const messages = {
     "auto": "Automático",
     "help": "Ayuda",
     "close": "Cerrar",
-    "guide": "Escribe con el dedo en azul con un trazo de 1,0 mm. Haz una captura de pantalla para conservarlo. No se guarda nada. Recarga para empezar de nuevo.",
+    "guide": "Escribe con el dedo en azul (1,0 mm). Haz una captura para guardar. La papelera borra al instante. Pulsa la flecha en 3 segundos para recuperar la nota. Un toque leve no afecta, pero un trazo largo o un segundo toque anula la opción. Recargar borra todo.",
     "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
     "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
     "download": "Descargar HTML sin conexión",
     "clean": "La descarga incluye una hoja en blanco.",
     "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "question": "¿Borrar todo lo escrito?",
-    "cancel": "Cancelar",
-    "discard": "Borrar"
+    "discard": "Borrar",
+    "undo": "Deshacer borrado"
   },
   "pt": {
     "name": "Português",
@@ -103,15 +97,14 @@ const messages = {
     "auto": "Automático",
     "help": "Ajuda",
     "close": "Fechar",
-    "guide": "Escreva com o dedo em azul, com traço de 1,0 mm. Faça uma captura de tela para guardar. Nada é salvo. Recarregue para começar de novo.",
+    "guide": "Escreva com o dedo em azul (1,0 mm). Faça uma captura de tela para guardar. A lixeira apaga na hora. Toque na seta em até 3 segundos para recuperar. Um toque leve é tolerado. Um traço longo ou um segundo toque encerra a opção. Recarregar apaga tudo.",
     "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
     "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
     "download": "Baixar HTML para uso offline",
     "clean": "O arquivo contém uma folha em branco.",
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "question": "Apagar tudo o que escreveu?",
-    "cancel": "Cancelar",
-    "discard": "Apagar"
+    "discard": "Apagar",
+    "undo": "Desfazer exclusão"
   },
   "fr": {
     "name": "Français",
@@ -119,15 +112,14 @@ const messages = {
     "auto": "Automatique",
     "help": "Aide",
     "close": "Fermer",
-    "guide": "Écrivez avec le doigt au stylo bleu de 1,0 mm. Faites une capture d’écran pour garder votre note. Rien n’est enregistré. Rechargez pour effacer.",
+    "guide": "Écrivez au doigt en bleu (1,0 mm). Faites une capture d’écran pour garder la note. La corbeille efface tout immédiatement. Touchez la flèche dans les 3 secondes pour annuler. Un léger contact est toléré. Un trait plus long ou un second contact désactive la flèche. Recharger efface tout.",
     "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
     "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
     "download": "Télécharger le fichier HTML hors ligne",
     "clean": "Le fichier contient une feuille vierge.",
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "question": "Effacer tout ce que vous avez écrit ?",
-    "cancel": "Annuler",
-    "discard": "Effacer"
+    "discard": "Effacer",
+    "undo": "Annuler l’effacement"
   },
   "de": {
     "name": "Deutsch",
@@ -135,15 +127,14 @@ const messages = {
     "auto": "Automatisch",
     "help": "Hilfe",
     "close": "Schließen",
-    "guide": "Schreibe mit dem Finger in Blau mit 1,0 mm Strichbreite. Mach zum Aufbewahren einen Screenshot. Es wird nichts gespeichert. Neu laden löscht die Notiz.",
+    "guide": "Schreibe mit dem Finger in Blau (1,0 mm). Mache zum Behalten einen Screenshot. Der Papierkorb löscht sofort. Mit dem Pfeil kannst du die Notiz 3 Sekunden lang zurückholen. Ein kurzes Antippen ist erlaubt. Ein längerer Strich oder die zweite Berührung beendet diese Möglichkeit. Neu laden löscht alles.",
     "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
     "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
     "download": "HTML für die Offline-Nutzung laden",
     "clean": "Der Download enthält ein leeres Blatt.",
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "question": "Alles Geschriebene löschen?",
-    "cancel": "Abbrechen",
-    "discard": "Löschen"
+    "discard": "Löschen",
+    "undo": "Löschen rückgängig machen"
   },
   "it": {
     "name": "Italiano",
@@ -151,15 +142,14 @@ const messages = {
     "auto": "Automatica",
     "help": "Guida",
     "close": "Chiudi",
-    "guide": "Scrivi con il dito in blu con un tratto da 1,0 mm. Fai uno screenshot per conservare la nota. Nulla viene salvato. Ricarica per cancellare.",
+    "guide": "Scrivi con il dito in blu (1,0 mm). Fai uno screenshot per conservare la nota. Il cestino cancella subito. Tocca la freccia entro 3 secondi per ripristinare. È tollerato un tocco leggero. Un tratto lungo o un secondo tocco disattiva la freccia. Ricaricando si cancella tutto.",
     "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
     "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
     "download": "Scarica HTML per l’uso offline",
     "clean": "Il file contiene un foglio vuoto.",
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "question": "Eliminare tutto ciò che hai scritto?",
-    "cancel": "Annulla",
-    "discard": "Elimina"
+    "discard": "Elimina",
+    "undo": "Annulla eliminazione"
   },
   "ru": {
     "name": "Русский",
@@ -167,15 +157,14 @@ const messages = {
     "auto": "Автоматически",
     "help": "Справка",
     "close": "Закрыть",
-    "guide": "Пишите пальцем синей ручкой толщиной 1,0 мм. Чтобы оставить запись, сделайте снимок экрана. Запись не сохраняется и исчезнет при обновлении страницы.",
+    "guide": "Пишите пальцем синей ручкой (1,0 мм). Для сохранения сделайте снимок экрана. Корзина сразу очищает лист. Нажмите стрелку в течение 3 секунд для восстановления. Одно лёгкое касание допускается. Длинный штрих или второе касание отключает отмену. Обновление страницы стирает всё.",
     "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
     "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
     "download": "Скачать HTML для работы офлайн",
     "clean": "В файле будет чистый лист.",
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "question": "Стереть всё написанное?",
-    "cancel": "Отмена",
-    "discard": "Стереть"
+    "discard": "Стереть",
+    "undo": "Отменить удаление"
   },
   "tr": {
     "name": "Türkçe",
@@ -183,15 +172,14 @@ const messages = {
     "auto": "Otomatik",
     "help": "Yardım",
     "close": "Kapat",
-    "guide": "Parmağınızla 1,0 mm kalınlığında mavi kalemle yazın. Saklamak için ekran görüntüsü alın. Yazı kaydedilmez. Silmek için sayfayı yenileyin.",
+    "guide": "Parmağınızla mavi kalemle yazın (1,0 mm). Saklamak için ekran görüntüsü alın. Çöp kutusu anında siler. Geri almak için 3 saniye içinde oka dokunun. Tek bir hafif dokunuş sorun olmaz. Uzun bir çizgi veya ikinci dokunuş geri almayı kapatır. Sayfayı yenilemek her şeyi siler.",
     "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
     "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
     "download": "Çevrimdışı HTML dosyasını indir",
     "clean": "İndirilen dosyada boş bir sayfa bulunur.",
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "question": "Tüm yazı silinsin mi?",
-    "cancel": "İptal",
-    "discard": "Sil"
+    "discard": "Sil",
+    "undo": "Silmeyi geri al"
   },
   "ar": {
     "name": "العربية",
@@ -199,15 +187,14 @@ const messages = {
     "auto": "تلقائي",
     "help": "المساعدة",
     "close": "إغلاق",
-    "guide": "اكتب بإصبعك بقلم أزرق بسُمك 1.0 مم. التقط صورة للشاشة للاحتفاظ بما كتبت. لا تُحفظ الكتابة وتختفي عند تحديث الصفحة.",
+    "guide": "اكتب بإصبعك باللون الأزرق (1.0 مم). التقط صورة للشاشة للاحتفاظ بما كتبت. تمسح السلة الورقة فورًا. اضغط على السهم خلال 3 ثوانٍ للاستعادة. لا تؤثر لمسة خفيفة واحدة، لكن رسم خط طويل أو اللمس مرة ثانية يلغي إمكانية الاستعادة. تحديث الصفحة يمسح كل شيء.",
     "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
     "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
     "download": "تنزيل ملف HTML للعمل دون اتصال",
     "clean": "يحتوي الملف على ورقة فارغة.",
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "question": "هل تريد مسح كل ما كتبته؟",
-    "cancel": "إلغاء",
-    "discard": "مسح"
+    "discard": "مسح",
+    "undo": "التراجع عن المسح"
   },
   "hi": {
     "name": "हिन्दी",
@@ -215,15 +202,14 @@ const messages = {
     "auto": "स्वचालित",
     "help": "सहायता",
     "close": "बंद करें",
-    "guide": "उँगली से 1.0 मिमी मोटे नीले पेन से लिखें। रखने के लिए स्क्रीनशॉट लें। लिखावट सेव नहीं होती। मिटाने के लिए पेज रीफ़्रेश करें।",
+    "guide": "उँगली से नीली स्याही में लिखें (1.0 मिमी)। रखने के लिए स्क्रीनशॉट लें। कूड़ेदान दबाते ही पन्ना साफ़ होगा। वापस पाने के लिए 3 सेकंड में तीर दबाएँ। एक हल्का स्पर्श चलेगा। लंबी रेखा खींचने या दूसरी बार छूने पर वापस नहीं ला सकेंगे। रीफ़्रेश करने से सब मिट जाता है।",
     "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
     "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
     "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
     "clean": "डाउनलोड में खाली पन्ना मिलेगा।",
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "question": "सब कुछ मिटाएँ?",
-    "cancel": "रद्द करें",
-    "discard": "मिटाएँ"
+    "discard": "मिटाएँ",
+    "undo": "मिटाना पूर्ववत करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -231,15 +217,14 @@ const messages = {
     "auto": "স্বয়ংক্রিয়",
     "help": "সহায়তা",
     "close": "বন্ধ করুন",
-    "guide": "আঙুল দিয়ে ১.০ মিমি নীল কলমে লিখুন। রেখে দিতে স্ক্রিনশট নিন। লেখা সেভ হয় না। মুছতে পেজ রিফ্রেশ করুন।",
+    "guide": "আঙুল দিয়ে নীল কালিতে লিখুন (১.০ মিমি)। রাখতে চাইলে স্ক্রিনশট নিন। ডাস্টবিনে চাপলেই লেখা মুছে যাবে। ফেরাতে ৩ সেকেন্ডের মধ্যে তীরে চাপুন। একবার হালকা ছোঁয়া চলবে। বড় দাগ টানলে বা দ্বিতীয়বার ছুঁলে আর ফেরানো যাবে না। রিফ্রেশ করলে সব মুছে যায়।",
     "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
     "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
     "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
     "clean": "ডাউনলোডে খালি পাতা পাবেন।",
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "question": "সব লেখা মুছবেন?",
-    "cancel": "বাতিল",
-    "discard": "মুছুন"
+    "discard": "মুছুন",
+    "undo": "মুছে ফেলা লেখা ফেরান"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -247,15 +232,14 @@ const messages = {
     "auto": "Otomatis",
     "help": "Bantuan",
     "close": "Tutup",
-    "guide": "Tulis dengan jari memakai tinta biru setebal 1,0 mm. Ambil tangkapan layar untuk menyimpannya. Tulisan tidak disimpan dan hilang saat halaman dimuat ulang.",
+    "guide": "Tulis dengan jari memakai tinta biru (1,0 mm). Ambil tangkapan layar untuk menyimpan. Tempat sampah langsung menghapus tulisan. Ketuk panah dalam 3 detik untuk memulihkan. Satu sentuhan ringan masih bisa ditoleransi. Goresan panjang atau sentuhan kedua menonaktifkan pemulihan. Memuat ulang menghapus semuanya.",
     "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
     "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
     "download": "Unduh HTML untuk penggunaan offline",
     "clean": "Unduhan berisi lembar kosong.",
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "question": "Hapus semua tulisan?",
-    "cancel": "Batal",
-    "discard": "Hapus"
+    "discard": "Hapus",
+    "undo": "Urungkan penghapusan"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -263,15 +247,14 @@ const messages = {
     "auto": "Tự động",
     "help": "Hướng dẫn",
     "close": "Đóng",
-    "guide": "Viết bằng ngón tay với nét bút xanh 1,0 mm. Chụp màn hình để giữ lại. Chữ viết không được lưu và sẽ mất khi tải lại trang.",
+    "guide": "Viết bằng ngón tay với nét bút xanh 1,0 mm. Chụp màn hình để giữ lại. Thùng rác xóa ngay. Chạm mũi tên trong 3 giây để khôi phục. Chạm nhẹ một lần vẫn khôi phục được. Nét dài hoặc lần chạm thứ hai sẽ tắt chức năng này. Tải lại trang sẽ xóa tất cả.",
     "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
     "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
     "download": "Tải tệp HTML dùng ngoại tuyến",
     "clean": "Tệp tải về là một tờ giấy trắng.",
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "question": "Xóa toàn bộ chữ viết?",
-    "cancel": "Hủy",
-    "discard": "Xóa"
+    "discard": "Xóa",
+    "undo": "Hoàn tác xóa"
   },
   "th": {
     "name": "ไทย",
@@ -279,15 +262,14 @@ const messages = {
     "auto": "อัตโนมัติ",
     "help": "วิธีใช้",
     "close": "ปิด",
-    "guide": "ใช้นิ้วเขียนด้วยปากกาสีน้ำเงินขนาด 1.0 มม. ถ้าต้องการเก็บไว้ให้จับภาพหน้าจอ ระบบไม่บันทึกสิ่งที่เขียน รีเฟรชเพื่อล้างกระดาษ",
+    "guide": "ใช้นิ้วเขียนด้วยปากกาสีน้ำเงิน 1.0 มม. จับภาพหน้าจอเพื่อเก็บไว้ แตะถังขยะเพื่อลบทันที แตะลูกศรภายใน 3 วินาทีเพื่อกู้คืน แตะเบา ๆ ครั้งเดียวยังกู้คืนได้ แต่ถ้าลากเส้นยาวหรือแตะครั้งที่สองจะกู้คืนไม่ได้ รีเฟรชเพื่อล้างทั้งหมด",
     "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
     "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
     "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
     "clean": "ไฟล์ที่ดาวน์โหลดเป็นกระดาษเปล่า",
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "question": "ลบข้อความที่เขียนทั้งหมดไหม",
-    "cancel": "ยกเลิก",
-    "discard": "ลบ"
+    "discard": "ลบ",
+    "undo": "เลิกทำการลบ"
   }
 };
 

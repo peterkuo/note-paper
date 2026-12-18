@@ -7,8 +7,9 @@ One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, 
 ## Write, screenshot, reload
 
 - Write directly with a finger, stylus or mouse. The pen has a fixed blue line, 1.0 CSS mm wide. Its physical size depends on your screen. The paper ignores pinch gestures. Browser and operating system accessibility settings may override zoom limits.
-- Take a screenshot with your device to keep your handwriting. There is no autosave, undo, page history or sync.
-- Tap the bin at the top left and confirm to discard all handwriting. Cancel keeps the ink. The bin is disabled on a blank sheet. Reloading clears the sheet immediately. Closing the page or having the browser discard the tab can also erase the ink.
+- Take a screenshot with your device to keep your handwriting. There is no autosave, page history or sync.
+- Tap the bin at the top left to clear immediately. For 3 seconds, tap the blue arrow beside it to restore the previous sheet. One stray tap or small slip is forgiven. Undo ends as soon as the first contact moves 12 CSS pixels from its starting point or a second stroke begins.
+- Reloading clears everything, including undo. Closing the page or having the browser discard the tab can also erase the ink.
 
 ## Privacy
 
@@ -31,10 +32,10 @@ Use Node.js 22.15+ or 24+ and Git. Run from the project root. No dependency inst
 node tools/icons.mjs
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 4319
+node tools/preview.mjs 4320
 ```
 
-[Open the local preview](http://127.0.0.1:4319/). Regenerate the icons after artwork changes and the offline file after editing the HTML, CSS, scripts, translations, version or license. Commit the generated files with their sources. The local server binds to 127.0.0.1. Use a fresh port for development if a previous service worker is still serving the same release.
+[Open the local preview](http://127.0.0.1:4320/). Regenerate the icons after artwork changes and the offline file after editing the HTML, CSS, scripts, translations, version or license. Commit the generated files with their sources. The local server binds to 127.0.0.1. Use a fresh port for development if a previous service worker is still serving the same release.
 
 GitHub Pages serves the root of `main`. The [sitemap](https://peterkuo.github.io/webNotePaper/sitemap.xml) includes the automatic entry and all 18 language links. For an authorized release, confirm the GitHub repository and Pages settings, then run `node tools/publish.mjs` on clean `main` with the confirmed origin. The script versions, builds, tests, pushes and checks the remote commit. Verify Pages deployment and the online app separately.
 

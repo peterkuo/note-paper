@@ -18,13 +18,33 @@ function drawSample(ctx, last, p) {
   ctx.stroke();
 }
 
-function setupPaper(canvas, setHasInk = () => {}) {
+const UNDO_MS = 3000;
+const TAP_RADIUS = 12; // CSS pixels from the first contact, independent of screen density.
+
+function setupPaper(canvas, update = () => {}) {
   const ctx = canvas.getContext('2d');
   // Only this page owns these points. Reloading always starts with a blank canvas.
-  const strokes = [];
+  let strokes = [];
   let active = null;
   let scale = 1;
   let right = 0, bottom = 0;
+  let discarded = null;
+  let timeout;
+
+  function forget() {
+    clearTimeout(timeout);
+    discarded = null;
+  }
+
+  function expire() {
+    if (!discarded) return;
+    forget();
+    update(strokes.length > 0, false);
+  }
+
+  function checkExpiry() {
+    if (discarded && Date.now() >= discarded.until) expire();
+  }
 
   function finish() {
     if (active === null) return;
@@ -59,6 +79,9 @@ function setupPaper(canvas, setHasInk = () => {}) {
     const append = e => {
       const x = (e.clientX - rect.left) / scale;
       const y = (e.clientY - rect.top) / scale;
+      // Let one stray touch leave a visible dot without losing the old page.
+      if (discarded && points.length &&
+          Math.hypot(x - points[0].x, y - points[0].y) * scale >= TAP_RADIUS) expire();
       const last = points.at(-1);
       if (last && x === last.x && y === last.y) return;
       const dx = last ? last.x - x : 0;
@@ -79,7 +102,9 @@ function setupPaper(canvas, setHasInk = () => {}) {
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
     active = event.pointerId;
-    if (!strokes.length) setHasInk(true);
+    checkExpiry();
+    if (strokes.length) expire();
+    else update(true, !!discarded);
     strokes.push([]);
     sample(event);
   };
@@ -105,22 +130,59 @@ function setupPaper(canvas, setHasInk = () => {}) {
   new ResizeObserver(resize).observe(canvas);
   resize();
 
-  return function clearPaper() {
-    active = null;
-    strokes.length = 0;
+  function clear() {
+    if (!strokes.length) return;
+    checkExpiry();
+    finish();
+    // Clearing the stray dot must not overwrite or extend the original backup.
+    if (!discarded) {
+      discarded = {strokes, right, bottom, until: Date.now() + UNDO_MS};
+      timeout = setTimeout(expire, UNDO_MS);
+    }
+    strokes = [];
     right = bottom = 0;
     resize();
-    setHasInk(false);
+    update(false, true);
+  }
+
+  function undo() {
+    // Timers can be delayed in a background tab. Recheck before restoring.
+    checkExpiry();
+    if (!discarded) return;
+    active = null;
+    ({strokes, right, bottom} = discarded);
+    forget();
+    resize();
+    update(true, false);
+  }
+
+  window.addEventListener('pageshow', checkExpiry);
+  window.addEventListener('focus', checkExpiry);
+  return {clear, undo};
+}
+
+// Touch browsers can suppress a click immediately after a handwriting gesture.
+// Handle a primary touch on release inside the same button, and keep keyboard clicks.
+function onPress(button, action) {
+  button.onpointerup = event => {
+    if (event.pointerType === 'touch' && event.isPrimary && !button.disabled &&
+        button.contains(document.elementFromPoint(event.clientX, event.clientY))) action();
+  };
+  button.onclick = event => {
+    if (event.pointerType !== 'touch' && !button.disabled) action();
   };
 }
 
 function start() {
   const el = id => document.getElementById(id);
   const trash = el('trash');
-  const confirm = el('confirm');
-  const clearPaper = setupPaper(el('paper'), hasInk => { trash.disabled = !hasInk; });
-  trash.onclick = () => confirm.showModal();
-  el('discard').onclick = clearPaper;
+  const undo = el('undo');
+  const paper = setupPaper(el('paper'), (hasInk, canUndo) => {
+    trash.disabled = !hasInk;
+    undo.disabled = !canUndo;
+  });
+  onPress(trash, paper.clear);
+  onPress(undo, paper.undo);
   const language = el('language');
   const key = 'webNotePaper.language';
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
@@ -135,6 +197,7 @@ function start() {
     document.documentElement.lang = code;
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     trash.title = t.discard;
+    undo.title = t.undo;
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const node of document.querySelectorAll('[data-label]')) {
@@ -164,13 +227,7 @@ function start() {
       guide.scrollTop = 0;
     }
   }
-  help.onclick = openHelp;
-  // Some touch browsers suppress the first click after a two-finger gesture.
-  help.onpointerup = event => {
-    if (event.pointerType === 'touch' && event.isPrimary &&
-        help.contains(document.elementFromPoint(event.clientX, event.clientY))) openHelp();
-  };
-
+  onPress(help, openHelp);
   translate();
 }
 
