@@ -1,6 +1,6 @@
 # webNotePaper
 
-[Open the local preview](http://127.0.0.1:4318/) after starting the server below, or open [offline.html](offline.html) directly in a browser. There is no public site yet.
+[Open the local preview](http://127.0.0.1:4319/) after starting the server below, or open [offline.html](offline.html) directly in a browser. There is no public site yet.
 
 One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, and desktop browsers.
 
@@ -8,7 +8,7 @@ One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, 
 
 - Write directly with a finger, stylus or mouse. The pen has a fixed blue line, 1.0 CSS mm wide. Its physical size depends on your screen. The paper ignores pinch gestures. Browser and operating system accessibility settings may override zoom limits.
 - Take a screenshot with your device to keep your handwriting. There is no autosave, undo, page history or sync.
-- Reload for a fresh sheet. If the browser toolbar is hidden, open **? → Reload and discard**. Closing the page or having the browser discard the tab can also erase the ink.
+- Tap the bin at the top left and confirm to discard all handwriting. Cancel keeps the ink. The bin is disabled on a blank sheet. Reloading clears the sheet immediately. Closing the page or having the browser discard the tab can also erase the ink.
 
 ## Privacy
 
@@ -21,7 +21,7 @@ Strokes live in page memory only. The app never uploads them or includes them in
 - Open the installed app online once to cache the files. Reopen it online to pick up updates. Browser storage and cached app files are separate.
 - With the website focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the downloaded `webNotePaper.html` alone in a browser with JavaScript enabled. The file includes the app and license. Notes are excluded. Download again to update. Some mobile file viewers disable scripts.
 
-The language menu inside **?** offers 18 languages. Automatic mode uses the browser’s first language and falls back to English if unsupported. A URL such as `?lang=zh-TW` overrides your selection for that visit.
+The language menu at the top of **?** offers 18 languages. Automatic mode uses the browser’s first language and falls back to English if unsupported. A URL such as `?lang=zh-TW` overrides your selection for that visit.
 
 ## Development
 
@@ -31,7 +31,7 @@ Use Node.js 22.15+ or 24+ and Git. Run from the project root. No dependency inst
 node tools/icons.mjs
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 4318
+node tools/preview.mjs 4319
 ```
 
 Regenerate the icons after artwork changes and the offline file after editing the HTML, CSS, scripts, translations, version or license. Commit the generated files with their sources. The local server binds to 127.0.0.1. Use a fresh port for development if a previous service worker is still serving the same release.

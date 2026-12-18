@@ -18,7 +18,7 @@ function drawSample(ctx, last, p) {
   ctx.stroke();
 }
 
-function setupPaper(canvas) {
+function setupPaper(canvas, setHasInk = () => {}) {
   const ctx = canvas.getContext('2d');
   // Only this page owns these points. Reloading always starts with a blank canvas.
   const strokes = [];
@@ -79,6 +79,7 @@ function setupPaper(canvas) {
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
     active = event.pointerId;
+    if (!strokes.length) setHasInk(true);
     strokes.push([]);
     sample(event);
   };
@@ -103,11 +104,23 @@ function setupPaper(canvas) {
   window.addEventListener('blur', finish);
   new ResizeObserver(resize).observe(canvas);
   resize();
+
+  return function clearPaper() {
+    active = null;
+    strokes.length = 0;
+    right = bottom = 0;
+    resize();
+    setHasInk(false);
+  };
 }
 
 function start() {
   const el = id => document.getElementById(id);
-  setupPaper(el('paper'));
+  const trash = el('trash');
+  const confirm = el('confirm');
+  const clearPaper = setupPaper(el('paper'), hasInk => { trash.disabled = !hasInk; });
+  trash.onclick = () => confirm.showModal();
+  el('discard').onclick = clearPaper;
   const language = el('language');
   const key = 'webNotePaper.language';
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
@@ -121,6 +134,7 @@ function start() {
     const t = messages[code];
     document.documentElement.lang = code;
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    trash.title = t.discard;
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const node of document.querySelectorAll('[data-label]')) {
@@ -145,7 +159,10 @@ function start() {
   const help = el('help');
   const guide = el('guideBox');
   function openHelp() {
-    if (!guide.open) guide.showModal();
+    if (!guide.open) {
+      guide.showModal();
+      guide.scrollTop = 0;
+    }
   }
   help.onclick = openHelp;
   // Some touch browsers suppress the first click after a two-finger gesture.
@@ -153,7 +170,7 @@ function start() {
     if (event.pointerType === 'touch' && event.isPrimary &&
         help.contains(document.elementFromPoint(event.clientX, event.clientY))) openHelp();
   };
-  el('reload').onclick = () => location.reload();
+
   translate();
 }
 

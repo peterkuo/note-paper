@@ -22,22 +22,36 @@
 <body>
   <main>
     <canvas id="paper" data-label="guide" aria-label="Write with your finger. Take a screenshot to keep your writing. Reload to discard it."></canvas>
+    <button id="trash" data-label="discard" aria-label="Discard" aria-haspopup="dialog" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8.5 5V3.6A1.6 1.6 0 0 1 10.1 2h3.8a1.6 1.6 0 0 1 1.6 1.6V5"/>
+        <path d="M3 5.5h18" stroke-width="2.3"/>
+        <path d="M5 8.5 6 20q.1 2 2 2h8q1.9 0 2-2l1-11.5"/>
+        <path d="m8.5 9.5.5 9m3-9v9m3.5-9-.5 9" stroke-width="1.5"/>
+      </svg>
+    </button>
     <small id="version" dir="ltr"></small>
     <button id="help" data-label="help" aria-label="Help" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.6Q12 12.4 12 14m0 3h.01"/></svg>
     </button>
   </main>
+  <dialog id="confirm" aria-labelledby="question">
+    <h2 id="question" data-text="question">Discard all handwriting?</h2>
+    <form method="dialog">
+      <button data-text="cancel" autofocus>Cancel</button>
+      <button id="discard" data-text="discard">Discard</button>
+    </form>
+  </dialog>
   <dialog id="guideBox" aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button data-label="close">×</button>
     </form>
-    <p data-text="guide"></p>
-    <button id="reload" data-text="reload">Reload and discard</button>
     <label>
       <span data-text="language">Language</span>
       <select id="language"></select>
     </label>
+    <p data-text="guide"></p>
     <!-- web:install -->
     <a id="offline" href="./offline.html" download="webNotePaper.html">
       <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>

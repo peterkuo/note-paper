@@ -72,12 +72,13 @@ function sheet() {
     ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} }
   };
   runInNewContext(read('app.js'), env);
-  env.module.exports.setupPaper(canvas);
+  const changes = [];
+  const clear = env.module.exports.setupPaper(canvas, hasInk => changes.push(hasInk));
   const send = (type, x, y, extra = {}) => canvas['onpointer' + type]({
     pointerId:1, isPrimary:true, button:0, clientX:x + 10, clientY:y + 20,
     preventDefault() {}, ...extra
   });
-  return {send, calls, ctx, canvas, resize};
+  return {send, calls, ctx, canvas, resize, clear, changes};
 }
 
 test('a tap leaves a blue 1 mm dot, pressure does not change the pen', () => {
@@ -125,6 +126,23 @@ test('one temporary canvas, no note storage or zoom controls', () => {
   assert.match(read('style.css'), /canvas\s*\{[^}]*touch-action: none/);
   const source = read('app.js');
   assert.doesNotMatch(source.slice(0,source.indexOf('function start()')), /Storage|indexedDB|fetch\(/);
-  assert.match(source, /location\.reload\(\)/);
+  assert.match(html, /id="trash"[^>]*disabled/);
+  assert.ok(html.indexOf('id="language"') < html.indexOf('data-text="guide"'));
   assert.ok(!sheet().calls.some(c => c[0] === 'arc'));
+});
+
+test('discard clears all ink across resizes and allows a fresh stroke', () => {
+  const {send, calls, clear, changes, resize} = sheet();
+  send('down', 15, 35);
+  send('up', 25, 40);
+  send('down', 45, 65);
+  send('up', 45, 65);
+  assert.deepEqual(changes, [true]);
+  clear();
+  resize();
+  assert.deepEqual(changes, [true, false]);
+  assert.equal(calls.filter(c => c[0] === 'arc').length, 2);
+  send('down', 30, 50);
+  send('up', 30, 50);
+  assert.deepEqual(changes, [true, false, true]);
 });
