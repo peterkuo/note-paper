@@ -740,6 +740,11 @@ const TAP_RADIUS = 12; // CSS pixels from the first contact, independent of scre
 const DEFAULT_ERASER = 5;
 const PEN_START = 12; // CSS px. Buffer a settling finger until it writes or lifts.
 const ERASER_START = 6;
+const EDGE = 32; // CSS px. A hint, never a non-writable margin.
+const HOLD_MS = 350;
+const REST_RADIUS = 24;
+const SWIPE_SPEED = 0.15; // CSS px per ms from the start of this pass.
+const ANCHOR_RETURN_MS = 380;
 const BOUNCE_MS = 140;
 const BOUNCE_RADIUS = 18;
 
@@ -923,6 +928,18 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     sample({clientX:event.clientX, clientY:event.clientY});
   }
 
+  function contact(event) {
+    const {left, top, width, height} = canvas.getBoundingClientRect();
+    const x = event.clientX - left, y = event.clientY - top;
+    const edge = Math.min(x, width - x, y, height - y) < EDGE;
+    const down = Date.now();
+    // Judge a recontact when it lands, even if it takes time to lift again.
+    released = released.filter(p => down < p.until);
+    const bounce = released.reduce((limit,p) =>
+      distance(event,p) < p.radius ? Math.max(limit,p.ignore) : limit, 0);
+    return {start:event, last:event, pending:[], edge, down, ready:down, bounce, anchor:false};
+  }
+
   canvas.onpointerdown = event => {
     const finger = event.pointerType === 'touch';
     if (event.button !== 0 || (!event.isPrimary && !touches.size) ||
@@ -933,12 +950,13 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
 
     // Track both the initial and latest positions. Pre-eraser movement is never
     // part of the eraser path, and must not produce a saved blue dot.
-    touches.set(event.pointerId, {start:event, last:event, pending:[]});
+    touches.set(event.pointerId, contact(event));
     if (touches.size === 2) {
       finish();
       multi = true;
       for (const touch of touches.values()) {
         touch.start = touch.last;
+        touch.ready = Date.now();
         touch.pending.length = 0;
       }
       showEraser(true);
@@ -954,19 +972,35 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       return;
     }
     if (!touch || (multi && touches.size < 2)) return;
-    const {start, pending} = touch;
+    const {start, pending, edge, down, bounce} = touch;
     const travel = distance(event, start);
+    const now = Date.now();
+    const held = now - down;
     if (multi) {
-      if (travel < ERASER_START) return;
-    } else if (travel < PEN_START) {
-      if (!ending) {
-        pending.push(event);
-        return;
+      // Once a pass identifies the support finger, it cannot take over on
+      // the next pass. The moving finger may lift and get a new pointer ID.
+      if (touch.anchor) return;
+      const fast = travel >= (now - touch.ready) * SWIPE_SPEED;
+      const others = [...touches.values()].filter(other => other !== touch);
+      const supported = others.some(other => other.anchor);
+      const resting = t => t.edge || t.ready - t.down >= 120;
+      let threshold = PEN_START;
+      if (supported) threshold = ERASER_START;
+      else if (resting(touch) || !fast) threshold = REST_RADIUS;
+      else if (others.some(resting)) threshold = ERASER_START;
+      if (travel < threshold) return;
+      for (const other of others) other.anchor = true;
+    } else {
+      // Give a slow or edge contact room to settle. Replay a short, deliberate
+      // stroke on lift, but don't turn a resting thumb into a dot.
+      const settling = edge || bounce || travel < held * SWIPE_SPEED;
+      if (travel < (settling ? REST_RADIUS : PEN_START)) {
+        if (!ending) {
+          pending.push(event);
+          return;
+        }
+        if (held >= HOLD_MS || travel < bounce) return;
       }
-      // Reject a quick bounce only at the fingers just lifted. Dots elsewhere
-      // and deliberate strokes can start immediately, with no global delay.
-      if (released.some(p => Date.now() - p.time < BOUNCE_MS &&
-          distance(start, p) < BOUNCE_RADIUS)) return;
     }
     begin(start, multi);
     if (active !== null) {
@@ -983,8 +1017,12 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     touches.delete(event.pointerId);
     if (multi) {
       const {clientX, clientY} = touch.last;
-      released = released.filter(p => Date.now() - p.time < BOUNCE_MS);
-      released.push({clientX, clientY, time:Date.now()});
+      const now = Date.now();
+      released = released.filter(p => now < p.until);
+      released.push({clientX, clientY,
+        until:now + (touch.anchor ? ANCHOR_RETURN_MS : BOUNCE_MS),
+        radius:touch.anchor ? REST_RADIUS : BOUNCE_RADIUS,
+        ignore:touch.anchor ? REST_RADIUS : PEN_START});
       if (touches.size < 2) {
         finish();
         showEraser(false);

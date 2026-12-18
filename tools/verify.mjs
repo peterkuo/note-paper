@@ -565,3 +565,101 @@ test('iPhone status bar has full-width solid paper behind the writable canvas', 
   assert.doesNotMatch(top, /filter:|opacity:/);
   assert.match(css, /canvas\s*\{[^}]*inset: 0;[^}]*z-index: 1;/);
 });
+
+test('a resting finger can drift before repeated eraser passes without adding ink', () => {
+  for (const [x, delay] of [[8,30],[165,380],[351,50]]) {
+    const {store,open}=savedSheet();
+    const s=open();
+    s.send('down',20,180); s.send('up',340,180);
+    s.send('down',x,90,finger(1));
+    s.advance(delay);
+    s.send('move',x,106,finger(1));
+    s.advance(180);
+    for (const id of [2,3,4]) {
+      const moving = finger(id);
+      s.send('down',50*id,140,moving);
+      s.send('move',x,114,finger(1)); // stationary finger slips first
+      s.advance(30);
+      s.send('move',50*id,220,moving);
+      s.send('up',50*id,220,moving);
+      s.advance(250);
+      s.send('move',x,106,finger(1));
+    }
+    s.send('up',x,106,finger(1));
+    const paths=JSON.parse(store.raw).slice(2);
+    assert.deepEqual(paths.map(row=>row[0]),[0,3,3,3]);
+    assert.deepEqual(paths.slice(1).map(row=>row.slice(2)),[
+      [100,140,100,220],[150,140,150,220],[200,140,200,220]
+    ]);
+  }
+});
+
+test('the second finger can hold the edge while the first lifts and resumes erasing', () => {
+  const {store,open}=savedSheet();
+  const s=open();
+  s.send('down',20,180); s.send('up',340,180);
+  s.send('down',120,150,finger(1));
+  s.send('down',350,210,finger(2));
+  s.send('move',342,210,finger(2));
+  s.send('move',120,215,finger(1));
+  s.send('up',120,215,finger(1));
+  s.advance(400);
+  s.send('down',160,145,finger(3));
+  s.send('move',326,210,finger(2));
+  s.send('move',160,215,finger(3));
+  s.send('up',160,215,finger(3));
+  s.send('up',326,210,finger(2));
+  s.advance(230);
+  s.send('down',330,211,finger(1));
+  s.advance(180);
+  s.send('up',345,210,finger(1));
+  assert.deepEqual(JSON.parse(store.raw).slice(2).map(r=>[r[0],r[2]]),[[0,20],[3,120],[3,160]]);
+});
+
+test('a long stationary press or interrupted hold is not a dot, quick edge writing still works', () => {
+  const {store,open}=savedSheet();
+  const s=open();
+  for (const x of [6,180]) {
+    s.send('down',x,400,finger(1));
+    s.advance(500);
+    s.send('move',x+5,402,finger(1));
+    s.send('up',x+6,402,finger(1));
+    assert.equal(store.raw,null);
+  }
+  s.send('down',5,90,finger(1)); s.advance(60); s.send('up',5,90,finger(1));
+  s.send('down',6,200,finger(1)); s.send('move',12,207,finger(1)); s.send('up',23,216,finger(1));
+  s.send('down',350,250,finger(1)); s.advance(600); s.send('move',250,250,finger(1)); s.send('up',120,250,finger(1));
+  assert.deepEqual(JSON.parse(store.raw).slice(2).map(r=>r.slice(2)),
+    [[5,90],[6,200,12,207,23,216],[350,250,250,250,120,250]]);
+});
+
+test('a slow drift does not steal erasing in the centre or take away discard undo', () => {
+  const s=discardedSheet();
+  s.send('down',110,160,finger(1));
+  s.advance(270);
+  s.send('move',125,160,finger(1));
+  s.send('down',190,240,finger(2));
+  s.send('move',190,170,finger(2)); s.send('up',190,170,finger(2));
+  s.send('up',125,160,finger(1));
+  assert.deepEqual(s.changes.at(-1),[false,true]);
+  s.undo();
+  assert.deepEqual(s.changes.at(-1),[true,false]);
+});
+
+test('a centre twitch cannot take over and a known support allows short passes near the edge', () => {
+  const {store,open}=savedSheet();
+  const s=open();
+  s.send('down',5,300); s.send('up',320,300);
+  s.send('down',145,400,finger(1));
+  s.send('down',225,270,finger(2));
+  s.send('move',153,400,finger(1));
+  s.send('move',225,330,finger(2));
+  s.send('up',225,330,finger(2));
+  s.send('down',10,295,finger(3));
+  s.advance(180);
+  s.send('move',10,305,finger(3));
+  s.send('up',10,305,finger(3));
+  s.send('up',153,400,finger(1));
+  assert.deepEqual(JSON.parse(store.raw).slice(3).map(r=>r.slice(2)),
+    [[225,270,225,330],[10,295,10,305]]);
+});
