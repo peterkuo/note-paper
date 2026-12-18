@@ -8,15 +8,28 @@ const files = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(version).then(cache =>
-    cache.addAll(files.map(url => new Request(url, { cache: 'reload' })))
-  ).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(version).then(async cache => {
+    await cache.addAll(files.map(url => new Request(url, { cache: 'reload' })));
+    // A deployment may change while the files are downloading.
+    const cached = await cache.match('./version.js');
+    if ((await cached.text()).trim() !== "const RELEASE = '" + RELEASE + "';") {
+      throw Error('Inconsistent release');
+    }
+    await self.skipWaiting();
+  }));
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
     keys.filter(key => key.startsWith(prefix) && key !== version).map(key => caches.delete(key))
-  )));
+  )).then(() => self.clients.claim()));
+});
+
+// Only a worker with a complete installation can control the page.
+self.addEventListener('message', event => {
+  if (event.data === 'webNotePaper:version') {
+    event.source?.postMessage({type: 'webNotePaper:version', release: RELEASE});
+  }
 });
 
 self.addEventListener('fetch', event => {
