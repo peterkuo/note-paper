@@ -24,9 +24,48 @@ const TAP_RADIUS = 12; // CSS pixels from the first contact, independent of scre
 const DEFAULT_ERASER = 5;
 const MOVE = 3; // Ignore small finger tremors before choosing the moving finger.
 
-function setupPaper(canvas, update = () => {}, showEraser = () => {}, width = () => DEFAULT_ERASER) {
+function pointAt(x, y, last, lineWidth) {
+  const dx = last ? last.x - x : 0;
+  const dy = last ? last.y - y : 0;
+  const fraction = last ? Math.min(0.5, lineWidth / Math.hypot(dx, dy)) : 0;
+  return {x, y, endX:x + dx * fraction, endY:y + dy * fraction};
+}
+
+// Store only coordinates and tool widths. Rebuild the smoothed path at load time.
+function encodeStroke(stroke) {
+  if (!stroke.encoded) {
+    const values = [stroke.eraseMM, stroke.lineWidth];
+    for (const {x, y} of stroke.points) values.push(x, y);
+    stroke.encoded = JSON.stringify(values);
+  }
+  return stroke.encoded;
+}
+
+function decodeSheet(raw) {
+  const data = JSON.parse(raw);
+  if (!Array.isArray(data)) throw Error('Invalid sheet');
+  const [right, bottom, ...rows] = data;
+  if (![right, bottom].every(n => Number.isFinite(n) && n >= 0)) throw Error('Invalid bounds');
+  const strokes = rows.map(row => {
+    if (!Array.isArray(row) || row.length < 4 || row.length % 2 || !row.every(Number.isFinite)) {
+      throw Error('Invalid points');
+    }
+    const [eraseMM, lineWidth] = row;
+    if (!Number.isInteger(eraseMM) || eraseMM < 0 || eraseMM > 10 || lineWidth <= 0) {
+      throw Error('Invalid tool');
+    }
+    const points = [];
+    for (let i = 2; i < row.length; i += 2) {
+      points.push(pointAt(row[i], row[i+1], points.at(-1), lineWidth));
+    }
+    return {points, eraseMM, lineWidth, encoded:JSON.stringify(row)};
+  });
+  return {right, bottom, strokes};
+}
+
+function setupPaper(canvas, update = () => {}, showEraser = () => {},
+                    width = () => DEFAULT_ERASER, store = null) {
   const ctx = canvas.getContext('2d');
-  // Only this page owns these points. Reloading always starts with a blank canvas.
   let strokes = [];
   let active = null;
   const touches = new Map();
@@ -39,6 +78,39 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {}, width = ()
   let right = 0, bottom = 0;
   let discarded = null;
   let timeout;
+  let lastSaved = null;
+  let unsaved = false;
+
+  function save() {
+    if (!store) return;
+    try {
+      const raw = strokes.length ? '[' + [right, bottom, ...strokes.map(encodeStroke)].join(',') + ']' : null;
+      store.write(raw);
+      lastSaved = raw;
+      unsaved = false;
+    } catch {
+      unsaved = true;
+    }
+    store.warn(unsaved);
+  }
+
+  function restore() {
+    checkExpiry();
+    if (!store || active !== null || touches.size || unsaved) return;
+    try {
+      const raw = store.read();
+      if (raw === lastSaved) return;
+      const sheet = raw === null ? {right:0, bottom:0, strokes:[]} : decodeSheet(raw);
+      forget();
+      ({strokes, right, bottom} = sheet);
+      lastSaved = raw;
+      resize();
+      update(strokes.length > 0, false);
+      store.warn(false);
+    } catch {
+      store.warn(true);
+    }
+  }
 
   function forget() {
     clearTimeout(timeout);
@@ -60,6 +132,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {}, width = ()
     const {points} = strokes.at(-1);
     if (points.length > 1) drawSample(ctx, points.at(-1), null);
     active = null;
+    save();
   }
 
   function resetPointers() {
@@ -101,10 +174,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {}, width = ()
           Math.hypot(x - points[0].x, y - points[0].y) * scale >= TAP_RADIUS) expire();
       const last = points.at(-1);
       if (last && x === last.x && y === last.y) return;
-      const dx = last ? last.x - x : 0;
-      const dy = last ? last.y - y : 0;
-      const fraction = last ? Math.min(0.5, ctx.lineWidth / Math.hypot(dx, dy)) : 0;
-      const p = {x, y, endX:x + dx * fraction, endY:y + dy * fraction};
+      const p = pointAt(x, y, last, ctx.lineWidth);
       drawSample(ctx, last, p);
       points.push(p);
       if (strokes.at(-1).eraseMM) return;
@@ -123,7 +193,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {}, width = ()
     else update(true, !!discarded);
     const eraseMM = erase ? width() : 0;
     setTool(eraseMM);
-    strokes.push({points:[], eraseMM});
+    strokes.push({points:[], eraseMM, lineWidth:ctx.lineWidth});
     // Stored touch events can contain older coalesced samples. Begin at the exact contact.
     sample({clientX:event.clientX, clientY:event.clientY});
   }
@@ -196,6 +266,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {}, width = ()
     }
     strokes = [];
     right = bottom = 0;
+    save();
     resize();
     update(false, true);
   }
@@ -207,12 +278,24 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {}, width = ()
     active = null;
     ({strokes, right, bottom} = discarded);
     forget();
+    save();
     resize();
     update(true, false);
   }
 
-  window.addEventListener('pageshow', checkExpiry);
-  window.addEventListener('focus', checkExpiry);
+  window.addEventListener('pagehide', resetPointers);
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('focus', restore);
+  if (store) {
+    window.addEventListener('storage', event => {
+      if (event.key === store.key || event.key === null) restore();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) resetPointers();
+      else restore();
+    });
+    restore();
+  }
   return {clear, undo};
 }
 
@@ -248,10 +331,20 @@ function start() {
     displayWidth();
     try { localStorage.setItem(eraserKey, eraserWidth.value); } catch {}
   };
+  const inkKey = 'webNotePaper.ink.v1' + (location.protocol === 'file:' ? ':' + location.pathname : '');
+  const inkStore = {
+    key: inkKey,
+    read: () => localStorage.getItem(inkKey),
+    write(raw) {
+      if (raw === null) localStorage.removeItem(inkKey);
+      else localStorage.setItem(inkKey, raw);
+    },
+    warn(failed) { el('saveWarning').hidden = !failed; }
+  };
   const paper = setupPaper(el('paper'), (hasInk, canUndo) => {
     trash.disabled = !hasInk;
     undo.disabled = !canUndo;
-  }, visible => { el('eraser').hidden = !visible; }, () => Number(eraserWidth.value));
+  }, visible => { el('eraser').hidden = !visible; }, () => Number(eraserWidth.value), inkStore);
   onPress(trash, paper.clear);
   onPress(undo, paper.undo);
   const language = el('language');

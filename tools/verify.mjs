@@ -56,7 +56,8 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-function sheet(width) {
+function sheet(width, store) {
+  const events = {};
   let resize;
   const calls = [];
   const ctx = new Proxy({}, {
@@ -76,18 +77,19 @@ function sheet(width) {
     Date: {now: () => now},
     setTimeout(fn, delay) { timer = {fn, at: now + delay}; return timer; },
     clearTimeout(handle) { if (timer === handle) timer = null; },
-    module: {}, window: {devicePixelRatio:2, addEventListener() {}},
+    module: {}, window: {devicePixelRatio:2, addEventListener(type, fn) {events[type] = fn;}},
+    document: {addEventListener(type, fn) {events[type] = fn;}},
     ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} }
   };
   runInNewContext(read('app.js'), env);
   const changes = [], modes = [];
   const {clear, undo} = env.module.exports.setupPaper(canvas,
-    (ink, available) => changes.push([ink, available]), visible => modes.push(visible), width);
+    (ink, available) => changes.push([ink, available]), visible => modes.push(visible), width, store);
   const send = (type, x, y, extra = {}) => canvas['onpointer' + type]({
     pointerId:1, isPrimary:true, button:0, clientX:x + 10, clientY:y + 20,
     preventDefault() {}, ...extra
   });
-  return {send, calls, ctx, canvas, resize, clear, undo, advance, changes, modes};
+  return {send, calls, ctx, canvas, resize, clear, undo, advance, changes, modes, events};
 }
 
 test('a tap leaves a blue 1 mm dot, pressure does not change the pen', () => {
@@ -127,14 +129,15 @@ test('only one pointer writes, cancellation stops ink and resize replays it', ()
   assert.ok(Math.abs(ctx.lineWidth * transform[1] / 2 - 96/25.4) < 1e-8);
 });
 
-test('one temporary canvas, no note storage or zoom controls', () => {
+test('one canvas without uploads or zoom controls', () => {
   const html = read('index.html');
   assert.equal(html.match(/<canvas\b/g).length, 1);
   assert.doesNotMatch(html, /<textarea|<input/);
   assert.match(html, /maximum-scale=1, user-scalable=no/);
   assert.match(read('style.css'), /canvas\s*\{[^}]*touch-action: none/);
   const source = read('app.js');
-  assert.doesNotMatch(source.slice(0,source.indexOf('function start()')), /Storage|indexedDB|fetch\(/);
+  assert.doesNotMatch(source, /fetch\(|sendBeacon|XMLHttpRequest|WebSocket/);
+  assert.doesNotMatch(html, /reload (for|to) (a blank|discard)/i);
   assert.match(html, /id="trash"[^>]*disabled/);
   assert.ok(html.indexOf('id="language"') < html.indexOf('data-text="guide"'));
   assert.ok(!sheet().calls.some(c => c[0] === 'arc'));
@@ -388,4 +391,89 @@ test('two-finger resting contact on blank paper keeps discard undo available', (
   assert.deepEqual(changes.at(-1),[false,true]);
   undo();
   assert.deepEqual(changes.at(-1),[true,false]);
+});
+
+function savedSheet(raw = null) {
+  const store = {
+    key:'sheet', raw, warnings:[],
+    read() {return store.raw;},
+    write(value) {store.raw = value;},
+    warn(value) {store.warnings.push(value);}
+  };
+  return {store, open:() => sheet(() => 3,store)};
+}
+
+test('completed ink and eraser paths replay on reopen, including after resizing', () => {
+  const {store,open} = savedSheet();
+  const s = open();
+  s.send('down',20,60);
+  s.send('move',130,100);
+  s.send('up',210,500);
+  s.canvas.getBoundingClientRect = () => ({width:320,height:280,left:10,top:20});
+  s.resize();
+  s.send('down',60,90,finger(1));
+  s.send('down',110,130,finger(2));
+  s.send('move',160,145,finger(2));
+  s.send('up',160,145,finger(2));
+  s.send('up',60,90,finger(1));
+  s.calls.length = 0;
+  s.canvas.getBoundingClientRect = () => ({width:360,height:720,left:10,top:20});
+  s.resize();
+  const restored = open();
+  assert.deepEqual(restored.changes.at(-1),[true,false]);
+  assert.deepEqual(restored.calls.slice(-s.calls.length),s.calls);
+  assert.equal(restored.ctx.globalCompositeOperation,'destination-out');
+  assert.equal(restored.ctx.lineWidth,3*96/25.4);
+  assert.ok(store.raw);
+});
+
+test('discard removes local ink immediately, undo writes it back without a stray tap', () => {
+  const {store,open} = savedSheet();
+  const s = open();
+  s.send('down',30,32);
+  s.send('up',30,32);
+  const original = store.raw;
+  s.clear();
+  assert.equal(store.raw,null);
+  assert.ok(!open().calls.some(c=>c[0]==='arc'));
+  s.send('down',8,12);
+  s.send('up',8,12);
+  s.undo();
+  assert.equal(store.raw,original);
+  s.clear();
+  s.advance(3001);
+  s.undo();
+  assert.equal(store.raw,null);
+});
+
+test('pagehide persists the active line and another tab can clear the sheet', () => {
+  const {store,open} = savedSheet();
+  const first = open();
+  first.send('down',54,71);
+  first.send('move',75,120);
+  first.events.pagehide();
+  const second = open();
+  assert.ok(second.calls.some(c=>c[0]==='lineTo' && c[1]===75));
+  second.clear();
+  first.events.storage({key:store.key});
+  assert.deepEqual(first.changes.at(-1),[false,false]);
+  first.events.pagehide();
+  assert.equal(store.raw,null);
+});
+
+test('bad records and blocked saves show a warning and keep drawing usable', () => {
+  const {store,open} = savedSheet('[30,40,[7,0,1,2]]');
+  const s = open();
+  assert.equal(store.warnings.at(-1),true);
+  const write=store.write;
+  store.write=()=>{throw Error('quota');};
+  s.send('down',11,12);
+  s.send('up',13,15);
+  s.events.pageshow();
+  assert.equal(store.warnings.at(-1),true);
+  store.write=write;
+  s.send('down',20,24);
+  s.send('up',20,24);
+  assert.equal(store.warnings.at(-1),false);
+  assert.equal(open().calls.filter(c=>c[0]==='arc').length,2);
 });

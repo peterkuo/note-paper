@@ -4,17 +4,18 @@
 
 One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, and desktop browsers.
 
-## Write, screenshot, reload
+## Write and come back
 
 - Write directly with a finger, stylus or mouse. The pen has a fixed blue line, 1.0 CSS mm wide. Its physical size depends on your screen. The paper ignores pinch gestures. Browser and operating system accessibility settings may override zoom limits.
 - To erase, hold one finger on the paper and slide another. The first finger to move erases. The indicator at the top shows the width. Lift both fingers before writing again. Choose **? → Eraser width** from 1 to 10 CSS mm (default 5). The new width applies only to future erasing.
-- Take a screenshot with your device to keep your handwriting. There is no autosave, page history or sync.
-- Tap the bin at the top left to clear immediately. For 3 seconds, tap the blue arrow beside it to restore the previous sheet. One stray tap or small slip is forgiven. Undo ends as soon as the first contact moves 12 CSS pixels from its starting point or a second stroke begins.
-- Reloading clears everything, including undo. Closing the page or having the browser discard the tab can also erase the ink.
+- Your sheet saves automatically in this browser after each stroke. Reload or reopen the same app to keep writing, even offline if the app has been cached. Take a screenshot for a separate backup.
+- Tap the bin at the top left to remove the saved sheet immediately. For 3 seconds, tap the blue arrow beside it to restore the previous sheet. One stray tap or small slip is forgiven. Undo ends as soon as the first contact moves 12 CSS pixels from its starting point or a second stroke begins.
+- Undo is only available on the page where you cleared it. Reloading after discarding starts with a blank sheet.
+- Use the same browser profile or installed app. Switching browsers or devices, private browsing, clearing site data or browser storage limits can leave you without your note. If saving fails, a warning appears on the paper.
 
 ## Privacy
 
-Strokes live in page memory only. The app never uploads them or includes them in downloads. The browser can cache the blank app and remember your language and eraser width. Any notes created by the earlier text prototype are left untouched. No analytics are enabled. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
+The browser stores one sheet of ink and eraser paths locally. Erasing covers parts of earlier strokes in the saved drawing. Use the bin to remove the whole record. Anyone with access to the same browser profile may see the note. The app never uploads your handwriting or includes it in downloads. The browser can cache the blank app and remember your language and eraser width. Any notes created by the earlier text prototype are left untouched. No analytics are enabled. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
 ## Offline use and languages
 
@@ -22,7 +23,7 @@ Strokes live in page memory only. The app never uploads them or includes them in
 - **Android phones and tablets** — Open the hosted app in Chrome and use the menu to install or add it to the home screen.
 - Open the installed app online once to cache the files. The website and Home Screen app keep this version until you use **? → Check and update**. With ink or Undo available, a new version takes effect on the next launch. Clearing browser data, using another device or losing the cache can load a newer release.
 - To keep a version, download its offline HTML before updating. The file stays on that version even online. Keep the old file when downloading another version.
-- With the website focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the downloaded `webNotePaper.html` alone in a browser with JavaScript enabled. The file includes the app and license. Notes are excluded. Download again to update. Some mobile file viewers disable scripts.
+- With the website focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the downloaded `webNotePaper.html` alone in a browser with JavaScript enabled. The file includes the app and license. The download excludes your handwriting. The file can remember its own sheet in browsers that support local storage for files. Moving or renaming it can change which sheet you see. Download again to update. Some mobile file viewers disable scripts.
 
 The language menu at the top of **?** offers 18 languages. Automatic mode uses the browser’s first language and falls back to English if unsupported. A URL such as `?lang=zh-TW` overrides your selection for that visit.
 
@@ -34,10 +35,10 @@ Use Node.js 22.15+ or 24+ and Git. Run from the project root. No dependency inst
 node tools/icons.mjs
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 4321
+node tools/preview.mjs 4322
 ```
 
-[Open the local preview](http://127.0.0.1:4321/). Regenerate the icons after artwork changes and the offline file after editing the HTML, CSS, scripts, translations, version or license. Commit the generated files with their sources. The local server binds to 127.0.0.1. Use a fresh port for development if a previous service worker is still serving the same release.
+[Open the local preview](http://127.0.0.1:4322/). Regenerate the icons after artwork changes and the offline file after editing the HTML, CSS, scripts, translations, version or license. Commit the generated files with their sources. The local server binds to 127.0.0.1. Use a fresh port for development if a previous service worker is still serving the same release.
 
 GitHub Pages serves the root of `main`. The [sitemap](https://peterkuo.github.io/webNotePaper/sitemap.xml) includes the automatic entry and all 18 language links. For an authorized release, confirm the GitHub repository and Pages settings, then run `node tools/publish.mjs` on clean `main` with the confirmed origin. The script versions, builds, tests, pushes and checks the remote commit. Verify Pages deployment and the online app separately.
 

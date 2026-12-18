@@ -128,3 +128,21 @@ label + label { margin-top: -16px; border-top: none }
   line-height: 1.45;
 }
 #eraserSize { white-space: nowrap }
+
+#saveWarning {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--top) + 50px);
+  left: calc(var(--left) + 12px);
+  right: calc(var(--right) + 12px);
+  width: fit-content;
+  max-width: min(30rem, 85%);
+  margin: 0 auto;
+  background: #fffaf2;
+  color: #872d1b;
+  padding: 6px 12px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+  pointer-events: none;
+}

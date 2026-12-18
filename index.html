@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, minimum-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#fff4bd">
-  <meta name="description" content="One sheet of paper and a blue pen. Write with your finger, take a screenshot to keep it, or reload for a blank sheet.">
+  <meta name="description" content="One sheet of paper and a blue pen. Write with your finger. Reopen your sheet in the same browser, or tap the bin to clear it.">
   <title>webNotePaper – Handwritten notes on a single sheet</title>
   <!-- web:head -->
   <link rel="canonical" href="https://peterkuo.github.io/webNotePaper/">
@@ -41,7 +41,7 @@
 </head>
 <body>
   <main>
-    <canvas id="paper" data-label="guide" aria-label="Write with one finger. Hold one finger down and slide another to erase. Take a screenshot to keep your writing. Reload to discard it."></canvas>
+    <canvas id="paper" data-label="guide" aria-label="Write with one finger. Hold one finger down and slide another to erase. The sheet is saved in this browser. Tap the bin to clear it."></canvas>
     <button id="trash" data-label="discard" aria-label="Discard" disabled>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M8.5 5V3.6A1.6 1.6 0 0 1 10.1 2h3.8a1.6 1.6 0 0 1 1.6 1.6V5"/>
@@ -58,6 +58,7 @@
     <span id="eraser" role="status" hidden>
       <span data-text="eraser"></span> <bdi id="eraserSize" dir="ltr"></bdi>
     </span>
+    <p id="saveWarning" data-text="saveWarning" role="alert" hidden></p>
     <small id="version" dir="ltr"></small>
     <button id="help" data-label="help" aria-label="Help" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.6Q12 12.4 12 14m0 3h.01"/></svg>
