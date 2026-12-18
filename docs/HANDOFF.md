@@ -21,7 +21,7 @@
 
 ## 發布與線上驗收
 
-- 2026-12-18 使用者新增通用偏好，GitHub Pages 每次部署驗收後，發布回覆直接顯示正式入口的 QR Code 及可點擊網址，方便手機測試。共用規範已寫入 webapp-kit 的 publishing.md。快照已同步。正式站仍為 v001（d1807e6）。
+- 2026-12-18 使用者新增通用偏好，GitHub Pages 每次部署驗收後，發布回覆直接顯示正式入口的 QR Code 及可點擊網址，方便手機測試。共用規範已寫入 webapp-kit 的 publishing.md。快照已同步。首次發布為 v001（d1807e6）。滿版紙面與清空後 3 秒還原從 v002 起提供，部署狀態以 Pages 對應提交及線上版號為準。
 
 - 使用者已確認公開的 [peterkuo/webNotePaper](https://github.com/peterkuo/webNotePaper) 與 [GitHub Pages](https://peterkuo.github.io/webNotePaper/)，來源為 main 根目錄。已設定 GitHub 英文 About 和 Website。授權查核見 [RIGHTS.md](RIGHTS.md)。
 - 本機乾淨且明確要求發布時執行 `node tools/publish.mjs`，不要直接推送。比較 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`，再以 `gh api repos/peterkuo/webNotePaper/pages/builds/latest` 比對 commit 和 status。核對正式網站 version.js、版號、手寫、丟棄、語言與離線檔。
