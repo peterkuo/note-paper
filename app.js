@@ -22,7 +22,14 @@ const UNDO_MS = 3000;
 const TAP_RADIUS = 12; // CSS pixels from the first contact, independent of screen density.
 
 const DEFAULT_ERASER = 5;
-const MOVE = 3; // Ignore small finger tremors before choosing the moving finger.
+const PEN_START = 12; // CSS px. Buffer a settling finger until it writes or lifts.
+const ERASER_START = 6;
+const BOUNCE_MS = 140;
+const BOUNCE_RADIUS = 18;
+
+function distance(a, b) {
+  return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+}
 
 function pointAt(x, y, last, lineWidth) {
   const dx = last ? last.x - x : 0;
@@ -70,6 +77,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   let active = null;
   const touches = new Map();
   let multi = false;
+  let released = [];
   function setTool(eraseMM) {
     ctx.globalCompositeOperation = eraseMM ? 'destination-out' : 'source-over';
     ctx.lineWidth = (eraseMM || 1) * MM / scale;
@@ -138,6 +146,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   function resetPointers() {
     finish();
     touches.clear();
+    released = [];
     multi = false;
     showEraser(false);
   }
@@ -206,36 +215,64 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     canvas.setPointerCapture(event.pointerId);
     if (!finger) return begin(event, false);
 
-    // Defer a finger dot until movement or release, so the anchor leaves no ink.
-    touches.set(event.pointerId, event);
+    // Track both the initial and latest positions. Pre-eraser movement is never
+    // part of the eraser path, and must not produce a saved blue dot.
+    touches.set(event.pointerId, {start:event, last:event, pending:[]});
     if (touches.size === 2) {
       finish();
       multi = true;
+      for (const touch of touches.values()) {
+        touch.start = touch.last;
+        touch.pending.length = 0;
+      }
       showEraser(true);
     }
   };
 
   function move(event, ending = false) {
-    const start = touches.get(event.pointerId);
-    if (active !== null || (multi && touches.size < 2)) {
-      if (start) touches.set(event.pointerId, event);
+    const touch = touches.get(event.pointerId);
+    if (touch) touch.last = event;
+    if (active !== null) {
       if (active === event.pointerId) sample(event);
+      else if (touch) touch.start = event;
       return;
     }
-    if (!start) return;
-    const distance = Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY);
-    if (distance < MOVE && (!ending || multi)) return;
-    touches.set(event.pointerId, event);
+    if (!touch || (multi && touches.size < 2)) return;
+    const {start, pending} = touch;
+    const travel = distance(event, start);
+    if (multi) {
+      if (travel < ERASER_START) return;
+    } else if (travel < PEN_START) {
+      if (!ending) {
+        pending.push(event);
+        return;
+      }
+      // Reject a quick bounce only at the fingers just lifted. Dots elsewhere
+      // and deliberate strokes can start immediately, with no global delay.
+      if (released.some(p => Date.now() - p.time < BOUNCE_MS &&
+          distance(start, p) < BOUNCE_RADIUS)) return;
+    }
     begin(start, multi);
-    if (active !== null) sample(event);
+    if (active !== null) {
+      for (const point of pending) sample(point);
+      pending.length = 0;
+      sample(event);
+    }
   }
   canvas.onpointermove = event => move(event);
   function lift(event) {
     if (active === event.pointerId) finish();
-    if (!touches.delete(event.pointerId)) return;
-    if (multi && touches.size < 2) {
-      finish();
-      showEraser(false);
+    const touch = touches.get(event.pointerId);
+    if (!touch) return;
+    touches.delete(event.pointerId);
+    if (multi) {
+      const {clientX, clientY} = touch.last;
+      released = released.filter(p => Date.now() - p.time < BOUNCE_MS);
+      released.push({clientX, clientY, time:Date.now()});
+      if (touches.size < 2) {
+        finish();
+        showEraser(false);
+      }
     }
     if (!touches.size) multi = false;
   }

@@ -477,3 +477,73 @@ test('bad records and blocked saves show a warning and keep drawing usable', () 
   assert.equal(store.warnings.at(-1),false);
   assert.equal(open().calls.filter(c=>c[0]==='arc').length,2);
 });
+
+test('a finger settling before the second contact never saves an ink smudge', () => {
+  const {store, open} = savedSheet();
+  const s = open();
+  s.send('down',20,50);
+  s.send('up',120,50);
+  const before = store.raw;
+  s.calls.length = 0;
+  s.send('down',40,100,finger(1));
+  s.send('move',46,103,finger(1));
+  s.send('move',49,104,finger(1));
+  s.send('down',140,100,finger(2));
+  s.send('move',52,104,finger(1));
+  s.send('move',140,55,finger(2));
+  s.send('up',140,55,finger(2));
+  s.send('up',49,104,finger(1));
+  assert.deepEqual(s.calls.filter(c=>c[0]==='arc').map(c=>c.slice(1,3)),[[140,100]]);
+  assert.ok(store.raw.startsWith(before.slice(0,-1)+',[3,'));
+  assert.equal(open().calls.filter(c=>c[0]==='arc').length,2);
+});
+
+test('a brief recontact at either eraser finger leaves no ink but a new stroke works', () => {
+  for (const x of [35,180]) {
+    const {store,open}=savedSheet();
+    const s=open();
+    s.send('down',35,100,finger(1));
+    s.send('down',180,100,finger(2));
+    s.send('up',180,100,finger(2));
+    s.send('up',35,100,finger(1));
+    s.advance(45);
+    s.send('down',x+3,101,finger(1));
+    s.send('up',x+4,102,finger(1));
+    assert.equal(store.raw,null);
+    s.send('down',x,100,finger(1));
+    s.send('move',x,125,finger(1));
+    s.send('up',x,150,finger(1));
+    assert.equal(s.ctx.globalCompositeOperation,'source-over');
+    assert.ok(store.raw);
+  }
+});
+
+test('intentional dots, tiny curves and taps away from an eraser stay intact', () => {
+  const {send,advance,calls}=sheet();
+  send('down',45,80,finger(1));
+  send('down',210,80,finger(2));
+  send('up',45,80,finger(1));
+  send('up',210,80,finger(2));
+  send('down',135,200,finger(1));
+  send('up',135,200,finger(1));
+  advance(220);
+  send('down',45,80,finger(1));
+  send('move',47,79,finger(1));
+  send('move',50,83,finger(1));
+  send('up',52,85,finger(1));
+  assert.deepEqual(calls.filter(c=>c[0]==='arc').map(c=>c.slice(1,3)),[[135,200],[45,80]]);
+  assert.ok(calls.some(c=>c[0]==='quadraticCurveTo' && c[1]===47 && c[2]===79));
+});
+
+test('switching to erase during incidental movement preserves a cleared sheet for undo', () => {
+  const s=discardedSheet();
+  s.send('down',60,80,finger(1));
+  s.send('move',66,82,finger(1));
+  s.send('down',150,200,finger(2));
+  s.send('move',150,150,finger(2));
+  s.send('up',150,150,finger(2));
+  s.send('up',66,82,finger(1));
+  assert.deepEqual(s.changes.at(-1),[false,true]);
+  s.undo();
+  assert.deepEqual(s.changes.at(-1),[true,false]);
+});
