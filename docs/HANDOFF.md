@@ -1,6 +1,6 @@
 # webNotePaper 接手紀錄
 
-2026-12-18。首次發布版本 v001，main。先讀 [AGENTS.md](../AGENTS.md)、[README](../README.md) 和 [權利清單](RIGHTS.md)。從相鄰 webapp-kit 建立獨立專案，未改 webTimer。本次為產品設計修正，無新增通用偏好。
+2026-12-18。首次發布版本 v001，main。先讀 [AGENTS.md](../AGENTS.md)、[README](../README.md) 和 [權利清單](RIGHTS.md)。從相鄰 webapp-kit 建立獨立專案，未改 webTimer。本次已同步 webapp-kit 的發布回報規範與 docs/WEBAPP-RULES.md 快照。
 
 ## 已確認的操作
 
@@ -18,6 +18,8 @@
 - 待 iPhone、iPad Safari、Android 手機和平板 Chrome 實機確認書寫延遲、手掌誤觸、截圖、直橫切換、安全區、主畫面啟動、離線冷啟動與快取升級。Mac ⌘S 僅事件測試，多語待母語校對。
 
 ## 發布與線上驗收
+
+- 2026-12-18 使用者新增通用偏好，GitHub Pages 每次部署驗收後，發布回覆直接顯示正式入口的 QR Code 及可點擊網址，方便手機測試。共用規範已寫入 webapp-kit 的 publishing.md。本次僅同步文件和快照基準，正式站仍為 v001（d1807e6）。
 
 - 使用者已確認公開的 [peterkuo/webNotePaper](https://github.com/peterkuo/webNotePaper) 與 [GitHub Pages](https://peterkuo.github.io/webNotePaper/)，來源為 main 根目錄。已設定 GitHub 英文 About 和 Website。授權查核見 [RIGHTS.md](RIGHTS.md)。
 - 本機乾淨且明確要求發布時執行 `node tools/publish.mjs`，不要直接推送。比較 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`，再以 `gh api repos/peterkuo/webNotePaper/pages/builds/latest` 比對 commit 和 status。核對正式網站 version.js、版號、手寫、丟棄、語言與離線檔。
