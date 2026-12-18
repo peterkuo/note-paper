@@ -83,6 +83,14 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   const touches = new Map();
   let multi = false;
   let released = [];
+  let eraserVisible = false;
+
+  function setEraserHint(visible) {
+    if (visible === eraserVisible) return;
+    eraserVisible = visible;
+    showEraser(visible);
+  }
+
   function setTool(eraseMM) {
     ctx.globalCompositeOperation = eraseMM ? 'destination-out' : 'source-over';
     ctx.lineWidth = (eraseMM || 1) * MM / scale;
@@ -153,7 +161,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     touches.clear();
     released = [];
     multi = false;
-    showEraser(false);
+    setEraserHint(false);
   }
 
   function resize() {
@@ -243,7 +251,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
         touch.ready = Date.now();
         touch.pending.length = 0;
       }
-      showEraser(true);
+      setEraserHint(true);
     }
   };
 
@@ -309,7 +317,10 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
         ignore:touch.anchor ? REST_RADIUS : PEN_START});
       if (touches.size < 2) {
         finish();
-        showEraser(false);
+        // End the path, not the hint, between passes. Before the first
+        // qualifying movement either finger may still be the support.
+        const remaining = touches.values().next().value;
+        if (!remaining || (touch.anchor && !remaining.anchor)) setEraserHint(false);
       }
     }
     if (!touches.size) multi = false;

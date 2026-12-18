@@ -332,10 +332,11 @@ test('two fingers erase with the moving finger and leave no anchor or trailing m
     assert.equal(ctx.globalCompositeOperation,'destination-out');
     assert.deepEqual(calls[1].slice(0,4),['arc',moving === 1 ? 50 : 160,90,5*96/25.4/2]);
     send('up',50,90,finger(1));
-    assert.equal(modes.at(-1),false);
+    assert.equal(modes.at(-1),moving === 1); // Only the support finger keeps the hint.
     const count = calls.length;
     send('move',190,50,finger(2));
     send('up',190,50,finger(2));
+    assert.equal(modes.at(-1),false);
     assert.equal(calls.length,count);
     send('down',25,75,finger(1));
     send('up',25,75,finger(1));
@@ -662,4 +663,42 @@ test('a centre twitch cannot take over and a known support allows short passes n
   s.send('up',153,400,finger(1));
   assert.deepEqual(JSON.parse(store.raw).slice(3).map(r=>r.slice(2)),
     [[225,270,225,330],[10,295,10,305]]);
+});
+
+test('the eraser hint stays visible between passes until the support finger leaves', () => {
+  for (const end of ['up','cancel','lostpointercapture','blur']) {
+    const {send,modes,events,calls,canvas}=sheet();
+    send('down',25,200); send('up',330,200);
+    modes.length=0;
+    send('down',10,300,finger(1));
+    assert.deepEqual(modes,[]);
+    for (const id of [2,3,4]) {
+      send('down',id*60,150,finger(id));
+      send('move',id*60,245,finger(id));
+      send('up',id*60,245,finger(id));
+      const count=calls.length;
+      send('move',12,310,finger(1));
+      assert.equal(calls.length,count);
+      assert.deepEqual(modes,[true]);
+    }
+    if (end === 'blur') events.blur();
+    else if (end === 'lostpointercapture') canvas.onlostpointercapture(finger(1));
+    else send(end,12,310,finger(1));
+    assert.deepEqual(modes,[true,false]);
+  }
+});
+
+test('a brief second touch does not blink the hint before the first full pass', () => {
+  const {send,modes}=sheet();
+  modes.length=0;
+  send('down',10,300,finger(1));
+  send('down',120,140,finger(2));
+  send('up',120,142,finger(2));
+  send('down',150,145,finger(3));
+  send('move',150,230,finger(3));
+  assert.deepEqual(modes,[true]);
+  send('up',10,300,finger(1));
+  assert.deepEqual(modes,[true,false]);
+  send('up',150,230,finger(3));
+  assert.deepEqual(modes,[true,false]);
 });
