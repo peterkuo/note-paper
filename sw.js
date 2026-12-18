@@ -1,6 +1,6 @@
 importScripts('./version.js');
 const prefix = 'webapp:' + self.registration.scope + ':';
-const version = prefix + RELEASE;
+const version = prefix + 'ink:' + RELEASE;
 const files = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './version.js', './locales.js', './site.js', './download.js', './offline.html', './LICENSE',

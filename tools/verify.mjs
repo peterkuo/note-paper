@@ -56,73 +56,75 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-const { Pad } = createRequire(import.meta.url)('../app.js');
-
-class MemoryStore extends Map {
-  get length() { return this.size; }
-  key(i) { return [...this.keys()][i]; }
-  getItem(k) { return this.get(k) ?? null; }
-  setItem(k, v) {
-    if (this.full) throw Error('Quota exceeded');
-    this.set(k, v);
-  }
-  removeItem(k) { this.delete(k); }
+function sheet() {
+  let resize;
+  const calls = [];
+  const ctx = new Proxy({}, {
+    get(target, key) { return target[key] ?? ((...args) => calls.push([key, ...args])); }
+  });
+  const canvas = {
+    getContext: () => ctx,
+    getBoundingClientRect: () => ({width:360, height:720, left:10, top:20}),
+    addEventListener() {}, setPointerCapture() {}
+  };
+  const env = {
+    module: {}, window: {devicePixelRatio:2, addEventListener() {}},
+    ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} }
+  };
+  runInNewContext(read('app.js'), env);
+  env.module.exports.setupPaper(canvas);
+  const send = (type, x, y, extra = {}) => canvas['onpointer' + type]({
+    pointerId:1, isPrimary:true, button:0, clientX:x + 10, clientY:y + 20,
+    preventDefault() {}, ...extra
+  });
+  return {send, calls, ctx, canvas, resize};
 }
 
-test('notes, color and selected page survive restart, empty sheets are reused', () => {
-  const store = new MemoryStore();
-  store.setItem('other.notes', 'untouched');
-  const pad = new Pad(store);
-  pad.add();
-  assert.equal(pad.notes.length, 1);
-  pad.current.text = '茶葉\n牛奶';
-  pad.current.color = 2;
-  pad.save();
-  pad.add();
-  pad.add();
-  assert.equal(pad.notes.length, 2);
-  const reloaded = new Pad(store);
-  assert.equal(reloaded.current.text, '');
-  assert.equal(reloaded.notes[0].color, 2);
-  assert.equal(reloaded.remove(), true);
-  assert.equal(new Pad(store).current.text, '茶葉\n牛奶');
-  reloaded.remove();
-  assert.equal(new Pad(store).current.text, '');
-  assert.equal(store.getItem('other.notes'), 'untouched');
+test('a tap leaves a blue 1 mm dot, pressure does not change the pen', () => {
+  const {send, calls, ctx, canvas} = sheet();
+  assert.equal(canvas.width, 720);
+  assert.equal(ctx.fillStyle, '#183fa7');
+  assert.equal(ctx.strokeStyle, ctx.fillStyle);
+  send('down', 30, 44, {pressure:0.1});
+  send('up', 30, 44);
+  assert.deepEqual(calls.find(c => c[0] === 'arc').slice(1,4), [30,44,48/25.4]);
+  send('down', 50, 60, {pressure:1});
+  send('move', 150, 60);
+  send('up', 160, 60);
+  assert.equal(ctx.lineWidth, 96/25.4);
+  assert.deepEqual(calls.at(-2), ['lineTo',160,60]);
+  assert.ok(150 - calls.find(c => c[0] === 'quadraticCurveTo')[3] < 4);
 });
 
-test('failed storage keeps the draft and the previously saved copy', () => {
-  const pad = new Pad(undefined);
-  assert.ok(pad.unavailable);
-  pad.current.text = 'in memory';
-  pad.save();
-  assert.ok(pad.dirty.has(pad.current.id));
-  const store = new MemoryStore();
-  const limited = new Pad(store);
-  limited.current.text = 'saved';
-  limited.save();
-  store.full = true;
-  limited.current.text = 'newer';
-  limited.save();
-  assert.ok(limited.dirty.size);
-  assert.equal(limited.current.text, 'newer');
-  store.full = false;
-  assert.equal(new Pad(store).current.text, 'saved');
-  limited.save();
-  assert.equal(limited.dirty.size, 0);
-  assert.equal(new Pad(store).current.text, 'newer');
+test('only one pointer writes, cancellation stops ink and resize replays it', () => {
+  const {send, calls, canvas, ctx, resize} = sheet();
+  send('down', 5, 600);
+  send('down', 100, 200, {isPrimary:false, pointerId:2});
+  send('move', 200, 300, {pointerId:2});
+  send('move', 55, 600, {getCoalescedEvents:()=>[{clientX:40, clientY:620}]});
+  send('cancel', 0, 0);
+  const length = calls.length;
+  send('move', 55, 650);
+  assert.equal(calls.length, length);
+  assert.equal(calls.filter(c => c[0] === 'arc').length, 1);
+  assert.equal(calls.filter(c => c[0] === 'quadraticCurveTo').length, 2);
+  canvas.getBoundingClientRect = () => ({width:720,height:360});
+  resize();
+  assert.equal(calls.filter(c => c[0] === 'arc').length, 2);
+  const transform = calls.filter(c => c[0] === 'setTransform').at(-1);
+  assert.equal(transform[1], transform[4]);
+  assert.ok(transform[1] < 2);
+  assert.ok(Math.abs(ctx.lineWidth * transform[1] / 2 - 96/25.4) < 1e-8);
 });
 
-test('a stale tab cannot delete or overwrite a newer edit', () => {
-  const store = new MemoryStore();
-  const a = new Pad(store);
-  a.current.text = 'draft';
-  a.save();
-  const b = new Pad(store);
-  a.current.text = 'first tab';
-  a.save();
-  assert.equal(b.remove(), false);
-  b.current.text = 'second tab';
-  b.save();
-  assert.deepEqual(new Pad(store).notes.map(n => n.text).sort(), ['first tab', 'second tab']);
+test('one temporary canvas, no note storage or zoom controls', () => {
+  const html = read('index.html');
+  assert.equal(html.match(/<canvas\b/g).length, 1);
+  assert.doesNotMatch(html, /<textarea|<input/);
+  assert.match(html, /maximum-scale=1, user-scalable=no/);
+  assert.match(read('style.css'), /canvas\s*\{[^}]*touch-action: none/);
+  const source = read('app.js');
+  assert.doesNotMatch(source.slice(0,source.indexOf('function start()')), /Storage|indexedDB|fetch\(/);
+  assert.match(source, /location\.reload\(\)/);
+  assert.ok(!sheet().calls.some(c => c[0] === 'arc'));
 });
