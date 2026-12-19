@@ -564,7 +564,7 @@ test('iPhone status bar has full-width solid paper behind the writable canvas', 
   assert.match(top, /background-color: var\(--paper\);/);
   assert.match(top, /pointer-events: none;/);
   assert.doesNotMatch(top, /filter:|opacity:/);
-  assert.match(css, /canvas\s*\{[^}]*inset: 0;[^}]*z-index: 1;/);
+  assert.match(css, /canvas\s*\{[^}]*inset: var\(--top\) 0 0;[^}]*z-index: 1;[^}]*height: calc\(100% - var\(--top\)\);/);
 });
 
 test('a resting finger can drift before repeated eraser passes without adding ink', () => {

@@ -1,6 +1,6 @@
 # webNotePaper
 
-**[Open webNotePaper](https://peterkuo.github.io/webNotePaper/)**
+**[Open webNotePaper](https://peterkuo.github.io/webNotePaper/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, and desktop browsers.
 
@@ -21,7 +21,7 @@ The browser stores one sheet of ink and eraser paths locally. Erasing covers par
 
 - **iPhone and iPad** — Open the hosted app in Safari, tap Share and choose Add to Home Screen, then Add.
 - **Android phones and tablets** — Open the hosted app in Chrome and use the menu to install or add it to the home screen.
-- Open the installed app online once to cache the files. The website and Home Screen app keep this version until you use **? → Check and update**. With ink or Undo available, a new version takes effect on the next launch. Clearing browser data, using another device or losing the cache can load a newer release.
+- Open the installed app online once to cache the files. The website and Home Screen app keep this version until you use **? → Check for updates and install**. With ink or Undo available, a new version takes effect on the next launch. Clearing browser data, using another device or losing the cache can load a newer release.
 - To keep a version, download its offline HTML before updating. The file stays on that version even online. Keep the old file when downloading another version.
 - With the website focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the downloaded `webNotePaper.html` alone in a browser with JavaScript enabled. The file includes the app and license. The download excludes your handwriting. The file can remember its own sheet in browsers that support local storage for files. Moving or renaming it can change which sheet you see. Download again to update. Some mobile file viewers disable scripts.
 

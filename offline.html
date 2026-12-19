@@ -9,6 +9,13 @@
   <title>webNotePaper – Handwritten notes on a single sheet</title>
   <meta name="robots" content="noindex">
   <style>
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 28px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 5.5svh, 52px)) }
+}
 * { box-sizing: border-box }
 :root {
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -17,7 +24,7 @@
   background: var(--paper);
   --toolbar: 48px;
   --line: 44px;
-  --top: env(safe-area-inset-top, 0px);
+  --top: var(--clear-top);
   --left: env(safe-area-inset-left, 0px);
   --right: env(safe-area-inset-right, 0px);
 }
@@ -52,10 +59,10 @@ main {
 canvas {
   display: block;
   position: absolute;
-  inset: 0;
+  inset: var(--top) 0 0;
   z-index: 1;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--top));
   cursor: crosshair;
   touch-action: none;
 }
@@ -259,7 +266,7 @@ const messages = {
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "discard": "Discard",
     "undo": "Undo discard",
-    "checkUpdate": "Check and update",
+    "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
@@ -284,7 +291,7 @@ const messages = {
     "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
     "discard": "丟棄",
     "undo": "還原丟棄的便條",
-    "checkUpdate": "檢查並更新",
+    "checkUpdate": "檢查更新並安裝",
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
@@ -309,7 +316,7 @@ const messages = {
     "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
     "discard": "丢弃",
     "undo": "撤销清空",
-    "checkUpdate": "检查并更新",
+    "checkUpdate": "检查更新并安装",
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
@@ -334,7 +341,7 @@ const messages = {
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
     "discard": "消去",
     "undo": "消去を取り消す",
-    "checkUpdate": "更新を確認して適用",
+    "checkUpdate": "更新を確認してインストール",
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
@@ -359,7 +366,7 @@ const messages = {
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
     "discard": "지우기",
     "undo": "지우기 취소",
-    "checkUpdate": "확인 후 업데이트",
+    "checkUpdate": "업데이트 확인 및 설치",
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
@@ -409,7 +416,7 @@ const messages = {
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
     "discard": "Apagar",
     "undo": "Desfazer exclusão",
-    "checkUpdate": "Verificar e atualizar",
+    "checkUpdate": "Verificar e instalar atualizações",
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
@@ -434,7 +441,7 @@ const messages = {
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
     "discard": "Effacer",
     "undo": "Annuler l’effacement",
-    "checkUpdate": "Vérifier et mettre à jour",
+    "checkUpdate": "Rechercher et installer les mises à jour",
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
@@ -459,7 +466,7 @@ const messages = {
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
     "discard": "Löschen",
     "undo": "Löschen rückgängig machen",
-    "checkUpdate": "Prüfen und aktualisieren",
+    "checkUpdate": "Updates suchen und installieren",
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
@@ -484,7 +491,7 @@ const messages = {
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
     "discard": "Elimina",
     "undo": "Annulla eliminazione",
-    "checkUpdate": "Verifica e aggiorna",
+    "checkUpdate": "Cerca e installa aggiornamenti",
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
@@ -509,7 +516,7 @@ const messages = {
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
     "discard": "Стереть",
     "undo": "Отменить удаление",
-    "checkUpdate": "Проверить и обновить",
+    "checkUpdate": "Проверить и установить обновления",
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
@@ -534,7 +541,7 @@ const messages = {
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
     "discard": "Sil",
     "undo": "Silmeyi geri al",
-    "checkUpdate": "Kontrol et ve güncelle",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
@@ -559,7 +566,7 @@ const messages = {
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
     "discard": "مسح",
     "undo": "التراجع عن المسح",
-    "checkUpdate": "تحقّق وحدّث",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
@@ -584,7 +591,7 @@ const messages = {
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
     "discard": "मिटाएँ",
     "undo": "मिटाना पूर्ववत करें",
-    "checkUpdate": "जाँचें और अपडेट करें",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
@@ -609,7 +616,7 @@ const messages = {
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
     "discard": "মুছুন",
     "undo": "মুছে ফেলা লেখা ফেরান",
-    "checkUpdate": "যাচাই করে আপডেট করুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
@@ -634,7 +641,7 @@ const messages = {
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
     "discard": "Hapus",
     "undo": "Urungkan penghapusan",
-    "checkUpdate": "Periksa dan perbarui",
+    "checkUpdate": "Periksa dan instal pembaruan",
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
@@ -659,7 +666,7 @@ const messages = {
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
     "discard": "Xóa",
     "undo": "Hoàn tác xóa",
-    "checkUpdate": "Kiểm tra và cập nhật",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
@@ -684,7 +691,7 @@ const messages = {
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
     "discard": "ลบ",
     "undo": "เลิกทำการลบ",
-    "checkUpdate": "ตรวจสอบและอัปเดต",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
