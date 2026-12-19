@@ -4,6 +4,10 @@
 
 One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, and desktop browsers.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webNotePaper/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Write and come back
 
 - Write directly with a finger, stylus or mouse. The pen has a fixed blue line, 1.0 CSS mm wide. Its physical size depends on your screen. The paper ignores pinch gestures. Browser and operating system accessibility settings may override zoom limits.
@@ -15,7 +19,7 @@ One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, 
 
 ## Privacy
 
-The browser stores one sheet of ink and eraser paths locally. Erasing covers parts of earlier strokes in the saved drawing. Use the bin to remove the whole record. Anyone with access to the same browser profile may see the note. The app never uploads your handwriting or includes it in downloads. The browser can cache the blank app and remember your language and eraser width. Any notes created by the earlier text prototype are left untouched. No analytics are enabled. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
+The browser stores one sheet of ink and eraser paths locally. Erasing covers parts of earlier strokes in the saved drawing. Use the bin to remove the whole record. Anyone with access to the same browser profile may see the note. The app never uploads your handwriting or includes it in downloads. The browser can cache the blank app and remember your language and eraser width. Any notes created by the earlier text prototype are left untouched.  [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
 ## Offline use and languages
 
