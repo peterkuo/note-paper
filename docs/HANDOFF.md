@@ -82,3 +82,7 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 - 使用者已確認公開的 [peterkuo/webNotePaper](https://github.com/peterkuo/webNotePaper) 與 [GitHub Pages](https://peterkuo.github.io/webNotePaper/)，來源為 main 根目錄。已設定 GitHub 英文 About 和 Website。授權查核見 [RIGHTS.md](RIGHTS.md)。
 - 本機乾淨且明確要求發布時執行 `node tools/publish.mjs`，不要直接推送。比較 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`，再以 `gh api repos/peterkuo/webNotePaper/pages/builds/latest` 比對 commit 和 status。核對正式網站 version.js、版號、手寫、丟棄、語言與離線檔。
 - index.html 列出自動入口與 18 個語系連結，site.js 依網址選擇 canonical，sitemap.xml 共 19 個網址。GoatCounter 與 Google Search Console 尚無本專案設定，未啟用統計、未放驗證碼，網站地圖提交與索引狀態未確認。
+
+## v014 · 直接更名
+
+- webNotePaper 移至 [note-paper](https://peterkuo.github.io/note-paper/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。

@@ -1,12 +1,12 @@
-# webNotePaper
+# Notepad
 
-**[Open webNotePaper](https://peterkuo.github.io/webNotePaper/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
+**[Open Notepad](https://peterkuo.github.io/note-paper/)** · [Browse all apps](https://peterkuo.github.io/apps/)
 
 One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, and desktop browsers.
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webNotePaper/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/note-paper/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Write and come back
 
@@ -27,7 +27,7 @@ The browser stores one sheet of ink and eraser paths locally. Erasing covers par
 - **Android phones and tablets** — Open the hosted app in Chrome and use the menu to install or add it to the home screen.
 - Open the installed app online once to cache the files. Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. With ink or Undo available, a new version takes effect on the next launch. Clearing browser data, using another device or losing the cache can load a newer release.
 - To keep a version, download its offline HTML before updating. The file stays on that version even online. Keep the old file when downloading another version.
-- With the website focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the downloaded `webNotePaper.html` alone in a browser with JavaScript enabled. The file includes the app and license. The download excludes your handwriting. The file can remember its own sheet in browsers that support local storage for files. Moving or renaming it can change which sheet you see. Download again to update. Some mobile file viewers disable scripts.
+- With the website focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the downloaded `note-paper.html` alone in a browser with JavaScript enabled. The file includes the app and license. The download excludes your handwriting. The file can remember its own sheet in browsers that support local storage for files. Moving or renaming it can change which sheet you see. Download again to update. Some mobile file viewers disable scripts.
 
 The language menu at the top of **?** offers 18 languages. Automatic mode uses the browser’s first language and falls back to English if unsupported. A URL such as `?lang=zh-TW` overrides your selection for that visit.
 
@@ -46,7 +46,7 @@ node tools/preview.mjs 4323
 
 [Open the local preview](http://127.0.0.1:4323/). Regenerate the icons after artwork changes and the offline file after editing the HTML, CSS, scripts, translations, version or license. Commit the generated files with their sources. The local server binds to 127.0.0.1. Use a fresh port for development if a previous service worker is still serving the same release.
 
-GitHub Pages serves the root of `main`. The [sitemap](https://peterkuo.github.io/webNotePaper/sitemap.xml) includes the automatic entry and all 18 language links. For an authorized release, confirm the GitHub repository and Pages settings, then run `node tools/publish.mjs` on clean `main` with the confirmed origin. The script versions, builds, tests, pushes and checks the remote commit. Verify Pages deployment and the online app separately.
+GitHub Pages serves the root of `main`. The [sitemap](https://peterkuo.github.io/note-paper/sitemap.xml) includes the automatic entry and all 18 language links. For an authorized release, confirm the GitHub repository and Pages settings, then run `node tools/publish.mjs` on clean `main` with the confirmed origin. The script versions, builds, tests, pushes and checks the remote commit. Verify Pages deployment and the online app separately.
 
 ## Author and license
 

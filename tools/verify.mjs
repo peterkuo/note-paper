@@ -214,7 +214,7 @@ test('clearing a stray mark does not extend the original deadline', () => {
 });
 
 test('Pages canonical, alternate languages and sitemap agree', () => {
-  const home = 'https://peterkuo.github.io/webNotePaper/';
+  const home = 'https://peterkuo.github.io/note-paper/';
   const html = read('index.html');
   const expected = [['x-default', home], ...Object.keys(messages).map(code => [code, home + '?lang=' + code])];
   const links = [...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
@@ -754,7 +754,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webNotePaper/';
+  const entry = 'https://peterkuo.github.io/note-paper/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -779,13 +779,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webNotePaper/');
-    assert.equal(u.searchParams.get('t'),'webNotePaper');
+    assert.equal(u.searchParams.get('p'),'/note-paper/');
+    assert.equal(u.searchParams.get('t'),'note-paper');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webNotePaper/index.html','http://localhost/webNotePaper/',
-    'https://example.org/webNotePaper/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///note-paper/index.html','http://localhost/note-paper/',
+    'https://example.org/note-paper/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);
