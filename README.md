@@ -53,3 +53,7 @@ GitHub Pages serves the root of `main`. The [sitemap](https://peterkuo.github.io
 I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
 
 Copyright © 2026 TaiOne. [MIT License](LICENSE) · [Source notes](docs/RIGHTS.md) · [Handoff](docs/HANDOFF.md)
+
+## Version history
+
+Open Help (?) and expand **Version history** while online to open a previous release in a new tab or download its standalone HTML. The three latest older releases appear first. Saved settings stay separate. Older builds are fixed and do not get updates. For a confirmed release, run `node tools/publish.mjs` on a clean main branch after verifying the previous deployment. The publisher archives that release before incrementing the version. See [handoff](docs/HISTORY.md).

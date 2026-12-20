@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, minimum-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="description" content="One sheet of paper and a blue pen. Write with your finger, take a screenshot to keep it, or reload for a blank sheet.">
+  <title>webNotePaper – Handwritten notes on a single sheet</title>
+  <meta name="robots" content="noindex">
+  <style>
+* { box-sizing: border-box }
+:root {
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #33382f;
+  background: #f6f5ef;
+  --margin: clamp(6px, 1.6vmin, 18px);
+  --fold: clamp(22px, 4.5vmin, 44px);
+  --line: clamp(42px, 7vmin, 60px);
+}
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  padding: max(var(--margin), env(safe-area-inset-top)) max(var(--margin), env(safe-area-inset-right))
+    max(var(--margin), env(safe-area-inset-bottom)) max(var(--margin), env(safe-area-inset-left));
+}
+main {
+  height: 100%;
+  position: relative;
+  filter: drop-shadow(0 2px 2px #62481528) drop-shadow(0 4px 6px #62481512);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+main::before, main::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+main::before {
+  inset: 0;
+  border-radius: 4px;
+  clip-path: polygon(0 0,100% 0,100% calc(100% - var(--fold)),calc(100% - var(--fold)) 100%,0 100%);
+  background:
+    linear-gradient(#dcab3329, #e2bb421a 42px, transparent 43px),
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #7f79642b calc(var(--line) - 1px) var(--line)) 0 43px / 100% 100% no-repeat,
+    linear-gradient(120deg,#fff6c6,#fff3b9 74%,#f9ebb0);
+  box-shadow: inset 0 -1px 2px #4a350526, inset 0 1px #fff7;
+}
+main::after {
+  width: var(--fold);
+  height: var(--fold);
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(140deg,#fffbe0,#fff1b7 56%,#dcc27d);
+  clip-path: polygon(0 0,100% 0,0 100%);
+  border-top-left-radius: 7px;
+}
+canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+button, select {
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  border: none;
+  background: none;
+  padding: 0;
+}
+#trash, #help, #version {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #756a44;
+}
+#version {
+  right: 44px;
+  font-size: 11px;
+  pointer-events: none;
+}
+#help { right: 0 }
+#trash { left: 0; width: 48px; color: #574d33 }
+#trash:disabled { color: #837750; cursor: default }
+#trash svg { width: 24px; height: 24px }
+#trash:enabled:active { color: #9b3024 }
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+:focus-visible { outline: 2px solid #2148a2; outline-offset: 1px }
+dialog {
+  color: inherit;
+  background: #fcfbf6;
+  border: none;
+  border-radius: 18px;
+  width: min(92vw, 460px);
+  max-height: 86dvh;
+  padding: 20px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop { background: #322a1852 }
+form, label { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2, h3 { margin: 0; font-size: 20px }
+h3 { font-size: 16px }
+h3+p { margin-top: 4px }
+#guideBox form button { font-size: 26px }
+#confirm { width: min(90vw, 340px) }
+#confirm form { margin-top: 20px }
+#confirm button { padding: 0 16px; border-radius: 10px }
+#discard { color: white; background: #a33c30 }
+label { margin-block: 16px; border-block: 1px solid #0002; padding-block: 8px }
+select { max-width: 65% }
+a { color: #324d42 }
+footer { font-size: 14px; border-top: 1px solid #0002 }
+pre { white-space: pre-wrap }
+</style>
+</head>
+<body>
+  <main>
+    <canvas id="paper" data-label="guide" aria-label="Write with your finger. Take a screenshot to keep your writing. Reload to discard it."></canvas>
+    <button id="trash" data-label="discard" aria-label="Discard" aria-haspopup="dialog" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8.5 5V3.6A1.6 1.6 0 0 1 10.1 2h3.8a1.6 1.6 0 0 1 1.6 1.6V5"/>
+        <path d="M3 5.5h18" stroke-width="2.3"/>
+        <path d="M5 8.5 6 20q.1 2 2 2h8q1.9 0 2-2l1-11.5"/>
+        <path d="m8.5 9.5.5 9m3-9v9m3.5-9-.5 9" stroke-width="1.5"/>
+      </svg>
+    </button>
+    <small id="version" dir="ltr"></small>
+    <button id="help" data-label="help" aria-label="Help" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.6Q12 12.4 12 14m0 3h.01"/></svg>
+    </button>
+  </main>
+  <dialog id="confirm" aria-labelledby="question">
+    <h2 id="question" data-text="question">Discard all handwriting?</h2>
+    <form method="dialog">
+      <button data-text="cancel" autofocus>Cancel</button>
+      <button id="discard" data-text="discard">Discard</button>
+    </form>
+  </dialog>
+  <dialog id="guideBox" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button data-label="close">×</button>
+    </form>
+    <label>
+      <span data-text="language">Language</span>
+      <select id="language"></select>
+    </label>
+    <p data-text="guide"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "guide": "Write with your finger in blue, 1.0 mm. Take a screenshot to keep it. Tap the bin at the top left to confirm discarding, or reload to clear immediately.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "clean": "The download contains a blank sheet.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "question": "Discard all handwriting?",
+    "cancel": "Cancel",
+    "discard": "Discard"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "guide": "直接用手指寫，固定藍色原子筆，筆寬 1.0 mm。想保留就截圖。按左上角垃圾桶可確認丟棄，重整則直接清空。",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "clean": "下載的是空白便條紙。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "question": "丟棄這張便條的所有筆跡？",
+    "cancel": "取消",
+    "discard": "丟棄"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "guide": "用手指直接写，蓝色圆珠笔，笔宽固定为 1.0 mm。想保留就截屏，不用就刷新。笔迹不会保存。",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "clean": "下载的是空白便条纸。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "question": "丢弃这张便条的所有笔迹？",
+    "cancel": "取消",
+    "discard": "丢弃"
+  },
+  "ja": {
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "guide": "指で書ける青いボールペンです。太さは 1.0 mm 固定です。残すにはスクリーンショットを撮ります。自動保存されず、再読み込みで消えます。",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "clean": "ダウンロードした用紙は白紙です。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "question": "書いた内容をすべて消しますか？",
+    "cancel": "キャンセル",
+    "discard": "消去"
+  },
+  "ko": {
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "guide": "손가락으로 쓰세요. 파란색 볼펜 굵기는 1.0 mm입니다. 보관하려면 화면을 캡처하세요. 필기는 저장되지 않으며 새로고침하면 사라집니다.",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "clean": "빈 메모지가 다운로드됩니다.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "question": "필기를 모두 지울까요?",
+    "cancel": "취소",
+    "discard": "지우기"
+  },
+  "es": {
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "guide": "Escribe con el dedo en azul con un trazo de 1,0 mm. Haz una captura de pantalla para conservarlo. No se guarda nada. Recarga para empezar de nuevo.",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "clean": "La descarga incluye una hoja en blanco.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "question": "¿Borrar todo lo escrito?",
+    "cancel": "Cancelar",
+    "discard": "Borrar"
+  },
+  "pt": {
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "guide": "Escreva com o dedo em azul, com traço de 1,0 mm. Faça uma captura de tela para guardar. Nada é salvo. Recarregue para começar de novo.",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "clean": "O arquivo contém uma folha em branco.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "question": "Apagar tudo o que escreveu?",
+    "cancel": "Cancelar",
+    "discard": "Apagar"
+  },
+  "fr": {
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "guide": "Écrivez avec le doigt au stylo bleu de 1,0 mm. Faites une capture d’écran pour garder votre note. Rien n’est enregistré. Rechargez pour effacer.",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "clean": "Le fichier contient une feuille vierge.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "question": "Effacer tout ce que vous avez écrit ?",
+    "cancel": "Annuler",
+    "discard": "Effacer"
+  },
+  "de": {
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "guide": "Schreibe mit dem Finger in Blau mit 1,0 mm Strichbreite. Mach zum Aufbewahren einen Screenshot. Es wird nichts gespeichert. Neu laden löscht die Notiz.",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "clean": "Der Download enthält ein leeres Blatt.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "question": "Alles Geschriebene löschen?",
+    "cancel": "Abbrechen",
+    "discard": "Löschen"
+  },
+  "it": {
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "guide": "Scrivi con il dito in blu con un tratto da 1,0 mm. Fai uno screenshot per conservare la nota. Nulla viene salvato. Ricarica per cancellare.",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "clean": "Il file contiene un foglio vuoto.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "question": "Eliminare tutto ciò che hai scritto?",
+    "cancel": "Annulla",
+    "discard": "Elimina"
+  },
+  "ru": {
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "guide": "Пишите пальцем синей ручкой толщиной 1,0 мм. Чтобы оставить запись, сделайте снимок экрана. Запись не сохраняется и исчезнет при обновлении страницы.",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "clean": "В файле будет чистый лист.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "question": "Стереть всё написанное?",
+    "cancel": "Отмена",
+    "discard": "Стереть"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "guide": "Parmağınızla 1,0 mm kalınlığında mavi kalemle yazın. Saklamak için ekran görüntüsü alın. Yazı kaydedilmez. Silmek için sayfayı yenileyin.",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "clean": "İndirilen dosyada boş bir sayfa bulunur.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "question": "Tüm yazı silinsin mi?",
+    "cancel": "İptal",
+    "discard": "Sil"
+  },
+  "ar": {
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "guide": "اكتب بإصبعك بقلم أزرق بسُمك 1.0 مم. التقط صورة للشاشة للاحتفاظ بما كتبت. لا تُحفظ الكتابة وتختفي عند تحديث الصفحة.",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "clean": "يحتوي الملف على ورقة فارغة.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "question": "هل تريد مسح كل ما كتبته؟",
+    "cancel": "إلغاء",
+    "discard": "مسح"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "guide": "उँगली से 1.0 मिमी मोटे नीले पेन से लिखें। रखने के लिए स्क्रीनशॉट लें। लिखावट सेव नहीं होती। मिटाने के लिए पेज रीफ़्रेश करें।",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "clean": "डाउनलोड में खाली पन्ना मिलेगा।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "question": "सब कुछ मिटाएँ?",
+    "cancel": "रद्द करें",
+    "discard": "मिटाएँ"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "guide": "আঙুল দিয়ে ১.০ মিমি নীল কলমে লিখুন। রেখে দিতে স্ক্রিনশট নিন। লেখা সেভ হয় না। মুছতে পেজ রিফ্রেশ করুন।",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "clean": "ডাউনলোডে খালি পাতা পাবেন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "question": "সব লেখা মুছবেন?",
+    "cancel": "বাতিল",
+    "discard": "মুছুন"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "guide": "Tulis dengan jari memakai tinta biru setebal 1,0 mm. Ambil tangkapan layar untuk menyimpannya. Tulisan tidak disimpan dan hilang saat halaman dimuat ulang.",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "clean": "Unduhan berisi lembar kosong.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "question": "Hapus semua tulisan?",
+    "cancel": "Batal",
+    "discard": "Hapus"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "guide": "Viết bằng ngón tay với nét bút xanh 1,0 mm. Chụp màn hình để giữ lại. Chữ viết không được lưu và sẽ mất khi tải lại trang.",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "clean": "Tệp tải về là một tờ giấy trắng.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "question": "Xóa toàn bộ chữ viết?",
+    "cancel": "Hủy",
+    "discard": "Xóa"
+  },
+  "th": {
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "guide": "ใช้นิ้วเขียนด้วยปากกาสีน้ำเงินขนาด 1.0 มม. ถ้าต้องการเก็บไว้ให้จับภาพหน้าจอ ระบบไม่บันทึกสิ่งที่เขียน รีเฟรชเพื่อล้างกระดาษ",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "clean": "ไฟล์ที่ดาวน์โหลดเป็นกระดาษเปล่า",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "question": "ลบข้อความที่เขียนทั้งหมดไหม",
+    "cancel": "ยกเลิก",
+    "discard": "ลบ"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const INK = '#183fa7';
+const MM = 96 / 25.4; // One CSS millimetre, independent of pressure and pixel density.
+
+// For dense samples join midpoints. Limit the tail to one pen width so a
+// fast stroke stays close to the finger and sharp corners keep their shape.
+function drawSample(ctx, last, p) {
+  ctx.beginPath();
+  if (!last) {
+    ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, 2 * Math.PI);
+    ctx.fill();
+    return;
+  }
+  ctx.moveTo(last.endX, last.endY);
+  if (p) ctx.quadraticCurveTo(last.x, last.y, p.endX, p.endY);
+  else ctx.lineTo(last.x, last.y);
+  ctx.stroke();
+}
+
+function setupPaper(canvas, setHasInk = () => {}) {
+  const ctx = canvas.getContext('2d');
+  // Only this page owns these points. Reloading always starts with a blank canvas.
+  const strokes = [];
+  let active = null;
+  let scale = 1;
+  let right = 0, bottom = 0;
+
+  function finish() {
+    if (active === null) return;
+    const points = strokes.at(-1);
+    if (points.length > 1) drawSample(ctx, points.at(-1), null);
+    active = null;
+  }
+
+  function resize() {
+    const {width, height} = canvas.getBoundingClientRect();
+    if (!width || !height) return;
+    finish();
+    const density = Math.min(window.devicePixelRatio || 1, Math.sqrt(12000000 / (width * height)));
+    canvas.width = Math.round(width * density);
+    canvas.height = Math.round(height * density);
+    // On a smaller viewport keep all handwriting in view without stretching it.
+    scale = Math.min(1, Math.max(width - MM / 2, 1) / (right || 1),
+      Math.max(height - MM / 2, 1) / (bottom || 1));
+    ctx.setTransform(canvas.width / width * scale, 0, 0, canvas.height / height * scale, 0, 0);
+    ctx.lineWidth = MM / scale;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = ctx.fillStyle = INK;
+    for (const points of strokes) {
+      for (let i = 0; i < points.length; i++) drawSample(ctx, points[i - 1], points[i]);
+      if (points.length > 1) drawSample(ctx, points.at(-1), null);
+    }
+  }
+
+  function sample(event) {
+    const rect = canvas.getBoundingClientRect();
+    const points = strokes.at(-1);
+    const append = e => {
+      const x = (e.clientX - rect.left) / scale;
+      const y = (e.clientY - rect.top) / scale;
+      const last = points.at(-1);
+      if (last && x === last.x && y === last.y) return;
+      const dx = last ? last.x - x : 0;
+      const dy = last ? last.y - y : 0;
+      const fraction = last ? Math.min(0.5, ctx.lineWidth / Math.hypot(dx, dy)) : 0;
+      const p = {x, y, endX:x + dx * fraction, endY:y + dy * fraction};
+      drawSample(ctx, last, p);
+      points.push(p);
+      right = Math.max(right, Math.min(x, rect.width / scale));
+      bottom = Math.max(bottom, Math.min(y, rect.height / scale));
+    };
+    for (const e of event.getCoalescedEvents?.() || []) append(e);
+    append(event);
+  }
+
+  canvas.onpointerdown = event => {
+    if (active !== null || !event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    active = event.pointerId;
+    if (!strokes.length) setHasInk(true);
+    strokes.push([]);
+    sample(event);
+  };
+  canvas.onpointermove = event => {
+    if (active === event.pointerId) sample(event);
+  };
+  canvas.onpointerup = event => {
+    if (active !== event.pointerId) return;
+    sample(event);
+    finish();
+  };
+  canvas.onpointercancel = canvas.onlostpointercapture = event => {
+    if (active === event.pointerId) finish();
+  };
+  canvas.oncontextmenu = event => event.preventDefault();
+  canvas.addEventListener('wheel', event => {
+    if (event.ctrlKey) event.preventDefault();
+  }, {passive:false});
+  for (const name of ['gesturestart','gesturechange']) {
+    canvas.addEventListener(name, event => event.preventDefault(), {passive:false});
+  }
+  window.addEventListener('blur', finish);
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  return function clearPaper() {
+    active = null;
+    strokes.length = 0;
+    right = bottom = 0;
+    resize();
+    setHasInk(false);
+  };
+}
+
+function start() {
+  const el = id => document.getElementById(id);
+  const trash = el('trash');
+  const confirm = el('confirm');
+  const clearPaper = setupPaper(el('paper'), hasInk => { trash.disabled = !hasInk; });
+  trash.onclick = () => confirm.showModal();
+  el('discard').onclick = clearPaper;
+  const language = el('language');
+  const key = 'webNotePaper.language';
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem('archive:webNotePaper:v001:' + key)); } catch {}
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+  function translate() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    trash.title = t.discard;
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const node of document.querySelectorAll('[data-label]')) {
+      node.setAttribute('aria-label', t[node.dataset.label]);
+    }
+    for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  }
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:webNotePaper:v001:' + key, choice);
+      else localStorage.removeItem('archive:webNotePaper:v001:' + key);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+  const help = el('help');
+  const guide = el('guideBox');
+  function openHelp() {
+    if (!guide.open) {
+      guide.showModal();
+      guide.scrollTop = 0;
+    }
+  }
+  help.onclick = openHelp;
+  // Some touch browsers suppress the first click after a two-finger gesture.
+  help.onpointerup = event => {
+    if (event.pointerType === 'touch' && event.isPrimary &&
+        help.contains(document.elementFromPoint(event.clientX, event.clientY))) openHelp();
+  };
+
+  translate();
+}
+
+if (typeof module !== 'undefined') module.exports = { setupPaper, MM, INK };
+else start();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webNotePaper-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
