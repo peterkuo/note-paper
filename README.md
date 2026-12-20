@@ -1,6 +1,6 @@
 # Notepad
 
-**[Open Notepad](https://peterkuo.github.io/note-paper/)** · [Browse all apps](https://peterkuo.github.io/apps/)
+**[Open Notepad](https://peterkuo.github.io/note-paper/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 One sheet of paper and a blue pen for iPhone, iPad, Android phones and tablets, and desktop browsers.
 
