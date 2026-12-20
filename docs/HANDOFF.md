@@ -1,5 +1,9 @@
 # webNotePaper 接手紀錄
 
+## v013 更新說明（R030）
+
+- 「？」把更新與下載說明各自放在對應操作旁。另存目前版本不會更新主畫面版。區網 HTTP 無 Service Worker 時不顯示手動更新指示。保留既有更新機制，依本輪授權提交及發布，手機實測待確認。
+
 ## v010 正式站瀏覽統計
 
 - 使用 taione 的 GoatCounter，限定正式站 /webNotePaper/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
@@ -21,9 +25,9 @@
 - 修改 tools/directory-names.json 或圖示後執行 node tools/offline.mjs，同步更新 home-names.js、18 份安裝檔與單檔離線版。 sw.js 快取各語系安裝檔。
 - 本機共用清單已刷新。Edge 手機尺寸模擬驗證 Apple 名稱、瀏覽器解析的安裝檔、語言切換和斷網重開。另測 file:// 離線開啟。 iPhone、iPad 及 Android 的實機新增、圖示文字與啟動仍待驗證。既有圖示不保證自動改名。本次主畫面名稱更新列入 v008，沿用 https://peterkuo.github.io/webNotePaper/ 的 main 根目錄部署。
 
-## 手動更新與頂端檢查
+## 舊版手動更新與頂端檢查（歷史紀錄）
 
-本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。當時首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。
 
 Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
 
@@ -39,12 +43,12 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 - app.js 每次完成筆畫、擦除或中途離開時將整張寫入 localStorage 的 webNotePaper.ink.v1。儲存畫面邊界、每筆寬度與座標，重算曲線後等比例重繪，尺寸改變仍維持筆寬。垃圾桶立即移除該鍵，僅在當頁記憶體保留上一張 3 秒，按箭頭還原並寫回，重整後不能反悔。舊版 webNotePaper.note.*、webNotePaper.active 不讀取、不刪除，偏好鍵為 webNotePaper.language 及 webNotePaper.eraserWidth。locales.js 有 18 語系。
 - 網站僅在同來源與同一儲存環境還原。閒置分頁監聽 storage、pageshow、focus 和回到前景，讀入最新內容。同時書寫以最後寫入為準。下載的空白 HTML 不含手寫資料，file:// 在鍵名加上檔案路徑以分隔。儲存失敗提示截圖，清除網站資料、隱私模式、儲存遭回收或瀏覽器不支援本機檔儲存時可能遺失。未修改共用規範，持久保存僅適用這個產品。
 - 使用者指定第一筆也可能誤觸。暫定第一筆距落點小於 12 CSS px 時仍可還原，筆跡先正常畫出。還原會移除這筆誤觸，超時則保留新筆跡。第一筆距落點達 12 CSS px 或第二次落筆，立即放棄舊稿。再次清掉小點不重算原本 3 秒。此機制只挽救整張誤刪，無逐筆復原。
-- version.js 供畫面顯示和手動查版使用。快取以 webapp: 加上 scope 和 :manual 分隔，舊版 ink 快取在新快取安裝完成後清理。預覽改用 http://127.0.0.1:4323/ 避開舊版快取。圖示用 `node tools/icons.mjs` 生成，修改程式或授權後用 `node tools/offline.mjs` 產生 offline.html 並提交。下載檔名 webNotePaper.html，僅打包空白工具、語系與授權。
+- version.js 供畫面顯示與查版使用。快取依 scope 區分 browser 與 manual，舊版 ink 快取在新快取安裝完成後清理。預覽改用 http://127.0.0.1:4323/ 避開舊版快取。圖示用 `node tools/icons.mjs` 生成，修改程式或授權後用 `node tools/offline.mjs` 產生 offline.html 並提交。下載檔名 webNotePaper.html，僅打包空白工具、語系與授權。
 - 測試用 `node --test tools/verify.mjs`，預覽用 `node tools/preview.mjs 4323`。其他命令見 README。共用規則快照保留，程式、說明、測試及快取為專案客製。
 
-## 手動更新
+## 舊版手動更新（歷史紀錄）
 
-- v003（d2bba6d）已完成 Pages 驗收，含手動更新、筆跡保存和橡皮擦。v002 尚無手動更新按鈕，過渡到新快取時可能要關閉重開一次。使用者最新決定取代未發布的自動升版方案。發布仍由 tools/publish.mjs 遞增版號。
+- v003（d2bba6d）已完成 Pages 驗收，含手動更新、筆跡保存和橡皮擦。v002 尚無手動更新按鈕，過渡到新快取時可能要關閉重開一次。當時決定取代未發布的自動升版方案。發布仍由 tools/publish.mjs 遞增版號。
 - 有快取後，只在「？」按「檢查更新並安裝」時查產品版號。sw.js 不匯入版號，瀏覽器的 Worker 更新檢查不更換產品。整批檔案下載成功才替換，快取依 scope 分隔。site.js 僅在說明仍開著、紙面空白且不可還原時立即重載，否則下次開啟生效。清除瀏覽資料、快取被回收或瀏覽器不支援時無法固定版本。
 - download.js 從快取取得與本頁同版的空白檔，避免進行中的便條因手動更新改變下載內容。問號 18 語系說明保留舊版要先下載離線 HTML，單檔無更新程式。
 - 共用規範快照已同步。檢查 iPhone 頂部是否模糊時，分別驗收 Safari、從主畫面啟動、直橫向和工具列變化。紙面延伸至邊緣，按鈕保留安全區。尚待實機確認。
