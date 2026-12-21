@@ -102,7 +102,23 @@ function launch() {
     '</script>',{headers:htmlHeaders});
 }
 
-async function openPage(name) {
+// An offline fallback may still run v020 site.js. Newer pages consume the
+// marker themselves before DOMContentLoaded. Leave the cached copy intact.
+function finishLegacyDirectoryVisit() {
+  const url = new URL(location.href);
+  if (url.searchParams.get('from') !== 'webApps') return;
+  url.searchParams.delete('from');
+  history.replaceState(history.state, '', url);
+  const button = document.getElementById('update');
+  if (button) button.hidden = true;
+  const hint = document.querySelector('[data-text="updates"]');
+  if (hint) {
+    hint.dataset.text = 'browserUpdates';
+    hint.textContent = messages[document.documentElement.lang].browserUpdates;
+  }
+}
+
+async function openPage(name, directory = false) {
   let timer;
   try {
     await Promise.race([refresh(name,name===browser), new Promise(resolve => {
@@ -123,7 +139,9 @@ async function openPage(name) {
   // different releases may be open in neighboring windows.
   const tag = key===browser ? 'browser' : 'installed';
   const clean = '<script>{const launchURL=new URL(location.href);launchURL.searchParams.delete("__launch");' +
-    'history.replaceState(history.state,"",launchURL.href);}</script>';
+    'history.replaceState(history.state,"",launchURL.href);}' +
+    (directory ? 'addEventListener("DOMContentLoaded",' + finishLegacyDirectoryVisit + ');' : '') +
+    '</script>';
   const html = (await page.text()).replace('<head>','<head>'+clean)
     .replace(/(src|href)="(\.\/[^"?]+)"/g,'$1="$2?__assets='+tag+'"');
   return new Response(html,{headers:htmlHeaders});
@@ -135,9 +153,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const file = './'+url.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (request.mode==='navigate' && (file==='./' || file==='./index.html')) {
-    const mode = url.searchParams.get('__launch');
+    // The directory can run standalone too. Its links always use the browser
+    // cache, even when the legacy __launch hint is missing or disagrees.
+    const directory = url.searchParams.get('from')==='webApps';
+    const mode = directory ? 'browser' : url.searchParams.get('__launch');
     event.respondWith(mode==='installed' ? openPage(installed) :
-      mode==='browser' ? openPage(browser) : launch());
+      mode==='browser' ? openPage(browser,directory) : launch());
     return;
   }
   if (!files.includes(file)) return;

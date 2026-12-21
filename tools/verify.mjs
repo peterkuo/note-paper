@@ -404,6 +404,38 @@ test('opening and worker replacement keep the installed release until a manual r
   assert.equal(installed,3);
 });
 
+test('a directory visit primes only browser assets and leaves the next icon launch manual', async () => {
+  const location = new URL('https://example.org/note-paper/?lang=ja&from=webApps&keep=1&__launch=browser#test');
+  const state = {page:1};
+  const history = {state, replaceState(saved, title, url) {
+    assert.equal(saved,state);
+    location.href = url;
+  }};
+  const posts = [];
+  const active = {postMessage:msg => posts.push(msg)};
+  const serviceWorker = {register:async()=>({}),ready:Promise.resolve({active})};
+  async function visit(standalone, controller) {
+    const hint = {dataset:{text:'browserUpdates'}};
+    const update = {};
+    const document = {documentElement:{lang:'ja'},
+      getElementById:id => id==='update' ? update : {addEventListener(){}},
+      querySelector:q => q==='[data-text="browserUpdates"]' ? hint : {}};
+    runInNewContext(read('site.js'), {document,location,history,URL,URLSearchParams,messages,
+      matchLanguage:()=>null, matchMedia:()=>({matches:true}),
+      navigator:{standalone,serviceWorker:{...serviceWorker,controller}}});
+    await Promise.resolve();
+    return [hint.dataset.text,update.hidden,typeof update.onclick];
+  }
+  assert.deepEqual(await visit(true),['browserUpdates',true,'undefined']);
+  assert.equal(location.search+location.hash,'?lang=ja&keep=1#test');
+  assert.deepEqual(posts,['prime-browser']);
+  location.search = '?from=webApps&lang=ja';
+  assert.deepEqual(await visit(false,active),['browserUpdates',true,'undefined']);
+  assert.equal(location.search,'?lang=ja');
+  assert.deepEqual(await visit(true),['updates',false,'function']);
+  assert.deepEqual(posts,['prime-browser','prime-installed']);
+});
+
 test('only a click checks for updates and work in progress prevents a reload', async () => {
   for (const busy of [false,true]) {
     let checks = 0, reloads = 0;
@@ -944,15 +976,28 @@ test('browser launches advance independently from installed windows, including o
   assert.match(await open('?lang=ja'),/navigator.standalone/);
   assert.match(await open('?__launch=installed'),/__assets=installed.*1$/);
   assert.equal(checks,0);
-  assert.match(await open('?__launch=browser'),/__assets=browser.*2$/);
+  assert.match(await open('?lang=ja&from=webApps&__launch=browser'),/__assets=browser.*2$/);
   assert.equal(checks,1);
   online=3;broken=true;
-  assert.match(await open('?__launch=browser'),/__assets=browser.*2$/);
+  const fallback = await open('?from=webApps');
+  assert.match(fallback,/__assets=browser.*2$/);
+  const location = new URL(scope+'?from=webApps&__launch=browser&lang=ja#paper');
+  const button = {hidden:false}, hint = {dataset:{text:'updates'}};
+  runInNewContext(fallback.match(/<script>([\s\S]*?)<\/script>/)[1], {
+    URL,location,messages,history:{replaceState:(_,title,url)=>{location.href=url;}},
+    addEventListener:(name,fn)=>{assert.equal(name,'DOMContentLoaded');fn();},
+    document:{documentElement:{lang:'ja'},getElementById:()=>button,querySelector:()=>hint}
+  });
+  assert.equal(location.search+location.hash,'?lang=ja#paper');
+  assert.equal(button.hidden,true);
+  assert.equal(hint.textContent,messages.ja.browserUpdates);
   assert.equal(checks,2);
   broken=false;
   assert.match(await open('?__launch=installed'),/__assets=installed.*1$/);
   assert.equal(checks,2);
   assert.match(await open('?__launch=browser'),/__assets=browser.*3$/);
+  assert.match(await open('?from=webApps&__launch=installed'),/__assets=browser.*3$/);
+  assert.match(await open('?from=other&__launch=installed'),/__assets=installed.*1$/);
   assert.deepEqual(state,{manual:1,browser:3});
 });
 

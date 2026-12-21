@@ -15,8 +15,17 @@ function canApplyUpdate() {
   return document.getElementById('trash').disabled && document.getElementById('undo').disabled;
 }
 
-const installedMode = navigator.standalone === true ||
-  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+// The directory may itself be a standalone app. Consume its hint only for
+// this document, including the first network load and pages served by v020.
+const fromDirectory = new URLSearchParams(location.search).get('from') === 'webApps';
+if (fromDirectory) {
+  const url = new URL(location.href);
+  url.searchParams.delete('from');
+  url.searchParams.delete('__launch');
+  history.replaceState(history.state, '', url);
+}
+const installedMode = !fromDirectory && (navigator.standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches));
 // Launch options belong to the website. An iPad may request desktop pages.
 function setupLaunch() {
   const android = /Android/i.test(navigator.userAgent);
@@ -85,7 +94,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     hint.textContent = messages[document.documentElement.lang].updates;
   }
   button.hidden = !installedMode;
-  button.onclick = async () => {
+  if (installedMode) button.onclick = async () => {
     if (button.disabled) return;
     button.disabled = true;
     report('checking');

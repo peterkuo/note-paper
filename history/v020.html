@@ -1,0 +1,1894 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, minimum-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#fff4bd">
+  <meta name="description" content="One sheet of paper and a blue pen. Write with your finger. Reopen your sheet in the same browser, or tap the bin to clear it.">
+  <title>Notepad – Handwritten notes on a single sheet</title>
+  <meta name="apple-mobile-web-app-title" content="Notepad">
+  <meta name="application-name" content="Notepad">
+  <meta name="robots" content="noindex">
+  <style>
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 28px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 5.5svh, 52px)) }
+}
+* { box-sizing: border-box }
+:root {
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #33382f;
+  --paper: #fff4bd;
+  background: var(--paper);
+  --toolbar: 48px;
+  --line: 44px;
+  --top: var(--clear-top);
+  --left: env(safe-area-inset-left, 0px);
+  --right: env(safe-area-inset-right, 0px);
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  :root { --line: 56px }
+}
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+/* Give iPhone Home Screen mode a solid status bar colour beneath the ink. */
+#paperTop {
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(var(--top) + var(--toolbar));
+  background-color: var(--paper);
+  pointer-events: none;
+  z-index: 0;
+}
+main {
+  height: 100%;
+  position: relative;
+  background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #7f79642b calc(var(--line) - 1px) var(--line))
+    0 calc(var(--top) + var(--toolbar)) / 100% 100% no-repeat;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+canvas {
+  display: block;
+  position: absolute;
+  inset: var(--top) 0 0;
+  z-index: 1;
+  width: 100%;
+  height: calc(100% - var(--top));
+  cursor: crosshair;
+  touch-action: none;
+}
+button, select {
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  border: none;
+  background: none;
+  padding: 0;
+}
+#trash, #undo, #help, #version {
+  position: absolute;
+  top: var(--top);
+  z-index: 2;
+  height: var(--toolbar);
+  display: grid;
+  place-items: center;
+  color: #756a44;
+}
+#version {
+  right: calc(var(--right) + 48px);
+  font-size: 11px;
+  pointer-events: none;
+}
+#help { right: var(--right); width: 48px }
+#trash { left: var(--left); width: 48px; color: #574d33 }
+#undo { left: calc(var(--left) + 48px); width: 48px; color: #183fa7 }
+#trash:disabled, #undo:disabled { color: #999684; cursor: default }
+#trash svg, #undo svg { width: 24px; height: 24px }
+#undo svg { stroke-width: 2.2; stroke-linejoin: round }
+#trash:enabled:active { color: #9b3024 }
+#undo:enabled { background: #ffffff80; border-radius: 50% }
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+:focus-visible { outline: 2px solid #2148a2; outline-offset: 1px }
+dialog {
+  color: inherit;
+  background: #fcfbf6;
+  border: none;
+  border-radius: 18px;
+  width: min(92vw, 460px);
+  max-height: 86dvh;
+  padding: 20px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+#instructions [data-text="guide"]:lang(zh) { word-break: keep-all }
+#instructions [data-text="backupEnd"]:lang(zh) { white-space: nowrap }
+dialog::backdrop { background: #322a1852 }
+form, label { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2, h3 { margin: 0; font-size: 20px }
+h3 { font-size: 16px }
+h3+p { margin-top: 4px }
+#guideBox form button { font-size: 26px }
+label { margin-block: 16px; border-block: 1px solid #0002; padding-block: 8px }
+select { max-width: 65% }
+a { color: #324d42 }
+footer { font-size: 14px; border-top: 1px solid #0002 }
+pre { white-space: pre-wrap }
+
+/* Keep launch help close to the settings without crowding the paper. */
+#launch { margin-block: -4px 16px; border-bottom: 1px solid #0002 }
+#launch summary { padding: 10px 0 12px; min-height: 44px; color: #183f86; font-weight: 650; cursor: pointer }
+#launch p { margin: 0 0 12px }
+#launch .caution { font-size: .92rem; color: #605d51 }
+#launch .launchAction:not([hidden]) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 4px 0 12px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #e4eaf6;
+  color: #183f86;
+  text-align: center;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
+#update:disabled { opacity:.6 }
+#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
+#offline { display:block; margin-top:10px; overflow-wrap:anywhere }
+label + label { margin-top: -16px; border-top: none }
+#eraser:not([hidden]) {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--top) + 8px);
+  left: calc(var(--left) + 96px);
+  right: calc(var(--right) + 96px);
+  width: fit-content;
+  max-width: calc(100% - var(--left) - var(--right) - 192px);
+  margin-inline: auto;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: #574d33;
+  color: #fff9dd;
+  pointer-events: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#eraserSize { white-space: nowrap }
+
+#saveWarning {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--top) + 50px);
+  left: calc(var(--left) + 12px);
+  right: calc(var(--right) + 12px);
+  width: fit-content;
+  max-width: min(30rem, 85%);
+  margin: 0 auto;
+  background: #fffaf2;
+  color: #872d1b;
+  padding: 6px 12px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions, #versions * { box-sizing:border-box }
+#versions { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid color-mix(in srgb, currentColor 22%, transparent); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:inherit }
+#pastVersions a,#allVersions { position:static; height:auto; border:0; margin:0; display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:color-mix(in srgb, currentColor 13%, transparent); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+</style>
+</head>
+<body>
+  <div id="paperTop" aria-hidden="true"></div>
+  <main>
+    <canvas id="paper" data-label="paperGuide" aria-label="Write with one finger. Hold one finger down and slide another to erase. The sheet is saved in this browser. Tap the bin to clear it."></canvas>
+    <button id="trash" data-label="discard" aria-label="Discard" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8.5 5V3.6A1.6 1.6 0 0 1 10.1 2h3.8a1.6 1.6 0 0 1 1.6 1.6V5"/>
+        <path d="M3 5.5h18" stroke-width="2.3"/>
+        <path d="M5 8.5 6 20q.1 2 2 2h8q1.9 0 2-2l1-11.5"/>
+        <path d="m8.5 9.5.5 9m3-9v9m3.5-9-.5 9" stroke-width="1.5"/>
+      </svg>
+    </button>
+    <button id="undo" data-label="undo" aria-label="Undo discard" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2"/>
+      </svg>
+    </button>
+    <span id="eraser" role="status" hidden>
+      <span data-text="eraser"></span> <bdi id="eraserSize" dir="ltr"></bdi>
+    </span>
+    <p id="saveWarning" data-text="saveWarning" role="alert" hidden></p>
+    <small id="version" dir="ltr"></small>
+    <button id="help" data-label="help" aria-label="Help" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.6Q12 12.4 12 14m0 3h.01"/></svg>
+    </button>
+  </main>
+  <dialog id="guideBox" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button data-label="close">×</button>
+    </form>
+    <label>
+      <span data-text="language">Language</span>
+      <select id="language"></select>
+    </label>
+    <label>
+      <span data-text="eraserWidth">Eraser width</span>
+      <select id="eraserWidth" dir="ltr"></select>
+    </label>
+    <div id="instructions">
+      <p><span data-text="guide"></span><br><span data-text="autoSave"></span></p>
+      <p><span data-text="backupStart"></span><strong data-text="screenshot"></strong><span data-text="backupEnd"></span></p>
+      <p data-text="clearGuide"></p>
+      <p><strong data-text="eraser"></strong><br><span data-text="eraseGuide"></span></p>
+    </div>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v020';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "guide": "Write with your finger. The pen is a blue ballpoint with a fixed 1.0 mm line.",
+    "autoSave": "This browser saves your note automatically. You can keep writing after you reload or reopen the page.",
+    "backupStart": "To back up important notes, use your device’s built-in ",
+    "screenshot": "screenshot",
+    "backupEnd": " feature.",
+    "clearGuide": "Tap the bin to clear the sheet immediately. Tap the arrow next to it within 3 seconds to undo. One light tap is OK. A long first stroke or the start of a second stroke ends undo.",
+    "eraseGuide": "Hold one finger still on the paper and slide another to erase. Lift both fingers to write again.",
+    "installSource": "Install from the official site",
+    "launchApple": "Home Screen & Siri shortcut",
+    "launchAndroid": "Home screen & Gemini",
+    "installApple": "In Safari, tap Share → Add to Home Screen. Turn on “Open as Web App” and tap Add.",
+    "useIcon": "Already added? Use the original icon.",
+    "getShortcut": "Download Siri shortcut",
+    "useShortcut": "Open the downloaded file, add the shortcut, then say “Hey Siri, {name}”. Use the name you saved.",
+    "siriWarning": "“Dismiss Siri and Continue” will be retired. If warned, remove this first action. Siri may speak. Full screen and silence vary by device. You can always tap the icon.",
+    "installApp": "Install app",
+    "useGemini": "Try asking Gemini to open the installed app by name. Support varies by device.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "clean": "The download contains a blank sheet.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "discard": "Discard",
+    "undo": "Undo discard",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "eraser": "Eraser",
+    "eraserWidth": "Eraser width",
+    "saveWarning": "Changes couldn’t be saved. Take a screenshot before leaving."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "guide": "用手指寫，固定藍色原子筆，筆寬 1.0 mm。",
+    "autoSave": "便條會自動存在這個瀏覽器，重整或關閉再開都能接著寫。",
+    "backupStart": "重要內容請使用裝置內建的",
+    "screenshot": "螢幕截圖",
+    "backupEnd": "功能備份。",
+    "clearGuide": "點垃圾桶立即清空，3 秒內按旁邊的箭頭可還原。誤碰一下仍可還原，第一筆寫長或開始第二筆就不能還原。",
+    "eraseGuide": "一指按住紙面不動，另一指滑動擦除。兩指都放開，再下筆就能寫字。",
+    "installSource": "請從正式站加入主畫面",
+    "launchApple": "加入主畫面與 Siri 捷徑",
+    "launchAndroid": "加入主畫面與 Gemini 語音開啟",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」，開啟「打開為網頁 App」，再點「加入」。先點圖示確認能獨立開啟。",
+    "useIcon": "已加入主畫面？請沿用原本的圖示。",
+    "getShortcut": "下載 Siri 捷徑",
+    "useShortcut": "打開下載的檔案，確認名稱後加入捷徑。試說「嘿 Siri，{name}」。若名稱不同，請說已儲存的名稱。",
+    "siriWarning": "首步「關閉 Siri 並繼續」將停止支援。若出現警告，可刪除這一步，Siri 可能會出聲。全螢幕與靜音依系統而定，也可直接點原圖示。",
+    "installApp": "安裝應用程式",
+    "useGemini": "安裝後可試著對 Gemini 說「開啟便條紙」。能否開啟依裝置而定。",
+    "installAndroid": "在 Chrome 點「⋮」→「安裝並建立捷徑」→「安裝」，或選「加到主畫面」。網頁捷徑可能仍會開啟瀏覽器分頁。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "clean": "下載的是空白便條紙。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "discard": "丟棄",
+    "undo": "還原丟棄的便條",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "eraser": "橡皮擦",
+    "eraserWidth": "橡皮擦寬度",
+    "saveWarning": "無法儲存變更，離開前請先截圖。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "guide": "用手指写，固定使用蓝色圆珠笔，笔宽 1.0 mm。",
+    "autoSave": "便条会自动保存在这个浏览器中，刷新或关闭后重新打开都能接着写。",
+    "backupStart": "重要内容请使用设备自带的",
+    "screenshot": "截屏",
+    "backupEnd": "功能备份。",
+    "clearGuide": "点垃圾桶立即清空，3 秒内点旁边的箭头可恢复。误碰一下仍可恢复，第一笔写长或开始第二笔就不能恢复。",
+    "eraseGuide": "用一根手指按住纸面不动，另一根手指滑动擦除。两根手指都松开后就能继续写。",
+    "installSource": "请从正式网站添加到主屏幕",
+    "launchApple": "添加到主屏幕与 Siri 快捷指令",
+    "launchAndroid": "添加到主屏幕与 Gemini 语音启动",
+    "installApple": "在 Safari 中轻点“分享”→“添加到主屏幕”，打开“作为网页 App 打开”，再轻点“添加”。",
+    "useIcon": "已添加？请使用原来的图标。",
+    "getShortcut": "下载 Siri 快捷指令",
+    "useShortcut": "打开下载的文件，添加快捷指令，再说“嘿 Siri，{name}”。如果改过名，请说保存的名称。",
+    "siriWarning": "如果出现停用警告，可移除首个操作“关闭 Siri 并继续”，再试有声版。全屏和静音因系统而异，也可直接轻点图标。",
+    "installApp": "安装应用",
+    "useGemini": "可尝试让 Gemini 按名称打开已安装的应用。具体取决于设备。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "clean": "下载的是空白便条纸。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "discard": "丢弃",
+    "undo": "撤销清空",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "eraser": "橡皮擦",
+    "eraserWidth": "橡皮擦宽度",
+    "saveWarning": "无法保存更改，请在离开前截屏。"
+  },
+  "ja": {
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "guide": "指で書きます。ペンは線幅 1.0 mm の青いボールペンで固定です。",
+    "autoSave": "メモはこのブラウザに自動保存されます。再読み込みしても、閉じて開き直しても続きが書けます。",
+    "backupStart": "大切な内容は端末の",
+    "screenshot": "スクリーンショット",
+    "backupEnd": "機能で保存しておきましょう。",
+    "clearGuide": "ごみ箱をタップするとすぐに全部消えます。3秒以内に隣の矢印をタップすると元に戻せます。軽く一度触れても戻せますが、最初の線を長く引いたり、2画目を書き始めたりすると戻せません。",
+    "eraseGuide": "指を1本紙の上に置いて動かさず、もう1本の指を滑らせて消します。両方の指を離すと、また書けます。",
+    "installSource": "公式サイトからホーム画面に追加",
+    "launchApple": "ホーム画面と Siri ショートカット",
+    "launchAndroid": "ホーム画面と Gemini で起動",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」を選び、「Web アプリとして開く」をオンにして「追加」をタップします。",
+    "useIcon": "追加済みなら元のアイコンを使います。",
+    "getShortcut": "Siri ショートカットをダウンロード",
+    "useShortcut": "ダウンロードしたファイルを開いて追加し、「ヘイ Siri、{name}」と話しかけます。名前を変えた場合は保存した名前を使います。",
+    "siriWarning": "警告が出たら、先頭の「Siri を終了して続ける」を削除できます。Siri が応答する場合があります。全画面表示と消音は機種によって異なります。アイコンからも開けます。",
+    "installApp": "アプリをインストール",
+    "useGemini": "Gemini にアプリ名を伝えて起動を試せます。インストール後の対応は機種によって異なります。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "clean": "ダウンロードした用紙は白紙です。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "discard": "消去",
+    "undo": "消去を取り消す",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "eraser": "消しゴム",
+    "eraserWidth": "消しゴムの幅",
+    "saveWarning": "変更を保存できません。閉じる前にスクリーンショットを撮ってください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "guide": "손가락으로 쓰세요. 펜은 굵기 1.0 mm의 파란색 볼펜으로 고정됩니다.",
+    "autoSave": "메모는 이 브라우저에 자동 저장돼요. 새로고침하거나 닫았다 다시 열어도 이어서 쓸 수 있어요.",
+    "backupStart": "중요한 내용은 기기에 내장된 ",
+    "screenshot": "화면 캡처",
+    "backupEnd": " 기능으로 백업하세요.",
+    "clearGuide": "휴지통을 누르면 바로 모두 지워져요. 3초 안에 옆의 화살표를 누르면 복원할 수 있어요. 실수로 한 번 살짝 터치해도 괜찮지만 첫 획을 길게 긋거나 두 번째 획을 시작하면 복원할 수 없어요.",
+    "eraseGuide": "한 손가락은 종이에 댄 채 움직이지 말고 다른 손가락을 밀어서 지우세요. 두 손가락을 모두 떼면 다시 쓸 수 있어요.",
+    "installSource": "공식 사이트에서 홈 화면에 추가",
+    "launchApple": "홈 화면과 Siri 단축어",
+    "launchAndroid": "홈 화면과 Gemini 실행",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가를 선택하세요. ‘웹 앱으로 열기’를 켜고 추가를 탭하세요.",
+    "useIcon": "이미 추가했다면 기존 아이콘을 사용하세요.",
+    "getShortcut": "Siri 단축어 다운로드",
+    "useShortcut": "받은 파일을 열고 단축어를 추가한 후 ‘Siri야, {name}’라고 말하세요. 이름을 바꿨다면 저장한 이름을 사용하세요.",
+    "siriWarning": "경고가 표시되면 첫 동작인 ‘Siri 닫고 계속하기’를 지워 보세요. Siri가 음성으로 응답할 수 있습니다. 전체 화면과 무음은 기기에 따라 다릅니다. 아이콘을 눌러도 됩니다.",
+    "installApp": "앱 설치",
+    "useGemini": "설치 후 Gemini에게 앱 이름을 말하고 열어 달라고 해 보세요. 기기에 따라 다릅니다.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "clean": "빈 메모지가 다운로드됩니다.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "discard": "지우기",
+    "undo": "지우기 취소",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "eraser": "지우개",
+    "eraserWidth": "지우개 너비",
+    "saveWarning": "변경 사항을 저장할 수 없습니다. 나가기 전에 화면을 캡처하세요."
+  },
+  "es": {
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "guide": "Escribe con el dedo. El bolígrafo es azul y el trazo tiene un grosor fijo de 1,0 mm.",
+    "autoSave": "Este navegador guarda la nota automáticamente. Puedes seguir escribiendo al recargar la página o volver a abrirla.",
+    "backupStart": "Para guardar una copia de las notas importantes, usa la función de ",
+    "screenshot": "captura de pantalla",
+    "backupEnd": " de tu dispositivo.",
+    "clearGuide": "La papelera borra todo al instante. Toca la flecha de al lado en los 3 segundos siguientes para recuperarlo. Un toque leve no impide deshacer. Si alargas el primer trazo o empiezas el segundo, ya no podrás deshacer.",
+    "eraseGuide": "Mantén un dedo quieto sobre el papel y desliza otro para borrar. Levanta ambos para volver a escribir.",
+    "installSource": "Instalar desde el sitio oficial",
+    "launchApple": "Pantalla de inicio y atajo de Siri",
+    "launchAndroid": "Pantalla de inicio y Gemini",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio. Activa «Abrir como app web» y toca Añadir.",
+    "useIcon": "Si ya la añadiste, usa el icono original.",
+    "getShortcut": "Descargar atajo de Siri",
+    "useShortcut": "Abre el archivo, añade el atajo y di «Oye Siri, {name}». Si le cambiaste el nombre, usa el que guardaste.",
+    "siriWarning": "Si hay un aviso, puedes quitar la primera acción, «Cerrar Siri y continuar». Siri podría responder en voz alta. La pantalla completa y el silencio dependen del dispositivo. También puedes tocar el icono.",
+    "installApp": "Instalar aplicación",
+    "useGemini": "Prueba a pedirle a Gemini que abra la aplicación instalada por su nombre. Depende del dispositivo.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "clean": "La descarga incluye una hoja en blanco.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "discard": "Borrar",
+    "undo": "Deshacer borrado",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "eraser": "Borrador",
+    "eraserWidth": "Ancho del borrador",
+    "saveWarning": "No se pudieron guardar los cambios. Haz una captura antes de salir."
+  },
+  "pt": {
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "guide": "Escreva com o dedo. A caneta esferográfica é azul e o traço tem espessura fixa de 1,0 mm.",
+    "autoSave": "Este navegador salva a nota automaticamente. Você pode continuar escrevendo ao recarregar ou reabrir a página.",
+    "backupStart": "Para guardar uma cópia das notas importantes, use a função de ",
+    "screenshot": "captura de tela",
+    "backupEnd": " do seu dispositivo.",
+    "clearGuide": "A lixeira apaga tudo na hora. Toque na seta ao lado em até 3 segundos para restaurar. Um toque leve ainda permite desfazer, mas um primeiro traço longo ou o início do segundo impede a restauração.",
+    "eraseGuide": "Mantenha um dedo parado no papel e deslize outro para apagar. Levante os dois para voltar a escrever.",
+    "installSource": "Instalar pelo site oficial",
+    "launchApple": "Tela de Início e atalho da Siri",
+    "launchAndroid": "Tela inicial e Gemini",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início. Ative “Abrir como App da Web” e toque em Adicionar.",
+    "useIcon": "Já adicionou? Use o ícone original.",
+    "getShortcut": "Baixar atalho da Siri",
+    "useShortcut": "Abra o arquivo, adicione o atalho e diga “E aí Siri, {name}”. Se mudou o nome, diga o nome salvo.",
+    "siriWarning": "Se surgir um aviso, remova a primeira ação, “Dispensar Siri e Continuar”. A Siri pode falar. A tela cheia e o silêncio dependem do dispositivo. Você também pode tocar no ícone.",
+    "installApp": "Instalar app",
+    "useGemini": "Tente pedir ao Gemini que abra o app instalado pelo nome. O suporte varia conforme o dispositivo.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "clean": "O arquivo contém uma folha em branco.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "discard": "Apagar",
+    "undo": "Desfazer exclusão",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "eraser": "Borracha",
+    "eraserWidth": "Largura da borracha",
+    "saveWarning": "Não foi possível salvar as alterações. Faça uma captura de tela antes de sair."
+  },
+  "fr": {
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "guide": "Écrivez avec le doigt. Le stylo à bille est bleu et son trait a une épaisseur fixe de 1,0 mm.",
+    "autoSave": "Ce navigateur enregistre automatiquement votre note. Vous pouvez continuer à écrire après avoir rechargé ou rouvert la page.",
+    "backupStart": "Pour sauvegarder les notes importantes, utilisez la fonction de ",
+    "screenshot": "capture d’écran",
+    "backupEnd": " de votre appareil.",
+    "clearGuide": "La corbeille efface tout immédiatement. Touchez la flèche à côté dans les 3 secondes pour annuler. Un léger contact est sans effet sur cette option. Elle disparaît si vous prolongez le premier trait ou commencez le deuxième.",
+    "eraseGuide": "Gardez un doigt immobile sur le papier et faites glisser l’autre pour effacer. Levez les deux doigts pour écrire à nouveau.",
+    "installSource": "Installer depuis le site officiel",
+    "launchApple": "Écran d’accueil et raccourci Siri",
+    "launchAndroid": "Écran d’accueil et Gemini",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil. Activez « Ouvrir comme app web », puis touchez Ajouter.",
+    "useIcon": "Déjà installée ? Utilisez l’icône d’origine.",
+    "getShortcut": "Télécharger le raccourci Siri",
+    "useShortcut": "Ouvrez le fichier, ajoutez le raccourci et dites « Dis Siri, {name} ». Si vous l’avez renommé, dites le nom enregistré.",
+    "siriWarning": "En cas d’avertissement, supprimez la première action « Fermer Siri et continuer ». Siri peut alors parler. Le plein écran et le silence dépendent de l’appareil. Vous pouvez aussi toucher l’icône.",
+    "installApp": "Installer l’application",
+    "useGemini": "Essayez de demander à Gemini d’ouvrir l’application installée en donnant son nom. La prise en charge dépend de l’appareil.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "clean": "Le fichier contient une feuille vierge.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "discard": "Effacer",
+    "undo": "Annuler l’effacement",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "eraser": "Gomme",
+    "eraserWidth": "Largeur de la gomme",
+    "saveWarning": "Modifications non enregistrées. Faites une capture d’écran avant de quitter."
+  },
+  "de": {
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "guide": "Schreibe mit dem Finger. Der blaue Kugelschreiber hat eine feste Strichbreite von 1,0 mm.",
+    "autoSave": "Dieser Browser speichert deine Notiz automatisch. Nach dem Neuladen oder erneuten Öffnen kannst du weiterschreiben.",
+    "backupStart": "Sichere wichtige Notizen mit der integrierten ",
+    "screenshot": "Screenshot",
+    "backupEnd": "-Funktion deines Geräts.",
+    "clearGuide": "Der Papierkorb löscht alles sofort. Tippe innerhalb von 3 Sekunden auf den Pfeil daneben, um die Notiz wiederherzustellen. Ein kurzes Antippen ist dabei kein Problem. Nach einem langen ersten Strich oder ab dem zweiten Strich ist die Wiederherstellung nicht mehr möglich.",
+    "eraseGuide": "Halte einen Finger ruhig auf dem Papier und streiche mit dem anderen darüber, um zu radieren. Hebe beide Finger an, um weiterzuschreiben.",
+    "installSource": "Von der offiziellen Website installieren",
+    "launchApple": "Home-Bildschirm und Siri-Kurzbefehl",
+    "launchAndroid": "Startbildschirm und Gemini",
+    "installApple": "Tippe in Safari auf Teilen → Zum Home-Bildschirm. Aktiviere „Als Web-App öffnen“ und tippe auf Hinzufügen.",
+    "useIcon": "Schon hinzugefügt? Nutze das ursprüngliche Symbol.",
+    "getShortcut": "Siri-Kurzbefehl laden",
+    "useShortcut": "Öffne die Datei, füge den Kurzbefehl hinzu und sage „Hey Siri, {name}“. Wenn du ihn umbenannt hast, sage den gespeicherten Namen.",
+    "siriWarning": "Bei einer Warnung kannst du die erste Aktion „Siri schließen und fortfahren“ entfernen. Siri spricht dann eventuell. Vollbild und Stummschaltung hängen vom Gerät ab. Du kannst auch auf das Symbol tippen.",
+    "installApp": "App installieren",
+    "useGemini": "Bitte Gemini, die installierte App mit ihrem Namen zu öffnen. Das funktioniert je nach Gerät.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "clean": "Der Download enthält ein leeres Blatt.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "discard": "Löschen",
+    "undo": "Löschen rückgängig machen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "eraser": "Radierer",
+    "eraserWidth": "Breite des Radierers",
+    "saveWarning": "Änderungen konnten nicht gespeichert werden. Mache vor dem Schließen einen Screenshot."
+  },
+  "it": {
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "guide": "Scrivi con il dito. La penna a sfera è blu e il tratto ha uno spessore fisso di 1,0 mm.",
+    "autoSave": "Il browser salva la nota automaticamente. Puoi continuare a scrivere dopo aver ricaricato o riaperto la pagina.",
+    "backupStart": "Per conservare una copia delle note importanti, usa la funzione ",
+    "screenshot": "screenshot",
+    "backupEnd": " del dispositivo.",
+    "clearGuide": "Il cestino cancella subito tutto. Tocca la freccia accanto entro 3 secondi per ripristinare la nota. Un tocco leggero non impedisce il ripristino, ma se allunghi il primo tratto o inizi il secondo non puoi più annullare.",
+    "eraseGuide": "Tieni un dito fermo sul foglio e fai scorrere l’altro per cancellare. Solleva entrambe le dita per tornare a scrivere.",
+    "installSource": "Installa dal sito ufficiale",
+    "launchApple": "Schermata Home e comando rapido Siri",
+    "launchAndroid": "Schermata Home e Gemini",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home. Attiva “Apri come app web” e tocca Aggiungi.",
+    "useIcon": "Se l’hai già aggiunta, usa l’icona originale.",
+    "getShortcut": "Scarica il comando rapido Siri",
+    "useShortcut": "Apri il file, aggiungi il comando rapido e di’ “Ehi Siri, {name}”. Se l’hai rinominato, usa il nome salvato.",
+    "siriWarning": "Se appare un avviso, rimuovi la prima azione “Chiudi Siri e continua”. Siri potrebbe rispondere a voce. Schermo intero e silenzio dipendono dal dispositivo. Puoi anche toccare l’icona.",
+    "installApp": "Installa app",
+    "useGemini": "Prova a chiedere a Gemini di aprire l’app installata dicendone il nome. Dipende dal dispositivo.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "clean": "Il file contiene un foglio vuoto.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "discard": "Elimina",
+    "undo": "Annulla eliminazione",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "eraser": "Gomma",
+    "eraserWidth": "Larghezza della gomma",
+    "saveWarning": "Impossibile salvare le modifiche. Fai uno screenshot prima di uscire."
+  },
+  "ru": {
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "guide": "Пишите пальцем. Цвет шариковой ручки всегда синий, толщина линии — 1,0 мм.",
+    "autoSave": "Заметка автоматически сохраняется в этом браузере. После обновления или повторного открытия страницы можно продолжить писать.",
+    "backupStart": "Чтобы сохранить копию важной заметки, сделайте ",
+    "screenshot": "снимок экрана",
+    "backupEnd": " встроенными средствами устройства.",
+    "clearGuide": "Нажмите на корзину, чтобы сразу очистить лист. Для отмены нажмите на стрелку рядом в течение 3 секунд. Одно лёгкое касание не помешает отмене. Если первый штрих станет длинным или вы начнёте второй, отменить удаление уже нельзя.",
+    "eraseGuide": "Удерживайте один палец неподвижно на листе, а другим стирайте. Чтобы снова писать, поднимите оба пальца.",
+    "installSource": "Установить с официального сайта",
+    "launchApple": "Экран «Домой» и команда Siri",
+    "launchAndroid": "Главный экран и Gemini",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой». Включите «Открывать как веб-приложение» и нажмите «Добавить».",
+    "useIcon": "Уже добавили? Используйте прежний значок.",
+    "getShortcut": "Скачать команду Siri",
+    "useShortcut": "Откройте файл, добавьте команду и скажите «Привет, Siri, {name}». Если вы изменили имя, произнесите сохранённое имя.",
+    "siriWarning": "При предупреждении можно удалить первое действие «Закрыть Siri и продолжить». Siri может ответить вслух. Полноэкранный режим и звук зависят от устройства. Можно просто нажать значок.",
+    "installApp": "Установить приложение",
+    "useGemini": "Попробуйте попросить Gemini открыть установленное приложение по названию. Поддержка зависит от устройства.",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "clean": "В файле будет чистый лист.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "discard": "Стереть",
+    "undo": "Отменить удаление",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "eraser": "Ластик",
+    "eraserWidth": "Ширина ластика",
+    "saveWarning": "Не удалось сохранить изменения. Перед выходом сделайте снимок экрана."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "guide": "Parmağınızla yazın. Mavi tükenmez kalemin çizgi kalınlığı 1,0 mm olarak sabittir.",
+    "autoSave": "Notunuz bu tarayıcıya otomatik olarak kaydedilir. Sayfayı yenilediğinizde veya tekrar açtığınızda yazmaya devam edebilirsiniz.",
+    "backupStart": "Önemli notları yedeklemek için cihazınızın yerleşik ",
+    "screenshot": "ekran görüntüsü",
+    "backupEnd": " alma özelliğini kullanın.",
+    "clearGuide": "Çöp kutusuna dokununca sayfa hemen temizlenir. Geri almak için 3 saniye içinde yanındaki oka dokunun. Yanlışlıkla bir kez hafifçe dokunsanız da geri alabilirsiniz. İlk çizgiyi uzatırsanız veya ikinciye başlarsanız geri alamazsınız.",
+    "eraseGuide": "Bir parmağınızı kâğıtta sabit tutup diğerini kaydırarak silin. Tekrar yazmak için iki parmağınızı da kaldırın.",
+    "installSource": "Resmî siteden yükle",
+    "launchApple": "Ana ekran ve Siri kestirmesi",
+    "launchAndroid": "Ana ekran ve Gemini",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle’ye dokunun. “Web Uygulaması Olarak Aç”ı açıp Ekle’ye dokunun.",
+    "useIcon": "Zaten eklediyseniz mevcut simgeyi kullanın.",
+    "getShortcut": "Siri kestirmesini indir",
+    "useShortcut": "Dosyayı açıp kestirmeyi ekleyin ve “Hey Siri, {name}” deyin. Adını değiştirdiyseniz kaydettiğiniz adı söyleyin.",
+    "siriWarning": "Uyarı çıkarsa ilk eylemi (Siri’yi Kapat ve Sürdür) kaldırabilirsiniz. Siri sesli yanıt verebilir. Tam ekran ve sessiz çalışma cihaza bağlıdır. Simgeye de dokunabilirsiniz.",
+    "installApp": "Uygulamayı yükle",
+    "useGemini": "Gemini’den yüklü uygulamayı adıyla açmasını isteyebilirsiniz. Destek cihaza bağlıdır.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "clean": "İndirilen dosyada boş bir sayfa bulunur.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "discard": "Sil",
+    "undo": "Silmeyi geri al",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "eraser": "Silgi",
+    "eraserWidth": "Silgi genişliği",
+    "saveWarning": "Değişiklikler kaydedilemedi. Çıkmadan önce ekran görüntüsü alın."
+  },
+  "ar": {
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "guide": "اكتب بإصبعك بقلم حبر جاف أزرق بعرض خط ثابت قدره 1.0 مم.",
+    "autoSave": "يحفظ هذا المتصفح ملاحظتك تلقائيًا. يمكنك مواصلة الكتابة بعد تحديث الصفحة أو إغلاقها وفتحها من جديد.",
+    "backupStart": "للاحتفاظ بنسخة من الملاحظات المهمة، استخدم ميزة ",
+    "screenshot": "لقطة الشاشة",
+    "backupEnd": " المدمجة في جهازك.",
+    "clearGuide": "اضغط على سلة المهملات لمسح الورقة فورًا. للتراجع، اضغط على السهم المجاور خلال 3 ثوانٍ. يظل التراجع متاحًا بعد لمسة خفيفة واحدة، لكنه يتوقف إذا أطلت الخط الأول أو بدأت الخط الثاني.",
+    "eraseGuide": "ثبّت إصبعًا على الورقة وحرّك إصبعًا آخر للمسح. ارفع الإصبعين معًا للكتابة من جديد.",
+    "installSource": "التثبيت من الموقع الرسمي",
+    "launchApple": "الشاشة الرئيسية واختصار Siri",
+    "launchAndroid": "الشاشة الرئيسية وGemini",
+    "installApple": "في Safari، اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». فعّل «فتح كتطبيق ويب» واضغط على «إضافة».",
+    "useIcon": "إذا أضفت التطبيق من قبل، فاستخدم الأيقونة الأصلية.",
+    "getShortcut": "تنزيل اختصار Siri",
+    "useShortcut": "افتح الملف وأضف الاختصار ثم قل «يا Siri، {name}». إذا غيّرت الاسم، فانطق الاسم المحفوظ.",
+    "siriWarning": "إذا ظهر تحذير، يمكنك حذف الإجراء الأول «إغلاق Siri والمتابعة». قد يردّ Siri بصوت مسموع. يعتمد ملء الشاشة والصمت على الجهاز. يمكنك أيضًا الضغط على الأيقونة.",
+    "installApp": "تثبيت التطبيق",
+    "useGemini": "جرّب أن تطلب من Gemini فتح التطبيق المثبّت باسمه. يعتمد ذلك على الجهاز.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "clean": "يحتوي الملف على ورقة فارغة.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "discard": "مسح",
+    "undo": "التراجع عن المسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "eraser": "ممحاة",
+    "eraserWidth": "عرض الممحاة",
+    "saveWarning": "تعذّر حفظ التغييرات. التقط لقطة شاشة قبل المغادرة."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "guide": "उँगली से लिखें। नीले बॉलपेन की लकीर की मोटाई 1.0 मिमी तय है।",
+    "autoSave": "नोट इस ब्राउज़र में अपने आप सेव हो जाता है। पेज रीफ़्रेश करने या बंद करके दोबारा खोलने पर भी आप आगे लिख सकते हैं।",
+    "backupStart": "ज़रूरी नोट का बैकअप लेने के लिए अपने डिवाइस में मौजूद ",
+    "screenshot": "स्क्रीनशॉट",
+    "backupEnd": " सुविधा का इस्तेमाल करें।",
+    "clearGuide": "कूड़ेदान पर टैप करते ही पूरा पन्ना साफ़ हो जाएगा। नोट वापस लाने के लिए 3 सेकंड के अंदर पास वाले तीर पर टैप करें। गलती से एक बार हल्का छूने पर भी नोट वापस ला सकते हैं। पहली लकीर लंबी खींचने या दूसरी शुरू करने पर ऐसा नहीं कर पाएँगे।",
+    "eraseGuide": "एक उँगली कागज़ पर स्थिर रखें और दूसरी को सरकाकर मिटाएँ। दोबारा लिखने के लिए दोनों उँगलियाँ उठा लें।",
+    "installSource": "आधिकारिक साइट से इंस्टॉल करें",
+    "launchApple": "होम स्क्रीन और Siri शॉर्टकट",
+    "launchAndroid": "होम स्क्रीन और Gemini",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें चुनें। “वेब ऐप के रूप में खोलें” चालू करके जोड़ें पर टैप करें।",
+    "useIcon": "पहले से जोड़ा है तो पुराने आइकन का उपयोग करें।",
+    "getShortcut": "Siri शॉर्टकट डाउनलोड करें",
+    "useShortcut": "फ़ाइल खोलकर शॉर्टकट जोड़ें और कहें “हे Siri, {name}”। नाम बदला है तो सेव किया हुआ नाम बोलें।",
+    "siriWarning": "चेतावनी मिले तो पहली क्रिया “Siri को बंद करके जारी रखें” हटा सकते हैं। Siri बोलकर जवाब दे सकती है। फ़ुल स्क्रीन और आवाज़ डिवाइस पर निर्भर हैं। आइकन भी टैप कर सकते हैं।",
+    "installApp": "ऐप इंस्टॉल करें",
+    "useGemini": "Gemini से इंस्टॉल किए गए ऐप का नाम लेकर उसे खोलने को कहें। यह सुविधा डिवाइस पर निर्भर है।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "clean": "डाउनलोड में खाली पन्ना मिलेगा।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "discard": "मिटाएँ",
+    "undo": "मिटाना पूर्ववत करें",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "eraser": "रबर",
+    "eraserWidth": "रबर की चौड़ाई",
+    "saveWarning": "बदलाव सहेजे नहीं गए। जाने से पहले स्क्रीनशॉट लें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "guide": "আঙুল দিয়ে লিখুন। নীল বলপেনের রেখার পুরুত্ব ১.০ মিমি নির্দিষ্ট।",
+    "autoSave": "নোটটি এই ব্রাউজারে নিজে থেকেই সেভ হয়। পেজ রিফ্রেশ করলে বা বন্ধ করে আবার খুললেও লেখা চালিয়ে যেতে পারবেন।",
+    "backupStart": "গুরুত্বপূর্ণ নোটের ব্যাকআপ রাখতে আপনার ডিভাইসের নিজস্ব ",
+    "screenshot": "স্ক্রিনশট",
+    "backupEnd": " সুবিধা ব্যবহার করুন।",
+    "clearGuide": "ট্র্যাশে ট্যাপ করলেই সব মুছে যাবে। ফেরাতে ৩ সেকেন্ডের মধ্যে পাশের তিরে ট্যাপ করুন। ভুল করে একবার হালকা ছুঁলেও ফেরানো যাবে। প্রথম দাগটি লম্বা করলে বা দ্বিতীয় দাগ শুরু করলে আর ফেরানো যাবে না।",
+    "eraseGuide": "একটি আঙুল কাগজে স্থির রেখে অন্যটি টেনে মুছুন। আবার লিখতে দুটি আঙুলই তুলে নিন।",
+    "installSource": "অফিসিয়াল সাইট থেকে ইনস্টল করুন",
+    "launchApple": "হোম স্ক্রিন ও Siri শর্টকাট",
+    "launchAndroid": "হোম স্ক্রিন ও Gemini",
+    "installApple": "Safari-তে শেয়ার করুন → হোম স্ক্রিনে যোগ করুন বেছে নিন। “ওয়েব অ্যাপ হিসেবে খুলুন” চালু করে যোগ করুন চাপুন।",
+    "useIcon": "আগেই যোগ করেছেন? আগের আইকনটি ব্যবহার করুন।",
+    "getShortcut": "Siri শর্টকাট ডাউনলোড করুন",
+    "useShortcut": "ফাইল খুলে শর্টকাট যোগ করুন এবং বলুন “হেই Siri, {name}”। নাম বদলালে সংরক্ষিত নাম বলুন।",
+    "siriWarning": "সতর্কতা দেখালে প্রথম কাজটি ‘Siri বন্ধ করে এগিয়ে যান’ বাদ দিতে পারেন। Siri মুখে উত্তর দিতে পারে। পুরো স্ক্রিন ও নীরবতা ডিভাইসের ওপর নির্ভর করে। আইকনেও চাপতে পারেন।",
+    "installApp": "অ্যাপ ইনস্টল করুন",
+    "useGemini": "ইনস্টল করা অ্যাপের নাম বলে Gemini-কে খুলতে বলুন। সুবিধাটি ডিভাইসের ওপর নির্ভর করে।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "clean": "ডাউনলোডে খালি পাতা পাবেন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "discard": "মুছুন",
+    "undo": "মুছে ফেলা লেখা ফেরান",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "eraser": "রাবার",
+    "eraserWidth": "রাবারের প্রস্থ",
+    "saveWarning": "পরিবর্তন সংরক্ষণ করা যায়নি। বের হওয়ার আগে স্ক্রিনশট নিন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "guide": "Tulis dengan jari. Bolpoin berwarna biru dengan ketebalan garis tetap 1,0 mm.",
+    "autoSave": "Catatan tersimpan otomatis di browser ini. Anda bisa melanjutkan tulisan setelah memuat ulang atau membuka kembali halaman.",
+    "backupStart": "Untuk mencadangkan catatan penting, gunakan fitur ",
+    "screenshot": "tangkapan layar",
+    "backupEnd": " bawaan perangkat Anda.",
+    "clearGuide": "Ketuk tempat sampah untuk langsung menghapus semuanya. Ketuk panah di sebelahnya dalam 3 detik untuk memulihkan catatan. Satu sentuhan ringan masih diperbolehkan. Jika goresan pertama sudah panjang atau Anda memulai goresan kedua, catatan tidak bisa dipulihkan.",
+    "eraseGuide": "Tahan satu jari di atas kertas tanpa menggerakkannya dan geser jari lain untuk menghapus. Angkat kedua jari untuk menulis lagi.",
+    "installSource": "Instal dari situs resmi",
+    "launchApple": "Layar Utama dan pintasan Siri",
+    "launchAndroid": "Layar utama dan Gemini",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama. Aktifkan “Buka sebagai App Web”, lalu ketuk Tambah.",
+    "useIcon": "Sudah ditambahkan? Gunakan ikon semula.",
+    "getShortcut": "Unduh pintasan Siri",
+    "useShortcut": "Buka file, tambahkan pintasan, lalu ucapkan “Hai Siri, {name}”. Jika namanya diubah, ucapkan nama yang disimpan.",
+    "siriWarning": "Jika muncul peringatan, hapus tindakan pertama “Tutup Siri dan Lanjutkan”. Siri mungkin menjawab dengan suara. Layar penuh dan mode senyap bergantung pada perangkat. Anda juga bisa mengetuk ikon.",
+    "installApp": "Instal aplikasi",
+    "useGemini": "Coba minta Gemini membuka aplikasi yang terinstal dengan menyebut namanya. Dukungan bergantung pada perangkat.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "clean": "Unduhan berisi lembar kosong.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "discard": "Hapus",
+    "undo": "Urungkan penghapusan",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "eraser": "Penghapus",
+    "eraserWidth": "Lebar penghapus",
+    "saveWarning": "Perubahan tidak tersimpan. Ambil tangkapan layar sebelum keluar."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "guide": "Viết bằng ngón tay. Bút bi màu xanh dương có độ rộng nét cố định là 1,0 mm.",
+    "autoSave": "Ghi chú được lưu tự động trong trình duyệt này. Bạn có thể viết tiếp sau khi tải lại hoặc mở lại trang.",
+    "backupStart": "Để sao lưu ghi chú quan trọng, hãy dùng tính năng ",
+    "screenshot": "chụp màn hình",
+    "backupEnd": " có sẵn trên thiết bị.",
+    "clearGuide": "Chạm vào thùng rác để xóa ngay toàn bộ nội dung. Chạm vào mũi tên bên cạnh trong vòng 3 giây để khôi phục. Nếu lỡ chạm nhẹ một lần, bạn vẫn có thể khôi phục. Khi nét đầu đã dài hoặc bạn bắt đầu nét thứ hai thì không thể khôi phục nữa.",
+    "eraseGuide": "Giữ yên một ngón tay trên giấy và trượt ngón khác để xóa. Nhấc cả hai ngón tay lên để viết tiếp.",
+    "installSource": "Cài đặt từ trang chính thức",
+    "launchApple": "Màn hình chính và phím tắt Siri",
+    "launchAndroid": "Màn hình chính và Gemini",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính. Bật “Mở dưới dạng ứng dụng web”, rồi chạm Thêm.",
+    "useIcon": "Nếu đã thêm, hãy dùng biểu tượng cũ.",
+    "getShortcut": "Tải phím tắt Siri",
+    "useShortcut": "Mở tệp, thêm phím tắt rồi nói “Hey Siri, {name}”. Nếu đã đổi tên, hãy nói tên bạn đã lưu.",
+    "siriWarning": "Nếu có cảnh báo, bạn có thể bỏ tác vụ đầu tiên “Đóng Siri và tiếp tục”. Siri có thể trả lời thành tiếng. Chế độ toàn màn hình và im lặng tùy thuộc vào thiết bị. Bạn cũng có thể chạm vào biểu tượng.",
+    "installApp": "Cài đặt ứng dụng",
+    "useGemini": "Hãy thử yêu cầu Gemini mở ứng dụng đã cài bằng tên. Khả năng hỗ trợ tùy thuộc vào thiết bị.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "clean": "Tệp tải về là một tờ giấy trắng.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "discard": "Xóa",
+    "undo": "Hoàn tác xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "eraser": "Tẩy",
+    "eraserWidth": "Độ rộng của tẩy",
+    "saveWarning": "Không lưu được thay đổi. Hãy chụp màn hình trước khi thoát."
+  },
+  "th": {
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "guide": "เขียนด้วยนิ้ว ปากกาลูกลื่นเป็นสีน้ำเงินและมีความหนาของเส้นคงที่ 1.0 มม.",
+    "autoSave": "เบราว์เซอร์นี้จะบันทึกโน้ตโดยอัตโนมัติ เมื่อรีเฟรชหรือปิดแล้วเปิดหน้าใหม่ก็เขียนต่อได้",
+    "backupStart": "สำรองโน้ตสำคัญด้วยฟังก์ชัน",
+    "screenshot": "จับภาพหน้าจอ",
+    "backupEnd": "ที่มีอยู่ในอุปกรณ์",
+    "clearGuide": "แตะถังขยะเพื่อล้างทั้งหน้าทันที แตะลูกศรข้างถังขยะภายใน 3 วินาทีเพื่อกู้คืน หากเผลอแตะเบา ๆ หนึ่งครั้งก็ยังกู้คืนได้ แต่ถ้าลากเส้นแรกยาวหรือเริ่มเส้นที่สองแล้วจะกู้คืนไม่ได้",
+    "eraseGuide": "วางนิ้วหนึ่งค้างไว้บนกระดาษโดยไม่ขยับ แล้วเลื่อนอีกนิ้วเพื่อลบ ยกทั้งสองนิ้วขึ้นเพื่อเขียนอีกครั้ง",
+    "installSource": "ติดตั้งจากเว็บไซต์ทางการ",
+    "launchApple": "หน้าจอโฮมและคำสั่งลัด Siri",
+    "launchAndroid": "หน้าจอหลักและ Gemini",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม เปิด “เปิดเป็นเว็บแอป” แล้วแตะเพิ่ม",
+    "useIcon": "หากเพิ่มแล้ว ให้ใช้ไอคอนเดิม",
+    "getShortcut": "ดาวน์โหลดคำสั่งลัด Siri",
+    "useShortcut": "เปิดไฟล์แล้วเพิ่มคำสั่งลัด จากนั้นพูดว่า “หวัดดี Siri {name}” หากเปลี่ยนชื่อ ให้พูดชื่อที่บันทึกไว้",
+    "siriWarning": "หากมีคำเตือน ให้ลองลบการทำงานแรก “ปิด Siri และดำเนินการต่อ” Siri อาจตอบด้วยเสียง การแสดงเต็มหน้าจอและการปิดเสียงขึ้นอยู่กับอุปกรณ์ หรือแตะไอคอนเดิมได้เลย",
+    "installApp": "ติดตั้งแอป",
+    "useGemini": "ลองบอกชื่อแอปที่ติดตั้งแล้วให้ Gemini เปิด การรองรับขึ้นอยู่กับอุปกรณ์",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "clean": "ไฟล์ที่ดาวน์โหลดเป็นกระดาษเปล่า",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "discard": "ลบ",
+    "undo": "เลิกทำการลบ",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "eraser": "ยางลบ",
+    "eraserWidth": "ความกว้างยางลบ",
+    "saveWarning": "บันทึกการเปลี่ยนแปลงไม่ได้ โปรดถ่ายภาพหน้าจอก่อนออก"
+  }
+};
+
+// Keep the canvas description in sync with the four visible paragraphs.
+for (const t of Object.values(messages)) {
+  t.paperGuide = [t.guide, t.autoSave, t.backupStart + t.screenshot + t.backupEnd,
+    t.clearGuide, t.eraser, t.eraseGuide].join(' ');
+}
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+
+// Version history in Help.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry."
+  },
+  "zh-TW": {
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。"
+  },
+  "zh-CN": {
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。"
+  },
+  "ja": {
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。"
+  },
+  "ko": {
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요."
+  },
+  "es": {
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial."
+  },
+  "pt": {
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente."
+  },
+  "fr": {
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique."
+  },
+  "de": {
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut."
+  },
+  "it": {
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia."
+  },
+  "ru": {
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий."
+  },
+  "tr": {
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın."
+  },
+  "ar": {
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا."
+  },
+  "hi": {
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।"
+  },
+  "bn": {
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।"
+  },
+  "id": {
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi."
+  },
+  "vi": {
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản."
+  },
+  "th": {
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+  }
+})) Object.assign(messages[code],labels);
+</script>
+<script>
+// Generated by tools/home.mjs from tools/directory-names.json.
+const homeNames = {
+  "en": "Notepad",
+  "zh-TW": "便條紙",
+  "zh-CN": "手写便笺",
+  "ja": "手書きメモ",
+  "ko": "손글씨 메모",
+  "es": "Bloc de notas",
+  "pt": "Bloco de notas",
+  "fr": "Bloc-notes",
+  "de": "Notizblock",
+  "it": "Blocco note",
+  "ru": "Блокнот",
+  "tr": "Not defteri",
+  "ar": "دفتر الملاحظات",
+  "hi": "नोटपैड",
+  "bn": "নোটপ্যাড",
+  "id": "Catatan",
+  "vi": "Sổ tay",
+  "th": "สมุดบันทึก"
+};
+
+function updateInstallName(code) {
+  const name = homeNames[code];
+  document.title = name;
+  for (const meta of document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]')) {
+    meta.content = name;
+  }
+  const link = document.getElementById('installManifest');
+  if (!link || location.protocol === 'file:') return;
+  const url = code === 'en' ? './manifest.webmanifest' : './manifest-' + code + '.webmanifest';
+  if (link.getAttribute('href') !== url) link.setAttribute('href', url);
+}
+</script>
+<script>
+'use strict';
+
+const INK = '#183fa7';
+const MM = 96 / 25.4; // One CSS millimetre, independent of pressure and pixel density.
+
+// For dense samples join midpoints. Limit the tail to one pen width so a
+// fast stroke stays close to the finger and sharp corners keep their shape.
+function drawSample(ctx, last, p) {
+  ctx.beginPath();
+  if (!last) {
+    ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, 2 * Math.PI);
+    ctx.fill();
+    return;
+  }
+  ctx.moveTo(last.endX, last.endY);
+  if (p) ctx.quadraticCurveTo(last.x, last.y, p.endX, p.endY);
+  else ctx.lineTo(last.x, last.y);
+  ctx.stroke();
+}
+
+const UNDO_MS = 3000;
+const TAP_RADIUS = 12; // CSS pixels from the first contact, independent of screen density.
+
+const DEFAULT_ERASER = 5;
+const PEN_START = 12; // CSS px. Buffer a settling finger until it writes or lifts.
+const ERASER_START = 6;
+const EDGE = 32; // CSS px. A hint, never a non-writable margin.
+// Home indicator and app switching get more room than the side and top gestures.
+const EDGE_BOTTOM = 44, EDGE_TOP = 24, EDGE_SIDE = 16;
+const EDGE_START_MS = 180;
+const HOLD_MS = 350;
+const REST_RADIUS = 24;
+const SWIPE_SPEED = 0.15; // CSS px per ms from the start of this pass.
+const ANCHOR_RETURN_MS = 380;
+const BOUNCE_MS = 140;
+const BOUNCE_RADIUS = 18;
+
+function distance(a, b) {
+  return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+}
+
+function pointAt(x, y, last, lineWidth) {
+  const dx = last ? last.x - x : 0;
+  const dy = last ? last.y - y : 0;
+  const fraction = last ? Math.min(0.5, lineWidth / Math.hypot(dx, dy)) : 0;
+  return {x, y, endX:x + dx * fraction, endY:y + dy * fraction};
+}
+
+// Store only coordinates and tool widths. Rebuild the smoothed path at load time.
+function encodeStroke(stroke) {
+  if (!stroke.encoded) {
+    const values = [stroke.eraseMM, stroke.lineWidth];
+    for (const {x, y} of stroke.points) values.push(x, y);
+    stroke.encoded = JSON.stringify(values);
+  }
+  return stroke.encoded;
+}
+
+function decodeSheet(raw) {
+  const data = JSON.parse(raw);
+  if (!Array.isArray(data)) throw Error('Invalid sheet');
+  const [right, bottom, ...rows] = data;
+  if (![right, bottom].every(n => Number.isFinite(n) && n >= 0)) throw Error('Invalid bounds');
+  const strokes = rows.map(row => {
+    if (!Array.isArray(row) || row.length < 4 || row.length % 2 || !row.every(Number.isFinite)) {
+      throw Error('Invalid points');
+    }
+    const [eraseMM, lineWidth] = row;
+    if (!Number.isInteger(eraseMM) || eraseMM < 0 || eraseMM > 10 || lineWidth <= 0) {
+      throw Error('Invalid tool');
+    }
+    const points = [];
+    for (let i = 2; i < row.length; i += 2) {
+      points.push(pointAt(row[i], row[i+1], points.at(-1), lineWidth));
+    }
+    return {points, eraseMM, lineWidth, encoded:JSON.stringify(row)};
+  });
+  return {right, bottom, strokes};
+}
+
+function setupPaper(canvas, update = () => {}, showEraser = () => {},
+                    width = () => DEFAULT_ERASER, store = null) {
+  const ctx = canvas.getContext('2d');
+  let strokes = [];
+  let active = null;
+  const touches = new Map();
+  let multi = false;
+  let released = [];
+  let eraserVisible = false;
+
+  function setEraserHint(visible) {
+    if (visible === eraserVisible) return;
+    eraserVisible = visible;
+    showEraser(visible);
+  }
+
+  function setTool(eraseMM) {
+    ctx.globalCompositeOperation = eraseMM ? 'destination-out' : 'source-over';
+    ctx.lineWidth = (eraseMM || 1) * MM / scale;
+  }
+  let scale = 1;
+  let right = 0, bottom = 0;
+  let discarded = null;
+  let timeout;
+  let lastSaved = null;
+  let unsaved = false;
+
+  function save() {
+    if (!store) return;
+    try {
+      const raw = strokes.length ? '[' + [right, bottom, ...strokes.map(encodeStroke)].join(',') + ']' : null;
+      store.write(raw);
+      lastSaved = raw;
+      unsaved = false;
+    } catch {
+      unsaved = true;
+    }
+    store.warn(unsaved);
+  }
+
+  function restore() {
+    checkExpiry();
+    if (!store || active !== null || touches.size || unsaved) return;
+    try {
+      const raw = store.read();
+      if (raw === lastSaved) return;
+      const sheet = raw === null ? {right:0, bottom:0, strokes:[]} : decodeSheet(raw);
+      forget();
+      ({strokes, right, bottom} = sheet);
+      lastSaved = raw;
+      resize();
+      update(strokes.length > 0, false);
+      store.warn(false);
+    } catch {
+      store.warn(true);
+    }
+  }
+
+  function forget() {
+    clearTimeout(timeout);
+    discarded = null;
+  }
+
+  function expire() {
+    if (!discarded) return;
+    forget();
+    update(strokes.length > 0, false);
+  }
+
+  function checkExpiry() {
+    if (discarded && Date.now() >= discarded.until) expire();
+  }
+
+  function finish() {
+    if (active === null) return;
+    const {points} = strokes.at(-1);
+    if (points.length > 1) drawSample(ctx, points.at(-1), null);
+    active = null;
+    save();
+  }
+
+  function resetPointers() {
+    finish();
+    touches.clear();
+    released = [];
+    multi = false;
+    setEraserHint(false);
+  }
+
+  function resize() {
+    const {width, height} = canvas.getBoundingClientRect();
+    if (!width || !height) return;
+    resetPointers();
+    const density = Math.min(window.devicePixelRatio || 1, Math.sqrt(12000000 / (width * height)));
+    canvas.width = Math.round(width * density);
+    canvas.height = Math.round(height * density);
+    // On a smaller viewport keep all handwriting in view without stretching it.
+    scale = Math.min(1, Math.max(width - MM / 2, 1) / (right || 1),
+      Math.max(height - MM / 2, 1) / (bottom || 1));
+    ctx.setTransform(canvas.width / width * scale, 0, 0, canvas.height / height * scale, 0, 0);
+    ctx.lineWidth = MM / scale;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = ctx.fillStyle = INK;
+    for (const {points, eraseMM} of strokes) {
+      setTool(eraseMM);
+      for (let i = 0; i < points.length; i++) drawSample(ctx, points[i - 1], points[i]);
+      if (points.length > 1) drawSample(ctx, points.at(-1), null);
+    }
+  }
+
+  function sample(event) {
+    const rect = canvas.getBoundingClientRect();
+    const {points} = strokes.at(-1);
+    const append = e => {
+      const x = (e.clientX - rect.left) / scale;
+      const y = (e.clientY - rect.top) / scale;
+      // Let one stray touch leave a visible dot without losing the old page.
+      if (discarded && points.length &&
+          Math.hypot(x - points[0].x, y - points[0].y) * scale >= TAP_RADIUS) expire();
+      const last = points.at(-1);
+      if (last && x === last.x && y === last.y) return;
+      const p = pointAt(x, y, last, ctx.lineWidth);
+      drawSample(ctx, last, p);
+      points.push(p);
+      if (strokes.at(-1).eraseMM) return;
+      right = Math.max(right, Math.min(x, rect.width / scale));
+      bottom = Math.max(bottom, Math.min(y, rect.height / scale));
+    };
+    for (const e of event.getCoalescedEvents?.() || []) append(e);
+    append(event);
+  }
+
+  function begin(event, erase) {
+    if (erase && !strokes.length) return;
+    active = event.pointerId;
+    checkExpiry();
+    if (strokes.length) expire();
+    else update(true, !!discarded);
+    const eraseMM = erase ? width() : 0;
+    setTool(eraseMM);
+    strokes.push({points:[], eraseMM, lineWidth:ctx.lineWidth});
+    // Stored touch events can contain older coalesced samples. Begin at the exact contact.
+    sample({clientX:event.clientX, clientY:event.clientY});
+  }
+
+  function contact(event) {
+    const {left, top, width, height} = canvas.getBoundingClientRect();
+    const x = event.clientX - left, y = event.clientY - top;
+    const edge = Math.min(x, width - x, y, height - y) < EDGE;
+    const down = Date.now();
+    // Judge a recontact when it lands, even if it takes time to lift again.
+    released = released.filter(p => down < p.until);
+    const bounce = released.reduce((limit,p) =>
+      distance(event,p) < p.radius ? Math.max(limit,p.ignore) : limit, 0);
+    const side = x < EDGE_SIDE ? 1 : width - x < EDGE_SIDE ? -1 : 0;
+    const topEdge = y < EDGE_TOP, bottomEdge = height - y < EDGE_BOTTOM;
+    const rim = side || topEdge || bottomEdge
+      ? {side, top:topEdge, bottom:bottomEdge, last:event, length:0, swiping:false} : null;
+    return {start:event, last:event, pending:[], edge, down, ready:down, bounce, anchor:false, rim};
+  }
+
+  canvas.onpointerdown = event => {
+    const finger = event.pointerType === 'touch';
+    if (event.button !== 0 || (!event.isPrimary && !touches.size) ||
+        (!finger && touches.size) || (active !== null && !touches.size)) return;
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    if (!finger) return begin(event, false);
+
+    // Track both the initial and latest positions. Pre-eraser movement is never
+    // part of the eraser path, and must not produce a saved blue dot.
+    touches.set(event.pointerId, contact(event));
+    if (touches.size === 2) {
+      finish();
+      multi = true;
+      for (const touch of touches.values()) {
+        touch.start = touch.last;
+        touch.ready = Date.now();
+        touch.pending.length = 0;
+      }
+      setEraserHint(true);
+    }
+  };
+
+  // Only a single finger starting at the rim can be a system gesture.
+  // Keep its samples out of both the canvas and storage until it shows
+  // writing intent. A pause *after* a quick swipe can be the app switcher.
+  function edgeSwipe(touch, event, held, ending) {
+    const {rim, start} = touch;
+    if (!rim) return false;
+    const check = point => {
+      if (!touch.rim) return;
+      const dx = point.clientX - start.clientX, dy = point.clientY - start.clientY;
+      const travel = Math.hypot(dx, dy);
+      const step = distance(point, rim.last);
+      // Ignore stationary jitter, but always test the actual displacement.
+      if (step >= 3) {
+        rim.length += step;
+        rim.last = point;
+      }
+      if (!rim.swiping && travel >= PEN_START) {
+        const inward = rim.bottom && dy <= Math.abs(dx) * 0.5 ||
+          rim.top && dy >= Math.abs(dx) ||
+          rim.side && rim.side * dx >= Math.abs(dy);
+        const elapsed = Number.isFinite(point.timeStamp - start.timeStamp)
+          ? point.timeStamp - start.timeStamp : held;
+        // A busy first frame can hide the start of a flick. For an unusually
+        // large first jump, use the next distinct sample to judge its speed.
+        const late = elapsed > EDGE_START_MS;
+        if (rim.bottom && inward && late && !rim.jump && travel >= REST_RADIUS * 2) {
+          rim.jump = {point, elapsed};
+          return;
+        }
+        if (rim.jump && distance(point, rim.jump.point) < PEN_START) return;
+        const fastFollow = rim.jump && elapsed - rim.jump.elapsed <= 100 &&
+          distance(point, rim.jump.point) >= (elapsed - rim.jump.elapsed) * 0.5;
+        if (!inward || (late && !fastFollow)) {
+          touch.rim = null;
+          return;
+        }
+        rim.swiping = true;
+      }
+      // A substantial turn or retrace is handwriting. Replay the whole path.
+      if (rim.length - travel > Math.max(12, travel * 0.15)) touch.rim = null;
+    };
+    for (const point of event.getCoalescedEvents?.() || []) check(point);
+    check(event);
+    if (!touch.rim) return false;
+    if (!rim.swiping) return !!rim.jump && !ending;
+    return rim.bottom || distance(event, start) >= REST_RADIUS || rim.length >= REST_RADIUS;
+  }
+
+  function move(event, ending = false) {
+    const touch = touches.get(event.pointerId);
+    if (touch) touch.last = event;
+    if (active !== null) {
+      if (active === event.pointerId) sample(event);
+      else if (touch) touch.start = event;
+      return;
+    }
+    if (!touch || (multi && touches.size < 2)) return;
+    const {start, pending, edge, down, bounce} = touch;
+    const travel = distance(event, start);
+    const now = Date.now();
+    const held = now - down;
+    if (multi) {
+      // Once a pass identifies the support finger, it cannot take over on
+      // the next pass. The moving finger may lift and get a new pointer ID.
+      if (touch.anchor) return;
+      const fast = travel >= (now - touch.ready) * SWIPE_SPEED;
+      const others = [...touches.values()].filter(other => other !== touch);
+      const supported = others.some(other => other.anchor);
+      const resting = t => t.edge || t.ready - t.down >= 120;
+      let threshold = PEN_START;
+      if (supported) threshold = ERASER_START;
+      else if (resting(touch) || !fast) threshold = REST_RADIUS;
+      else if (others.some(resting)) threshold = ERASER_START;
+      if (travel < threshold) return;
+      for (const other of others) other.anchor = true;
+    } else {
+      if (edgeSwipe(touch, event, held, ending)) {
+        if (!ending) pending.push(event);
+        return;
+      }
+      // Give a slow or edge contact room to settle. Replay a short, deliberate
+      // stroke on lift, but don't turn a resting thumb into a dot.
+      const settling = edge || bounce || travel < held * SWIPE_SPEED;
+      if (travel < (settling ? REST_RADIUS : PEN_START)) {
+        if (!ending) {
+          pending.push(event);
+          return;
+        }
+        if (held >= HOLD_MS || travel < bounce) return;
+      }
+    }
+    begin(start, multi);
+    if (active !== null) {
+      for (const point of pending) sample(point);
+      pending.length = 0;
+      sample(event);
+    }
+  }
+  canvas.onpointermove = event => move(event);
+  function lift(event) {
+    if (active === event.pointerId) finish();
+    const touch = touches.get(event.pointerId);
+    if (!touch) return;
+    touches.delete(event.pointerId);
+    if (multi) {
+      const {clientX, clientY} = touch.last;
+      const now = Date.now();
+      released = released.filter(p => now < p.until);
+      released.push({clientX, clientY,
+        until:now + (touch.anchor ? ANCHOR_RETURN_MS : BOUNCE_MS),
+        radius:touch.anchor ? REST_RADIUS : BOUNCE_RADIUS,
+        ignore:touch.anchor ? REST_RADIUS : PEN_START});
+      if (touches.size < 2) {
+        finish();
+        // End the path, not the hint, between passes. Before the first
+        // qualifying movement either finger may still be the support.
+        const remaining = touches.values().next().value;
+        if (!remaining || (touch.anchor && !remaining.anchor)) setEraserHint(false);
+      }
+    }
+    if (!touches.size) multi = false;
+  }
+  canvas.onpointerup = event => {
+    move(event, true);
+    lift(event);
+  };
+  canvas.onpointercancel = canvas.onlostpointercapture = lift;
+  canvas.oncontextmenu = event => event.preventDefault();
+  canvas.addEventListener('wheel', event => {
+    if (event.ctrlKey) event.preventDefault();
+  }, {passive:false});
+  for (const name of ['gesturestart','gesturechange']) {
+    canvas.addEventListener(name, event => event.preventDefault(), {passive:false});
+  }
+  window.addEventListener('blur', resetPointers);
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  function clear() {
+    if (!strokes.length) return;
+    checkExpiry();
+    finish();
+    // Clearing the stray dot must not overwrite or extend the original backup.
+    if (!discarded) {
+      discarded = {strokes, right, bottom, until: Date.now() + UNDO_MS};
+      timeout = setTimeout(expire, UNDO_MS);
+    }
+    strokes = [];
+    right = bottom = 0;
+    save();
+    resize();
+    update(false, true);
+  }
+
+  function undo() {
+    // Timers can be delayed in a background tab. Recheck before restoring.
+    checkExpiry();
+    if (!discarded) return;
+    active = null;
+    ({strokes, right, bottom} = discarded);
+    forget();
+    save();
+    resize();
+    update(true, false);
+  }
+
+  window.addEventListener('pagehide', resetPointers);
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('focus', restore);
+  if (store) {
+    window.addEventListener('storage', event => {
+      if (event.key === store.key || event.key === null) restore();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) resetPointers();
+      else restore();
+    });
+    restore();
+  }
+  return {clear, undo};
+}
+
+// Touch browsers can suppress a click immediately after a handwriting gesture.
+// Handle a primary touch on release inside the same button, and keep keyboard clicks.
+function onPress(button, action) {
+  button.onpointerup = event => {
+    if (event.pointerType === 'touch' && event.isPrimary && !button.disabled &&
+        button.contains(document.elementFromPoint(event.clientX, event.clientY))) action();
+  };
+  button.onclick = event => {
+    if (event.pointerType !== 'touch' && !button.disabled) action();
+  };
+}
+
+function start() {
+  const el = id => document.getElementById(id);
+  const trash = el('trash');
+  const undo = el('undo');
+  const eraserWidth = el('eraserWidth');
+  const eraserKey = 'webNotePaper.eraserWidth';
+  for (let n = 1; n <= 10; n++) eraserWidth.add(new Option(n + ' mm', n));
+  eraserWidth.value = DEFAULT_ERASER;
+  try {
+    const saved = localStorage.getItem('archive:webNotePaper:v020:' + eraserKey);
+    if (/^([1-9]|10)$/.test(saved)) eraserWidth.value = saved;
+  } catch {}
+  function displayWidth() {
+    el('eraserSize').textContent = eraserWidth.value + ' mm';
+  }
+  displayWidth();
+  eraserWidth.onchange = () => {
+    displayWidth();
+    try { localStorage.setItem('archive:webNotePaper:v020:' + eraserKey, eraserWidth.value); } catch {}
+  };
+  const inkKey = 'webNotePaper.ink.v1' + (location.protocol === 'file:' ? ':' + location.pathname : '');
+  const inkStore = {
+    key: inkKey,
+    read: () => localStorage.getItem('archive:webNotePaper:v020:' + inkKey),
+    write(raw) {
+      if (raw === null) localStorage.removeItem('archive:webNotePaper:v020:' + inkKey);
+      else localStorage.setItem('archive:webNotePaper:v020:' + inkKey, raw);
+    },
+    warn(failed) { el('saveWarning').hidden = !failed; }
+  };
+  const paper = setupPaper(el('paper'), (hasInk, canUndo) => {
+    trash.disabled = !hasInk;
+    undo.disabled = !canUndo;
+  }, visible => { el('eraser').hidden = !visible; }, () => Number(eraserWidth.value), inkStore);
+  onPress(trash, paper.clear);
+  onPress(undo, paper.undo);
+  const language = el('language');
+  const key = 'webNotePaper.language';
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem('archive:webNotePaper:v020:' + key)); } catch {}
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+  function translate() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code];
+    document.documentElement.lang = code;
+    updateInstallName(code);
+    const shortcut = el('getShortcut');
+    if (shortcut) {
+      // The signed workflow has no fixed name. Suggest the spoken name via its filename.
+      const name = code === 'zh-CN' ? '便条纸' : homeNames[code];
+      shortcut.download = name + '.shortcut';
+      el('shortcutName').textContent = name;
+      el('sayShortcut').textContent = t.useShortcut.replace('{name}', name);
+    }
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    trash.title = t.discard;
+    undo.title = t.undo;
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const node of document.querySelectorAll('[data-label]')) {
+      node.setAttribute('aria-label', t[node.dataset.label]);
+    }
+    for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  }
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:webNotePaper:v020:' + key, choice);
+      else localStorage.removeItem('archive:webNotePaper:v020:' + key);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+  const help = el('help');
+  const guide = el('guideBox');
+  function openHelp() {
+    if (!guide.open) {
+      guide.showModal();
+      guide.scrollTop = 0;
+    }
+  }
+  onPress(help, openHelp);
+  translate();
+}
+
+if (typeof module !== 'undefined') module.exports = { setupPaper, MM, INK };
+else start();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webNotePaper-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
