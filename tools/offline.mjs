@@ -4,17 +4,6 @@ import { pathToFileURL } from 'node:url';
 
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 
-// The shared LAN preview only serves web assets. Embed the signed file in
-// the website's download link so it works there and in the installed app.
-function buildShortcutLink() {
-  const html = read('index.html');
-  const bytes = readFileSync('tools/note-paper.shortcut');
-  const link = /(<a [^>]*id="getShortcut"[^>]*href="data:application\/octet-stream;base64,)[^"]*/;
-  if (!link.test(html)) throw Error('Missing shortcut download link');
-  const next = html.replace(link, (_, prefix) => prefix + bytes.toString('base64'));
-  if (next !== html) writeFileSync('index.html', next);
-}
-
 // Package the original markup, never a visitor's live data or preferences.
 export function offlineHTML() {
   const source = read('index.html');
@@ -43,6 +32,5 @@ export function buildOffline() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   buildHomeFiles();
-  buildShortcutLink();
   buildOffline();
 }

@@ -1,6 +1,7 @@
 // Browser worker checks must never change the user's installed app release.
 const prefix = 'webapp:' + self.registration.scope + ':';
 const installed = prefix + 'manual';
+const shortcut = './tools/note-paper.shortcut';
 const files = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest', './home-names.js',
   './manifest-zh-TW.webmanifest', './manifest-zh-CN.webmanifest', './manifest-ja.webmanifest',
@@ -10,6 +11,7 @@ const files = [
   './manifest-hi.webmanifest', './manifest-bn.webmanifest', './manifest-id.webmanifest',
   './manifest-vi.webmanifest', './manifest-th.webmanifest',
   './version.js', './locales.js', './site.js', './download.js', './versions.js', './offline.html', './LICENSE',
+  shortcut,
   './icons/app-180.png', './icons/app-192.png', './icons/app-512.png'
 ];
 
@@ -21,8 +23,11 @@ async function versionOf(response) {
 }
 
 // Cache.addAll replaces the batch atomically. A failed download leaves the old files intact.
-function installFiles(cache) {
-  return cache.addAll(files.map(url => new Request(url, {cache:'reload'})));
+async function installFiles(cache) {
+  // A server that cannot serve shortcuts must not block saving the paper for offline use.
+  await cache.addAll(files.filter(url => url !== shortcut).map(url => new Request(url, {cache:'reload'})));
+  try { await cache.add(new Request(shortcut, {cache:'reload'})); }
+  catch { /* Retry on launch. The direct link still works when online. */ }
 }
 
 // Retain the previous manual cache on migration. An update of this worker alone
@@ -30,20 +35,27 @@ function installFiles(cache) {
 const browser = prefix + 'browser';
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 // The previous worker can install a new page using its shorter asset list.
-// Complete only the missing Help script, without advancing either release.
-async function completeHistoryMenu(name) {
+// Fill only missing Help files referenced by this page. Never advance its release.
+async function completeHelpFiles(name) {
   try {
     const cache = await caches.open(name);
-    if (await cache.match('./versions.js')) return;
+    const missing = [];
+    for (const file of ['./versions.js', shortcut]) {
+      if (!await cache.match(file)) missing.push(file);
+    }
+    if (!missing.length) return;
     const page = await cache.match('./index.html');
-    if (!page || !(await page.text()).includes('src="./versions.js"')) return;
-    await cache.add(new Request('./versions.js',{cache:'reload'}));
+    if (!page) return;
+    const html = await page.text();
+    for (const file of missing) {
+      if (html.includes('="' + file + '"')) await cache.add(new Request(file, {cache:'reload'}));
+    }
   } catch { /* Offline. Keep the existing release and retry on launch. */ }
 }
 self.addEventListener('activate', event => event.waitUntil((async () => {
   const keys = await caches.keys();
   for (const key of [browser, installed]) {
-    if (keys.includes(key)) await completeHistoryMenu(key);
+    if (keys.includes(key)) await completeHelpFiles(key);
   }
   await self.clients.claim();
 })()));
@@ -56,7 +68,7 @@ function refresh(name, check) {
     const saved = await cache.match('./version.js');
     if (saved) {
       const current = await versionOf(saved);
-      await completeHistoryMenu(name);
+      await completeHelpFiles(name);
       if (!check) return current;
       const latest = await versionOf(await fetch('./version.js', {cache:'no-store'}));
       if (latest <= current) return current;

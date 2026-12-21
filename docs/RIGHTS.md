@@ -22,6 +22,6 @@
 
 ## v019 Siri 捷徑
 
-使用者指定且已在其 iPhone 試用的第三版簽署檔，複製為 tools/note-paper.shortcut。原始 21,887 位元組，SHA-256 為 0b0151a6902cea5f50d77e90f00c1ad7d64659977575475703dae25f0d175131。建置時以 Base64 嵌入網站下載連結，下載不更動原檔，不含在離線 HTML。使用者已授權公開發布。已比對第三版簽署檔的三個動作與正式網址。簽署後的工作流程沒有固定名稱，下載檔名依介面語言決定。其他裝置的匯入名稱與執行結果仍待實測。簽章與平台服務不另行授予 MIT 授權。
+使用者指定且已在其 iPhone 試用的第三版簽署檔，複製為 tools/note-paper.shortcut。原始 21,887 位元組，SHA-256 為 0b0151a6902cea5f50d77e90f00c1ad7d64659977575475703dae25f0d175131。v019 建置時以 Base64 嵌入網站下載連結，v020 起改用同來源檔案連結，簽署檔內容不變，不含在離線 HTML。使用者已授權公開發布。已比對第三版簽署檔的三個動作與正式網址。簽署後的工作流程沒有固定名稱，下載檔名依介面語言決定。其他裝置的匯入名稱與執行結果仍待實測。簽章與平台服務不另行授予 MIT 授權。
 
 操作說明參考 [Apple 主畫面安裝](https://support.apple.com/zh-tw/guide/iphone/iphea86e5236/ios)、[Apple 分享捷徑](https://support.apple.com/zh-tw/guide/shortcuts/apdf01f8c054/ios)、[Android Chrome 網頁應用程式](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=zh-Hant)及 [MDN 安裝提示](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event)。未加入第三方程式或圖像。

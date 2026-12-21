@@ -51,11 +51,14 @@ test('one portable file with same version and full license', () => {
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });
 
-test('the web download is the signed third shortcut and the portable file has no launch controls', () => {
-  const data = read('index.html').match(/download="Notepad\.shortcut" href="data:application\/octet-stream;base64,([^"]+)"/);
-  assert.ok(data);
-  const bytes = Buffer.from(data[1], 'base64');
-  assert.ok(bytes.equals(readFileSync('tools/note-paper.shortcut')));
+test('Safari downloads the original signed shortcut through a short, same-origin file URL', () => {
+  const tag = read('index.html').match(/<a [^>]*id="getShortcut"[^>]*>/)?.[0];
+  const href = tag?.match(/href="([^"]+)"/)?.[1];
+  assert.ok(href && href.length < 100, 'Expected a short file path rather than an embedded download');
+  assert.equal(href, './tools/note-paper.shortcut');
+  assert.match(tag, /download="Notepad\.shortcut"/);
+  assert.doesNotMatch(read('tools/offline.mjs'), /buildShortcutLink|data:application\/octet-stream/);
+  const bytes = readFileSync(href);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),
     '0b0151a6902cea5f50d77e90f00c1ad7d64659977575475703dae25f0d175131');
   assert.doesNotMatch(read('offline.html'), /id="(?:launch|getShortcut|installApp)"|application\/octet-stream|beforeinstallprompt/);
@@ -341,6 +344,30 @@ test('a download keeps the blank HTML for the displayed release', async () => {
     assert.equal(link.href, match ? 'blob:snapshot' : './offline.html');
     if (match) assert.equal(await urls[0].text(), file);
   }
+});
+
+test('a previous worker can leave the shortcut uncached without blocking the paper or updating old releases', async () => {
+  const shortcut='./tools/note-paper.shortcut';
+  const core=[], extras=[];
+  let page='<a href="data:application/octet-stream;base64,AA=="></a>';
+  const cache={
+    match: async file => file === shortcut ? undefined : new Response(page),
+    addAll: async files => core.push(...files),
+    add: async req => {extras.push(req.url);throw Error('not available');}
+  };
+  const env={self:{registration:{scope:'https://example.org/app/'},addEventListener(){}},
+    caches:{open:async()=>cache}, Request:class {constructor(url){this.url=url;}}};
+  runInNewContext(read('sw.js'),env);
+  await env.completeHelpFiles('manual');
+  assert.deepEqual(extras,[]);
+  page=read('index.html');
+  await env.completeHelpFiles('manual');
+  assert.deepEqual(extras,[shortcut]);
+  assert.equal(core.length,0);
+  await env.installFiles(cache);
+  assert.ok(core.some(r=>r.url==='./index.html'));
+  assert.ok(core.every(r=>r.url!==shortcut));
+  assert.deepEqual(extras,[shortcut,shortcut]);
 });
 
 test('opening and worker replacement keep the installed release until a manual request', async () => {
