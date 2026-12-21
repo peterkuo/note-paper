@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import './history.test.mjs';
 import { homeFiles } from './home.mjs';
 import { test } from 'node:test';
@@ -48,6 +49,71 @@ test('one portable file with same version and full license', () => {
   assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+});
+
+test('the web download is the signed third shortcut and the portable file has no launch controls', () => {
+  const data = read('index.html').match(/download="Notepad\.shortcut" href="data:application\/octet-stream;base64,([^"]+)"/);
+  assert.ok(data);
+  const bytes = Buffer.from(data[1], 'base64');
+  assert.ok(bytes.equals(readFileSync('tools/note-paper.shortcut')));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),
+    '0b0151a6902cea5f50d77e90f00c1ad7d64659977575475703dae25f0d175131');
+  assert.doesNotMatch(read('offline.html'), /id="(?:launch|getShortcut|installApp)"|application\/octet-stream|beforeinstallprompt/);
+  for (const text of Object.values(messages)) {
+    assert.equal(text.useShortcut.split('{name}').length, 2);
+    assert.match(text.siriWarning, /Siri/);
+    assert.match(text.useGemini, /Gemini/);
+  }
+});
+
+function launchHelp(userAgent, installedMode = false, ipad = false) {
+  const elements = {}, events = {};
+  const element = id => elements[id] ||= {hidden:true};
+  const panel = {querySelector:selector=>selector.includes('useIcon')
+    ? {parentElement:element('icon')} : element('steps')};
+  Object.assign(element('appleLaunch'),panel);
+  Object.assign(element('androidLaunch'),panel);
+  element('launchSource').querySelector = () => ({href:'https://peterkuo.github.io/note-paper/'});
+  const site = read('site.js');
+  const script = site.slice(site.indexOf('function setupLaunch()'),site.indexOf('setupLaunch();')+'setupLaunch();'.length);
+  runInNewContext(script,{
+    installedMode, document:{getElementById:element},
+    location:new URL('https://peterkuo.github.io/note-paper/'),
+    navigator:{userAgent, platform:ipad?'MacIntel':'',maxTouchPoints:ipad?5:0},
+    window:{addEventListener(name,fn){events[name]=fn;}}
+  });
+  return {element,events};
+}
+
+test('Apple help uses Safari first, keeps an existing icon and stays off desktop', () => {
+  for (const [ua,installed,ipad] of [['iPhone',false,false],['Macintosh',true,true]]) {
+    const {element,events} = launchHelp(ua,installed,ipad);
+    assert.ok(!element('appleLaunch').hidden && !element('appleTitle').hidden);
+    assert.ok(element('androidLaunch').hidden && element('launchSource').hidden);
+    assert.equal(element('steps').hidden,installed);
+    assert.ok(!element('icon').hidden);
+    assert.equal(events.beforeinstallprompt,undefined);
+  }
+  assert.ok(launchHelp('Macintosh').element('launch').hidden);
+});
+
+test('Android install offers are optional, single-use and disappear on installation', async () => {
+  const {element,events} = launchHelp('Android');
+  assert.ok(element('appleLaunch').hidden && !element('androidLaunch').hidden);
+  const button = element('installApp');
+  assert.ok(button.hidden && !element('steps').hidden);
+  let calls=0;
+  const offer = {preventDefault(){},prompt(){calls++;return Promise.reject(Error('expired'));}};
+  events.beforeinstallprompt(offer);
+  assert.ok(!button.hidden);
+  await button.onclick();
+  await button.onclick();
+  assert.equal(calls,1);
+  assert.ok(button.hidden && !element('steps').hidden);
+  events.beforeinstallprompt(offer);
+  events.appinstalled();
+  assert.ok(button.hidden && element('steps').hidden && !element('icon').hidden);
+  assert.equal(launchHelp('Android',true).events.beforeinstallprompt,undefined);
 });
 
 test('keyboard shortcuts trigger the download link', () => {

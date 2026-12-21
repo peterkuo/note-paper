@@ -123,6 +123,26 @@ a { color: #324d42 }
 footer { font-size: 14px; border-top: 1px solid #0002 }
 pre { white-space: pre-wrap }
 
+/* Keep launch help close to the settings without crowding the paper. */
+#launch { margin-block: -4px 16px; border-bottom: 1px solid #0002 }
+#launch summary { padding: 10px 0 12px; min-height: 44px; color: #183f86; font-weight: 650; cursor: pointer }
+#launch p { margin: 0 0 12px }
+#launch .caution { font-size: .92rem; color: #605d51 }
+#launch .launchAction:not([hidden]) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 4px 0 12px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #e4eaf6;
+  color: #183f86;
+  text-align: center;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
 #update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
 #update:disabled { opacity:.6 }
 #updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }

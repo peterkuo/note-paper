@@ -19,3 +19,9 @@
 ## 瀏覽統計（2026-12-20）
 
 正式站以 [GoatCounter 計數端點](https://www.goatcounter.com/help/pixel) 統計連線瀏覽。未散布第三方統計程式。固定路徑和標題，排除網址參數、操作與輸入。服務會處理 IP 與瀏覽器資訊以辨識工作階段。見[隱私說明](https://www.goatcounter.com/help/privacy)和[使用條款](https://www.goatcounter.com/help/terms)。公開說明見 README，下載版不啟用。
+
+## v019 Siri 捷徑
+
+使用者指定且已在其 iPhone 試用的第三版簽署檔，複製為 tools/note-paper.shortcut。原始 21,887 位元組，SHA-256 為 0b0151a6902cea5f50d77e90f00c1ad7d64659977575475703dae25f0d175131。建置時以 Base64 嵌入網站下載連結，下載不更動原檔，不含在離線 HTML。使用者已授權公開發布。已比對第三版簽署檔的三個動作與正式網址。簽署後的工作流程沒有固定名稱，下載檔名依介面語言決定。其他裝置的匯入名稱與執行結果仍待實測。簽章與平台服務不另行授予 MIT 授權。
+
+操作說明參考 [Apple 主畫面安裝](https://support.apple.com/zh-tw/guide/iphone/iphea86e5236/ios)、[Apple 分享捷徑](https://support.apple.com/zh-tw/guide/shortcuts/apdf01f8c054/ios)、[Android Chrome 網頁應用程式](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=zh-Hant)及 [MDN 安裝提示](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event)。未加入第三方程式或圖像。

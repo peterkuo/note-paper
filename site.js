@@ -17,6 +17,51 @@ function canApplyUpdate() {
 
 const installedMode = navigator.standalone === true ||
   (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+// Launch options belong to the website. An iPad may request desktop pages.
+function setupLaunch() {
+  const android = /Android/i.test(navigator.userAgent);
+  const apple = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (location.protocol === 'file:' || (!android && !apple)) return;
+  const launch = document.getElementById('launch');
+  const panel = document.getElementById(android ? 'androidLaunch' : 'appleLaunch');
+  const install = document.getElementById('installApp');
+  const steps = panel.querySelector(android ? '[data-text="installAndroid"]' : '[data-text="installApple"]');
+  const icon = panel.querySelector('[data-text="useIcon"]').parentElement;
+  document.getElementById(android ? 'androidTitle' : 'appleTitle').hidden = false;
+  panel.hidden = launch.hidden = false;
+  // A preview on the LAN is not the site targeted by the signed shortcut.
+  const source = document.getElementById('launchSource');
+  source.hidden = location.origin + location.pathname.replace(/index\.html$/, '') === source.querySelector('a').href;
+  steps.hidden = installedMode;
+  icon.hidden = android && !installedMode;
+  if (!android || installedMode) return;
+
+  // A prompt is single-use. Leave the Chrome menu instructions available
+  // when it is dismissed, unsupported, or no longer valid.
+  let offer;
+  window.addEventListener('beforeinstallprompt', event => {
+    if (typeof event.prompt !== 'function' || steps.hidden) return;
+    event.preventDefault();
+    offer = event;
+    install.hidden = false;
+  });
+  install.onclick = async () => {
+    if (!offer) return;
+    const current = offer;
+    offer = null;
+    install.hidden = true;
+    try { await current.prompt(); }
+    catch { /* The browser menu remains available. */ }
+  };
+  window.addEventListener('appinstalled', () => {
+    offer = null;
+    install.hidden = steps.hidden = true;
+    icon.hidden = false;
+  });
+}
+setupLaunch();
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');

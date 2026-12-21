@@ -505,6 +505,14 @@ function start() {
     const t = messages[code];
     document.documentElement.lang = code;
     updateInstallName(code);
+    const shortcut = el('getShortcut');
+    if (shortcut) {
+      // The signed workflow has no fixed name. Suggest the spoken name via its filename.
+      const name = code === 'zh-CN' ? '便条纸' : homeNames[code];
+      shortcut.download = name + '.shortcut';
+      el('shortcutName').textContent = name;
+      el('sayShortcut').textContent = t.useShortcut.replace('{name}', name);
+    }
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     trash.title = t.discard;
     undo.title = t.undo;
