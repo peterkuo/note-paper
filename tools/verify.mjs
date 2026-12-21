@@ -23,6 +23,23 @@ test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
+test('Help and the canvas share the same four instructions in every language', () => {
+  for (const file of ['index.html', 'offline.html']) {
+    const page = read(file);
+    const guide = page.split('<div id="instructions">')[1].split('</div>')[0];
+    assert.equal(guide.split('</p>').length - 1, 4);
+    assert.ok(guide.includes('<strong data-text="screenshot"></strong>'));
+    assert.ok(guide.includes('<strong data-text="eraser"></strong>'));
+    assert.ok(page.includes('data-label="paperGuide"'));
+    for (const t of Object.values(messages)) {
+      const text = guide.split('</p>').map(p => p.split('<br>').map(line =>
+        Array.from(line.matchAll(/data-text="(\w+)"/g), m => t[m[1]]).join('')
+      ).join(' ')).join(' ').trim();
+      assert.equal(text, t.paperGuide);
+    }
+  }
+});
+
 test('one portable file with same version and full license', () => {
   const html = read('offline.html');
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');

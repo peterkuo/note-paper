@@ -109,6 +109,8 @@ dialog {
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
 }
+#instructions [data-text="guide"]:lang(zh) { word-break: keep-all }
+#instructions [data-text="backupEnd"]:lang(zh) { white-space: nowrap }
 dialog::backdrop { background: #322a1852 }
 form, label { display: flex; align-items: center; justify-content: space-between; gap: 10px }
 h2, h3 { margin: 0; font-size: 20px }

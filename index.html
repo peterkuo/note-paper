@@ -46,7 +46,7 @@
 <body>
   <div id="paperTop" aria-hidden="true"></div>
   <main>
-    <canvas id="paper" data-label="guide" aria-label="Write with one finger. Hold one finger down and slide another to erase. The sheet is saved in this browser. Tap the bin to clear it."></canvas>
+    <canvas id="paper" data-label="paperGuide" aria-label="Write with one finger. Hold one finger down and slide another to erase. The sheet is saved in this browser. Tap the bin to clear it."></canvas>
     <button id="trash" data-label="discard" aria-label="Discard" disabled>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M8.5 5V3.6A1.6 1.6 0 0 1 10.1 2h3.8a1.6 1.6 0 0 1 1.6 1.6V5"/>
@@ -82,7 +82,12 @@
       <span data-text="eraserWidth">Eraser width</span>
       <select id="eraserWidth" dir="ltr"></select>
     </label>
-    <p data-text="guide"></p>
+    <div id="instructions">
+      <p><span data-text="guide"></span><br><span data-text="autoSave"></span></p>
+      <p><span data-text="backupStart"></span><strong data-text="screenshot"></strong><span data-text="backupEnd"></span></p>
+      <p data-text="clearGuide"></p>
+      <p><strong data-text="eraser"></strong><br><span data-text="eraseGuide"></span></p>
+    </div>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
