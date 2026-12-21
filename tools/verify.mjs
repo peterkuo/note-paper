@@ -801,6 +801,24 @@ test('a brief second touch does not blink the hint before the first full pass', 
   assert.deepEqual(modes,[true,false]);
 });
 
+test('Traditional Chinese tab, install labels and offline copy use the approved name', () => {
+  const names = JSON.parse(read('tools/directory-names.json'));
+  assert.equal(names['zh-TW'], '便條紙');
+  const manifest = JSON.parse(read('manifest-zh-TW.webmanifest'));
+  assert.deepEqual([manifest.name, manifest.short_name, manifest.lang], ['便條紙','便條紙','zh-TW']);
+  const meta = [{}, {}];
+  const link = {getAttribute:()=>link.href, setAttribute:(_,url)=>{link.href=url;}};
+  const document = {querySelectorAll:()=>meta, getElementById:()=>link};
+  const env = {document, location:{protocol:'https:'}};
+  runInNewContext(read('home-names.js'), env);
+  for (const [lang,name] of Object.entries(names)) {
+    env.updateInstallName(lang);
+    assert.deepEqual([document.title, ...meta.map(m=>m.content)], [name,name,name]);
+    assert.equal(link.href, lang === 'en' ? './manifest.webmanifest' : './manifest-'+lang+'.webmanifest');
+  }
+  assert.ok(read('offline.html').includes(read('home-names.js')));
+});
+
 test('all localized install files match the directory and are cached', () => {
   const worker = read('sw.js');
   for (const [file, contents] of Object.entries(homeFiles())) {
