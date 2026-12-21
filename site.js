@@ -80,6 +80,7 @@ function setupAppleShortcut() {
   const launch = el('launch');
   const link = el('getShortcut');
   if (!standaloneWindow) {
+    el('shortcutDownloadHelp').hidden = false;
     link.hidden = false;
     if (location.hash === '#shortcut') {
       history.replaceState(history.state, '', location.pathname + location.search);

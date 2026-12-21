@@ -127,7 +127,12 @@ pre { white-space: pre-wrap }
 #launch { margin-block: -4px 16px; border-bottom: 1px solid #0002 }
 #launch summary { padding: 10px 0 12px; min-height: 44px; color: #183f86; font-weight: 650; cursor: pointer }
 #launch p { margin: 0 0 12px }
-#launch .caution { font-size: .92rem; color: #605d51 }
+#appleLaunch h3 { margin-block: 16px 4px; font-size: 1.1rem }
+#appleLaunch h4 { margin: 0 0 4px; font-size: inherit }
+#siriSteps { padding-inline-start: 1.5em; margin-block: 12px 16px }
+#siriSteps li { margin-bottom: 16px }
+#siriSteps li::marker { color: #183f86; font-weight: 700 }
+#launch .caution { border-top: 1px solid #0002; padding-top: 12px; font-size: .92rem; color: #605d51 }
 #shareShortcut:disabled { opacity: .55; cursor: wait }
 #shortcutURL { -webkit-user-select: all; user-select: all; overflow-wrap: anywhere }
 #launch .launchAction:not([hidden]) {

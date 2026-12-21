@@ -69,6 +69,27 @@ test('Safari downloads the original signed shortcut through a short, same-origin
   }
 });
 
+test('Apple help puts each way to save the shortcut in step one and the warning last',()=>{
+  const panel = read('index.html').split('<div id="appleLaunch" hidden>')[1].split('<div id="androidLaunch"')[0];
+  const [before,steps,after] = panel.split(/<ol id="siriSteps">|<\/ol>/);
+  assert.match(before,/id="siriIntro"/);
+  const items = Array.from(steps.matchAll(/<li>([\s\S]*?)<\/li>/g),m=>m[1]);
+  assert.equal(items.length,3);
+  assert.match(items[0],/data-text="downloadStep"[\s\S]*id="getShortcut"/);
+  assert.match(items[0],/data-text="saveShortcut"[\s\S]*id="shareShortcut"/);
+  assert.match(items[0],/data-text="shortcutSafari"[\s\S]*id="copyShortcut"/);
+  assert.match(items[1],/data-text="installStep"[\s\S]*id="installShortcut"/);
+  assert.match(items[2],/data-text="tryStep"[\s\S]*id="sayShortcut"[\s\S]*data-text="savedName"/);
+  assert.match(after,/data-text="siriNotes"[\s\S]*data-text="siriWarning"/);
+  assert.doesNotMatch(read('offline.html'),/id="siriSteps"/);
+  for (const t of Object.values(messages)) {
+    assert.equal(t.siriIntro.split('{phrase}').length,2);
+    assert.equal(t.installShortcut.split('{file}').length,2);
+    assert.match(t.tryStep,/Siri/);
+    assert.match(t.downloadStep,/Safari/);
+  }
+});
+
 function shortcutUI({standaloneWindow=true,canShare=true,broken=false}={}) {
   const page = read('index.html');
   const elements = {}, shared = [], copies = [];
@@ -130,7 +151,9 @@ test('an unsupported or missing shortcut offers a clean Safari URL without shari
     assert.deepEqual(copies,['https://peterkuo.github.io/note-paper/?lang=zh-TW#shortcut']);
     assert.equal(shared.length,0);
   }
-  assert.ok(!shortcutUI({standaloneWindow:false}).link.hidden);
+  const safari = shortcutUI({standaloneWindow:false});
+  assert.ok(!safari.link.hidden && !safari.elements.shortcutDownloadHelp.hidden);
+  assert.ok(shortcutUI().elements.shortcutDownloadHelp.hidden);
 });
 
 test('cancelling the iOS share sheet permits retry and never triggers a download',async()=>{

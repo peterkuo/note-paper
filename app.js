@@ -513,7 +513,19 @@ function start() {
       el('shortcutName').textContent = name;
       el('shareName').textContent = name;
       el('shortcutCopied').hidden = el('shortcutURL').hidden = true;
-      el('sayShortcut').textContent = t.useShortcut.replace('{name}', name);
+      const phrase = t.useShortcut.replace('{name}', name);
+      el('sayShortcut').textContent = phrase;
+      // Keep translated word order and isolate the filename in RTL languages.
+      function highlight(id, template, key, value) {
+        const [before, after] = template.split(key);
+        const strong = document.createElement('strong');
+        const text = document.createElement('bdi');
+        text.textContent = value;
+        strong.append(text);
+        el(id).replaceChildren(before, strong, after);
+      }
+      highlight('siriIntro', t.siriIntro, '{phrase}', phrase);
+      highlight('installShortcut', t.installShortcut, '{file}', shortcut.download);
     }
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     trash.title = t.discard;

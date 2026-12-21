@@ -25,8 +25,10 @@ The browser stores one sheet of ink and eraser paths locally. Erasing covers par
 ## Offline use and languages
 
 - **iPhone and iPad** — In Safari, open the [official site](https://peterkuo.github.io/note-paper/), tap Share → Add to Home Screen, turn on Open as Web App and tap Add. If already installed, keep your existing icon. Open it to check your note.
-- **Siri** — Open **? → Home Screen & Siri shortcut** on iPhone or iPad. In the Home Screen app, tap **Share Siri shortcut** and choose **Save to Files**. If file sharing is unavailable, copy the download link, paste it into Safari and tap **Download Siri shortcut**. Safari also offers this download directly.
-- Open the saved `.shortcut` file in Files, review it and add it. Suggested names include **Notepad** in English and **便條紙** in Traditional Chinese. Ask Siri using the saved name. You can rename it in Shortcuts. The shortcut targets the official Home Screen app and passes no ink.
+- **Siri** — Open **? → Home Screen & Siri shortcut** on iPhone or iPad.
+  1. **Save the shortcut.** Tap **Share Siri shortcut**, scroll down to **Save to Files**, choose a folder and tap **Save**. In Safari, use **Download Siri shortcut**. If sharing is unavailable, copy the download link and paste it into Safari.
+  2. **Add the shortcut.** In Files, find the `.shortcut` file in your chosen folder or Downloads. Open it, review it and tap **Add Shortcut**.
+  3. **Try Siri.** Say “Hey Siri, Notepad” or use the name you saved. The shortcut targets the official Home Screen app and passes no ink.
 - If Shortcuts warns that **Dismiss Siri and Continue** will be retired, you can remove that first action and try again. Siri may speak. Full-screen launch and silence vary by system. If a different app or tab opens, tap your original icon.
 - **Android phones and tablets** — Open **? → Home screen & Gemini**. Use Install app if available, or use Chrome’s menu to install the app or add it to the home screen. On supported devices, try asking Gemini to open the installed app by name.
 - Browser tabs and links from the app directory check for a newer release when opened online, even if you launch the directory from the Home Screen. If the check fails, a saved copy can still open.
