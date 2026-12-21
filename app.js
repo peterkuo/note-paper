@@ -25,6 +25,9 @@ const DEFAULT_ERASER = 5;
 const PEN_START = 12; // CSS px. Buffer a settling finger until it writes or lifts.
 const ERASER_START = 6;
 const EDGE = 32; // CSS px. A hint, never a non-writable margin.
+// Home indicator and app switching get more room than the side and top gestures.
+const EDGE_BOTTOM = 44, EDGE_TOP = 24, EDGE_SIDE = 16;
+const EDGE_START_MS = 180;
 const HOLD_MS = 350;
 const REST_RADIUS = 24;
 const SWIPE_SPEED = 0.15; // CSS px per ms from the start of this pass.
@@ -229,7 +232,11 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     released = released.filter(p => down < p.until);
     const bounce = released.reduce((limit,p) =>
       distance(event,p) < p.radius ? Math.max(limit,p.ignore) : limit, 0);
-    return {start:event, last:event, pending:[], edge, down, ready:down, bounce, anchor:false};
+    const side = x < EDGE_SIDE ? 1 : width - x < EDGE_SIDE ? -1 : 0;
+    const topEdge = y < EDGE_TOP, bottomEdge = height - y < EDGE_BOTTOM;
+    const rim = side || topEdge || bottomEdge
+      ? {side, top:topEdge, bottom:bottomEdge, last:event, length:0, swiping:false} : null;
+    return {start:event, last:event, pending:[], edge, down, ready:down, bounce, anchor:false, rim};
   }
 
   canvas.onpointerdown = event => {
@@ -254,6 +261,54 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       setEraserHint(true);
     }
   };
+
+  // Only a single finger starting at the rim can be a system gesture.
+  // Keep its samples out of both the canvas and storage until it shows
+  // writing intent. A pause *after* a quick swipe can be the app switcher.
+  function edgeSwipe(touch, event, held, ending) {
+    const {rim, start} = touch;
+    if (!rim) return false;
+    const check = point => {
+      if (!touch.rim) return;
+      const dx = point.clientX - start.clientX, dy = point.clientY - start.clientY;
+      const travel = Math.hypot(dx, dy);
+      const step = distance(point, rim.last);
+      // Ignore stationary jitter, but always test the actual displacement.
+      if (step >= 3) {
+        rim.length += step;
+        rim.last = point;
+      }
+      if (!rim.swiping && travel >= PEN_START) {
+        const inward = rim.bottom && dy <= Math.abs(dx) * 0.5 ||
+          rim.top && dy >= Math.abs(dx) ||
+          rim.side && rim.side * dx >= Math.abs(dy);
+        const elapsed = Number.isFinite(point.timeStamp - start.timeStamp)
+          ? point.timeStamp - start.timeStamp : held;
+        // A busy first frame can hide the start of a flick. For an unusually
+        // large first jump, use the next distinct sample to judge its speed.
+        const late = elapsed > EDGE_START_MS;
+        if (rim.bottom && inward && late && !rim.jump && travel >= REST_RADIUS * 2) {
+          rim.jump = {point, elapsed};
+          return;
+        }
+        if (rim.jump && distance(point, rim.jump.point) < PEN_START) return;
+        const fastFollow = rim.jump && elapsed - rim.jump.elapsed <= 100 &&
+          distance(point, rim.jump.point) >= (elapsed - rim.jump.elapsed) * 0.5;
+        if (!inward || (late && !fastFollow)) {
+          touch.rim = null;
+          return;
+        }
+        rim.swiping = true;
+      }
+      // A substantial turn or retrace is handwriting. Replay the whole path.
+      if (rim.length - travel > Math.max(12, travel * 0.15)) touch.rim = null;
+    };
+    for (const point of event.getCoalescedEvents?.() || []) check(point);
+    check(event);
+    if (!touch.rim) return false;
+    if (!rim.swiping) return !!rim.jump && !ending;
+    return rim.bottom || distance(event, start) >= REST_RADIUS || rim.length >= REST_RADIUS;
+  }
 
   function move(event, ending = false) {
     const touch = touches.get(event.pointerId);
@@ -283,6 +338,10 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       if (travel < threshold) return;
       for (const other of others) other.anchor = true;
     } else {
+      if (edgeSwipe(touch, event, held, ending)) {
+        if (!ending) pending.push(event);
+        return;
+      }
       // Give a slow or edge contact room to settle. Replay a short, deliberate
       // stroke on lift, but don't turn a resting thumb into a dot.
       const settling = edge || bounce || travel < held * SWIPE_SPEED;

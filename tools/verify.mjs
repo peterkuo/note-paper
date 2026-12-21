@@ -640,6 +640,81 @@ test('the second finger can hold the edge while the first lifts and resumes eras
   assert.deepEqual(JSON.parse(store.raw).slice(2).map(r=>[r[0],r[2]]),[[0,20],[3,120],[3,160]]);
 });
 
+test('a Home swipe never paints or saves, even when interrupted after a pause', () => {
+  for (const end of ['up','cancel','lostpointercapture','blur','pagehide','resize']) {
+    const {store,open} = savedSheet();
+    const s = open();
+    s.send('down',110,150); s.send('up',130,150);
+    const original = store.raw;
+    s.calls.length = 0;
+    s.send('down',180,716,finger(1));
+    s.advance(25);
+    s.send('move',184,671,finger(1));
+    s.send('move',190,510,finger(1));
+    s.advance(550);
+    s.send('move',192,508,finger(1));
+    assert.ok(!s.calls.some(c => c[0] === 'arc'), end);
+    if (end === 'lostpointercapture') s.canvas.onlostpointercapture(finger(1));
+    else if (end === 'resize') s.resize();
+    else if (s.events[end]) s.events[end]();
+    else s.send(end,192,508,finger(1));
+    assert.equal(store.raw,original,end);
+    assert.equal(open().calls.filter(c => c[0] === 'arc').length,1);
+  }
+});
+
+test('a delayed first jump followed by a fast swipe is not a deliberate press', () => {
+  for (const fast of [true,false]) {
+    const {store,open} = savedSheet();
+    const s = open();
+    s.send('down',195,717,finger(1));
+    s.advance(436);
+    s.send('move',197,644,finger(1));
+    assert.ok(!s.calls.some(c => c[0] === 'arc'));
+    s.advance(fast ? 21 : 230);
+    s.send('move',200,571,finger(1));
+    s.send('up',200,571,finger(1));
+    if (fast) assert.equal(store.raw,null);
+    else assert.deepEqual(JSON.parse(store.raw)[2].slice(2),[195,717,197,644,200,571]);
+  }
+});
+
+test('bottom, top and side swipes leave discard undo intact, including a single up event', () => {
+  for (const [x,y,u,v] of [[180,685,215,510],[60,710,300,703],[300,715,80,695],
+      [180,716,182,701],[175,5,180,170],[355,8,290,180],[5,200,145,210],[356,240,230,220]]) {
+    const s = discardedSheet();
+    s.send('down',x,y,finger(1));
+    s.advance(50);
+    s.send('up',u,v,finger(1));
+    assert.deepEqual(s.changes.at(-1),[false,true],String([x,y,u,v]));
+    s.undo();
+    assert.equal(s.calls.filter(c => c[0] === 'arc').length,2);
+  }
+});
+
+test('intentional edge writing replays its start and turns, including coalesced points', () => {
+  const {store,open} = savedSheet();
+  const s = open();
+  s.send('down',180,715,finger(1));
+  s.send('move',180,675,finger(1));
+  s.send('move',210,675,finger(1));
+  assert.ok(s.calls.some(c => c[0] === 'arc'));
+  s.send('up',210,670,finger(1));
+  s.send('down',5,350,finger(1));
+  s.send('move',65,350,{...finger(1),getCoalescedEvents:()=>[
+    {clientX:45,clientY:370},{clientX:45,clientY:400}]});
+  s.send('up',65,350,finger(1));
+  s.send('down',155,700,finger(1)); s.advance(320); s.send('up',155,620,finger(1));
+  s.send('down',8,230,finger(1)); s.send('up',9,310,finger(1));
+  s.send('down',120,5,finger(1)); s.send('up',200,5,finger(1));
+  s.send('down',140,300,finger(1)); s.send('up',140,718,finger(1));
+  s.send('down',160,718,{pointerType:'pen'}); s.send('up',160,585,{pointerType:'pen'});
+  assert.deepEqual(JSON.parse(store.raw).slice(2).map(r=>r.slice(2)),[
+    [180,715,180,675,210,675,210,670],[5,350,35,350,35,380,65,350],
+    [155,700,155,620],[8,230,9,310],[120,5,200,5],[140,300,140,718],[160,718,160,585]
+  ]);
+});
+
 test('a long stationary press or interrupted hold is not a dot, quick edge writing still works', () => {
   const {store,open}=savedSheet();
   const s=open();
