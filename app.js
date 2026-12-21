@@ -511,6 +511,8 @@ function start() {
       const name = code === 'zh-CN' ? '便条纸' : homeNames[code];
       shortcut.download = name + '.shortcut';
       el('shortcutName').textContent = name;
+      el('shareName').textContent = name;
+      el('shortcutCopied').hidden = el('shortcutURL').hidden = true;
       el('sayShortcut').textContent = t.useShortcut.replace('{name}', name);
     }
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';

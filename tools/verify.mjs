@@ -69,6 +69,83 @@ test('Safari downloads the original signed shortcut through a short, same-origin
   }
 });
 
+function shortcutUI({standaloneWindow=true,canShare=true,broken=false}={}) {
+  const page = read('index.html');
+  const elements = {}, shared = [], copies = [];
+  for (const tag of page.matchAll(/<[^>]*\bid="([^"]+)"[^>]*>/g)) {
+    elements[tag[1]] = {hidden:tag[0].includes(' hidden'), disabled:tag[0].includes(' disabled')};
+  }
+  const base = 'https://peterkuo.github.io/note-paper/';
+  const link = elements.getShortcut;
+  link.download = '便條紙.shortcut';
+  link.href = base+'tools/note-paper.shortcut?__assets=installed';
+  elements.appleLaunch.hidden = false;
+  elements.launchSource.querySelector = () => ({href:base});
+  elements.launch.addEventListener = (event,fn) => { elements.launch[event]=fn; };
+  const document = {documentElement:{lang:'zh-TW'},getElementById:id=>elements[id]};
+  const navigator = {canShare:()=>canShare,share:data=>shared.push(data),
+    clipboard:{writeText:url=>copies.push(url)}};
+  const bytes = readFileSync('tools/note-paper.shortcut');
+  let request;
+  const fetch = async (url,options) => {
+    request = {url,integrity:options.integrity};
+    if (broken) throw new TypeError('Unavailable');
+    return new Response(bytes);
+  };
+  const source = read('site.js');
+  runInNewContext(source.slice(source.indexOf('function setupAppleShortcut()'),
+    source.indexOf('setupAppleShortcut();')+'setupAppleShortcut();'.length),
+    {document,navigator,standaloneWindow,location:new URL(base+'?private=1'),URL,
+      setTimeout,clearTimeout,fetch,File,AbortController});
+  return {elements,shared,copies,link,bytes,navigator,request:()=>request};
+}
+
+test('the iOS app shares only the verified file, named at tap time, without navigation',async()=>{
+  const {elements,shared,link,bytes,request} = shortcutUI();
+  assert.ok(link.hidden && elements.shareShortcut.disabled);
+  assert.equal(request(),undefined);
+  elements.launch.open = true;
+  await elements.launch.toggle();
+  assert.deepEqual(request(),{url:link.href,integrity:'sha256-'+createHash('sha256').update(bytes).digest('base64')});
+  assert.ok(!elements.shareShortcut.disabled);
+  link.download = '手書きメモ.shortcut';
+  const pending = elements.shareShortcut.onclick();
+  assert.equal(shared.length,1,'share runs in the original click');
+  assert.deepEqual(Object.keys(shared[0]),['files']);
+  assert.equal(shared[0].files.length,1);
+  const file = shared[0].files[0];
+  assert.equal(file.name,link.download);
+  assert.deepEqual(Buffer.from(await file.arrayBuffer()),bytes);
+  await pending;
+  assert.ok(!elements.shareShortcut.disabled && elements.shortcutFallback.hidden);
+});
+
+test('an unsupported or missing shortcut offers a clean Safari URL without sharing HTML',async()=>{
+  for (const options of [{canShare:false},{broken:true}]) {
+    const {elements,shared,copies,link} = shortcutUI(options);
+    elements.launch.open = true;
+    await elements.launch.toggle();
+    assert.ok(link.hidden && elements.shortcutShare.hidden && !elements.shortcutFallback.hidden);
+    await elements.copyShortcut.onclick();
+    assert.deepEqual(copies,['https://peterkuo.github.io/note-paper/?lang=zh-TW#shortcut']);
+    assert.equal(shared.length,0);
+  }
+  assert.ok(!shortcutUI({standaloneWindow:false}).link.hidden);
+});
+
+test('cancelling the iOS share sheet permits retry and never triggers a download',async()=>{
+  const {elements,link,navigator,copies} = shortcutUI();
+  elements.launch.open = true;
+  await elements.launch.toggle();
+  for (const name of ['AbortError','NotAllowedError']) {
+    navigator.share = async()=>{throw new DOMException('test',name);};
+    await elements.shareShortcut.onclick();
+    assert.ok(link.hidden && !elements.shortcutFallback.hidden);
+    assert.equal(elements.shortcutShare.hidden,name!=='AbortError');
+    assert.equal(copies.length,0);
+  }
+});
+
 function launchHelp(userAgent, installedMode = false, ipad = false) {
   const elements = {}, events = {};
   const element = id => elements[id] ||= {hidden:true};

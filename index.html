@@ -90,7 +90,16 @@
         <p data-text="installApple"></p>
         <p><strong data-text="useIcon"></strong></p>
         <p class="caution" data-text="siriWarning"></p>
-        <a class="launchAction" id="getShortcut" download="Notepad.shortcut" href="./tools/note-paper.shortcut"><span data-text="getShortcut"></span> <bdi id="shortcutName">Notepad</bdi></a>
+        <a class="launchAction" id="getShortcut" download="Notepad.shortcut" href="./tools/note-paper.shortcut" hidden><span data-text="getShortcut"></span> <bdi id="shortcutName">Notepad</bdi></a>
+        <div id="shortcutShare" hidden>
+          <button class="launchAction" id="shareShortcut" type="button" disabled><span data-text="shareShortcut"></span> <bdi id="shareName">Notepad</bdi></button>
+          <p data-text="saveShortcut"></p>
+        </div>
+        <div id="shortcutFallback" hidden>
+          <button class="launchAction" id="copyShortcut" type="button" data-text="copyShortcut"></button>
+          <p id="shortcutURL" dir="ltr" hidden></p>
+          <p><strong role="status" id="shortcutCopied" data-text="shortcutCopied" hidden></strong> <span data-text="shortcutSafari"></span></p>
+        </div>
         <p id="sayShortcut"></p>
       </div>
       <div id="androidLaunch" hidden>

@@ -24,8 +24,9 @@ if (fromDirectory) {
   url.searchParams.delete('__launch');
   history.replaceState(history.state, '', url);
 }
-const installedMode = !fromDirectory && (navigator.standalone === true ||
-  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches));
+const standaloneWindow = navigator.standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+const installedMode = !fromDirectory && standaloneWindow;
 // Launch options belong to the website. An iPad may request desktop pages.
 function setupLaunch() {
   const android = /Android/i.test(navigator.userAgent);
@@ -70,6 +71,95 @@ function setupLaunch() {
   });
 }
 setupLaunch();
+
+// A standalone directory still uses the iOS app's download UI, even though
+// it uses browser updates. Never navigate that window to the shortcut file.
+function setupAppleShortcut() {
+  const el = id => document.getElementById(id);
+  if (el('appleLaunch')?.hidden !== false) return;
+  const launch = el('launch');
+  const link = el('getShortcut');
+  if (!standaloneWindow) {
+    link.hidden = false;
+    if (location.hash === '#shortcut') {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      launch.open = true;
+      el('guideBox').showModal();
+      link.focus();
+      link.scrollIntoView({block:'center'});
+    }
+    return;
+  }
+
+  const share = el('shareShortcut');
+  const panel = el('shortcutShare');
+  const fallback = el('shortcutFallback');
+  const manual = el('shortcutURL');
+  el('copyShortcut').onclick = async () => {
+    const url = new URL(el('launchSource').querySelector('a').href);
+    url.searchParams.set('lang', document.documentElement.lang);
+    url.hash = 'shortcut';
+    manual.hidden = true;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      el('shortcutCopied').hidden = false;
+    } catch {
+      el('shortcutCopied').hidden = true;
+      manual.textContent = url.href;
+      manual.hidden = false;
+      window.getSelection()?.selectAllChildren(manual);
+    }
+  };
+
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+    fallback.hidden = false;
+    return;
+  }
+  let bytes;
+  function payload() {
+    return {files:[new File([bytes], link.download, {type:'application/octet-stream'})]};
+  }
+  // Load on expansion. Keep share() synchronous with the later tap because
+  // iOS can expire user activation during a network or cache read.
+  panel.hidden = false;
+  let loading = false;
+  launch.addEventListener('toggle', async () => {
+    if (!launch.open || loading || bytes) return;
+    loading = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(link.href, {
+        signal:controller.signal, integrity:'sha256-CwFRppAs6l9Q136Q8Awa19ZGWZd1dUdXA9riXw0XUTE='
+      });
+      if (!response.ok) throw Error('Shortcut unavailable');
+      bytes = await response.arrayBuffer();
+      if (!navigator.canShare(payload())) throw Error('Unsupported file');
+      panel.hidden = false;
+      fallback.hidden = true;
+      share.disabled = false;
+    } catch {
+      panel.hidden = true;
+      fallback.hidden = false;
+    } finally {
+      clearTimeout(timeout);
+      loading = false;
+    }
+  });
+  share.onclick = async () => {
+    if (!bytes || share.disabled) return;
+    share.disabled = true;
+    try {
+      await navigator.share(payload());
+    } catch (error) {
+      if (error.name !== 'AbortError') panel.hidden = true;
+      fallback.hidden = false;
+    } finally {
+      share.disabled = false;
+    }
+  };
+}
+setupAppleShortcut();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
