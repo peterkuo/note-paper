@@ -1,5 +1,20 @@
 # note-paper 接手紀錄
 
+## 當前階段收尾（2026-12-24 · v025 已發布）
+
+- **現在做到哪**：`v025`（`32247b3`）已推送 `origin/main` 並完成 GitHub Pages 部署（`status: "built"`，`https://peterkuo.github.io/note-paper/`）；`v023` 與 `v024` 皆已封存於 `history/`。本次完成「可伸縮畫布」模式（預設關閉維持極簡一頁）、四色純線稿工具列（藍／黑／紅／橡皮擦）、長按橡皮擦快速寬度（1～30 mm）、1 實體像素縮小下限與橫線淡出、一鍵全覽 ↔ 100%、20 步 Undo / Redo（沿用左上角 `↩` 並新增同風格 `↪`）、伸縮畫布專屬圖示與 `#paper=zoomable` 參數、18 語系與 R042（`by TaiOne` 與公開清單連結）。
+- **怎麼測試**：
+  - 自動測試：`node --test tools/verify.mjs`（63/63 通過）
+  - 重建圖示／離線檔：`node tools/icons.mjs`、`node tools/offline.mjs`
+  - 本機預覽：`node tools/preview.mjs 4324`（手機區網預覽加 `--lan <本機IPv4>`）
+- **已知限制與待實機項目**：
+  - 自由手繪無法在極度縮小時強行推開相鄰線條留 1px 間隔（會造成幾何變形），改以「墨跡下限 1 實體像素＋縮放低於 0.5x 淡化／0.3x 隱藏橫線」兼顧清晰度與不變形。
+  - Android Chrome 同設定檔多個捷徑通常共用 `localStorage`，且安裝 PWA 會走 `start_url: "./"`，僅網頁捷徑能帶住 `#paper=zoomable`；iPhone／iPad Safari 加入多份則各自獨立圖示、設定與筆跡。
+  - 本機網路環境直連 `peterkuo.github.io` 逾時，線上實頁與實機手感（雙指縮放平移、長按橡皮寬度、Undo/Redo、全覽截圖、Safari 加入兩份不同圖示、18 語窄版）仍待手機實機確認。
+- **下一步**：
+  1. 待手機實機試用 `v025` 後，依實際手感微調（如縮放靈敏度、長按時間或膠囊位置）。
+  2. 公開目錄 `webApps` 與本機清單同步更新至 `v025`（交由公開清單／協調流程處理）。
+
 ## v025 伸縮模式 20 步復原與重做（Undo / Redo）
 
 - 依使用者於 2026-12-24 確認實作並直接 Git & GH 發布 v025（封存 v024）。
