@@ -24,13 +24,14 @@ test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
-test('Help and the canvas share the same four instructions in every language', () => {
+test('Help and the canvas share the same five instructions in every language', () => {
   for (const file of ['index.html', 'offline.html']) {
     const page = read(file);
     const guide = page.split('<div id="instructions">')[1].split('</div>')[0];
-    assert.equal(guide.split('</p>').length - 1, 4);
+    assert.equal(guide.split('</p>').length - 1, 5);
     assert.ok(guide.includes('<strong data-text="screenshot"></strong>'));
     assert.ok(guide.includes('<strong data-text="eraser"></strong>'));
+    assert.ok(guide.includes('<strong data-text="zoomablePaper"></strong>'));
     assert.ok(page.includes('data-label="paperGuide"'));
     for (const t of Object.values(messages)) {
       const text = guide.split('</p>').map(p => p.split('<br>').map(line =>
@@ -46,9 +47,22 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const withoutMoreApps = html.replace(/<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/"[^>]*>/g, '');
+  assert.doesNotMatch(withoutMoreApps, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+});
+
+test('R042 author byline and directory link appear in both web and offline HTML', () => {
+  for (const file of ['index.html', 'offline.html']) {
+    const html = read(file);
+    assert.match(html, /<small id="version" dir="ltr"><span id="release"><\/span> <span class="byline">by TaiOne<\/span><\/small>/);
+    assert.match(html, /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps" data-label="moreAppsLabel"><\/a>/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps.includes('TaiOne'), lang + ' moreApps');
+    assert.ok(t.moreAppsLabel.includes('TaiOne'), lang + ' moreAppsLabel');
+  }
 });
 
 test('Safari downloads the original signed shortcut through a short, same-origin file URL', () => {
@@ -244,7 +258,7 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-function sheet(width, store) {
+function sheet(width, store, opts) {
   const events = {};
   let resize;
   const calls = [];
@@ -254,7 +268,7 @@ function sheet(width, store) {
   const canvas = {
     getContext: () => ctx,
     getBoundingClientRect: () => ({width:360, height:720, left:10, top:20}),
-    addEventListener() {}, setPointerCapture() {}
+    addEventListener(type, fn) { events['canvas:' + type] = fn; }, setPointerCapture() {}
   };
   let now = 0, timer;
   function advance(ms, fire = true) {
@@ -271,13 +285,13 @@ function sheet(width, store) {
   };
   runInNewContext(read('app.js'), env);
   const changes = [], modes = [];
-  const {clear, undo} = env.module.exports.setupPaper(canvas,
-    (ink, available) => changes.push([ink, available]), visible => modes.push(visible), width, store);
+  const api = env.module.exports.setupPaper(canvas,
+    (ink, available) => changes.push([ink, available]), visible => modes.push(visible), width, store, opts);
   const send = (type, x, y, extra = {}) => canvas['onpointer' + type]({
     pointerId:1, isPrimary:true, button:0, clientX:x + 10, clientY:y + 20,
     preventDefault() {}, ...extra
   });
-  return {send, calls, ctx, canvas, resize, clear, undo, advance, changes, modes, events};
+  return {send, calls, ctx, canvas, resize, ...api, advance, changes, modes, events};
 }
 
 test('a tap leaves a blue 1 mm dot, pressure does not change the pen', () => {
@@ -1138,4 +1152,78 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
   }
   assert.equal(simulate(entry,false).length,0);
   assert.equal(simulate(entry,true,true).length,0);
+});
+
+test('zoomable mode pinches and pans with two fingers without erasing or leaving ink', () => {
+  const {store} = savedSheet();
+  let tool = 'blue';
+  const views = [];
+  const s = sheet(() => 20, store, {
+    zoomable: true,
+    getTool: () => tool,
+    onView: (scale, overview, panY, z) => views.push({scale, overview, panY, z})
+  });
+  s.send('down', 40, 80); s.send('move', 140, 80); s.send('up', 140, 80);
+  const savedBefore = store.raw;
+  s.modes.length = 0;
+  s.send('down', 100, 200, finger(1));
+  s.send('down', 200, 200, finger(2));
+  s.send('move', 50, 200, finger(1));
+  s.send('move', 250, 200, finger(2));
+  s.send('up', 50, 200, finger(1));
+  s.send('up', 250, 200, finger(2));
+  assert.equal(s.modes.length, 0);
+  assert.equal(store.raw, savedBefore);
+  assert.ok(s.getView().scale > 1.9 && s.getView().scale < 2.1);
+});
+
+test('zoomable mode supports blue, black, red pens, wide erasers up to 30 mm, 1-device-pixel floor, and fit toggle', () => {
+  const {store} = savedSheet();
+  let tool = 'blue';
+  let eraserW = 30;
+  const s = sheet(() => eraserW, store, { zoomable: true, getTool: () => tool });
+  // Draw across a wide area including negative world coords via wheel/pan.
+  s.send('down', 50, 100); s.send('up', 120, 100);
+  tool = 'black';
+  s.send('down', 50, 150); s.send('up', 120, 150);
+  tool = 'red';
+  s.send('down', 50, 200); s.send('up', 120, 200);
+  tool = 'eraser';
+  s.send('down', 80, 150); s.send('up', 90, 150);
+  // Pan right so next stroke is at negative X, and zoom out far to test 1-device-pixel floor.
+  tool = 'blue';
+  s.send('down', 100, 100, {button: 1});
+  s.send('move', 600, 100, {button: 1});
+  s.send('up', 600, 100, {button: 1});
+  s.send('down', 10, 100); s.send('up', 30, 100);
+  const rows = JSON.parse(store.raw).slice(2);
+  assert.deepEqual(rows.map(r => r[0]), [0, -1, -2, 30, 0]);
+  assert.ok(rows[4][2] < 0, 'extended into negative X');
+
+  // Toggle fit-all overview and verify it fits everything cleanly, then toggles back to 100%.
+  s.toggleFit();
+  assert.equal(s.getView().overview, true);
+  assert.ok(s.getView().scale < 1);
+  s.toggleFit();
+  assert.equal(s.getView().overview, false);
+  assert.equal(s.getView().scale, 1);
+
+  // Turning off zoomable mode keeps all strokes and fits them into 1 page without throwing.
+  s.setZoomable(false);
+  assert.equal(s.getView().zoomable, false);
+  assert.ok(s.getView().scale < 1);
+
+  // Reopen from storage preserves all 5 strokes including black/red and 30 mm eraser.
+  const reopened = sheet(() => 5, store, { zoomable: true, getTool: () => 'blue' });
+  assert.equal(reopened.calls.filter(c => c[0] === 'arc').length, 5);
+});
+
+test('zoomable mode provides a distinct Home Screen icon and supports #paper=zoomable', () => {
+  assert.ok(existsSync('icons/canvas-180.png'));
+  assert.ok(existsSync('icons/canvas-192.png'));
+  const sw = read('sw.js');
+  assert.ok(sw.includes("'./icons/canvas-180.png'") && sw.includes("'./icons/canvas-192.png'"));
+  const js = read('app.js');
+  assert.match(js, /icons\/canvas-180\.png/);
+  assert.match(js, /location\.hash/);
 });

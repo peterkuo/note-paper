@@ -1,6 +1,9 @@
 'use strict';
 
 const INK = '#183fa7';
+const PEN_COLORS = { blue: INK, black: '#1f2421', red: '#b82e24' };
+const COLOR_CODE = { blue: 0, black: -1, red: -2 };
+const CODE_COLOR = { 0: INK, '-1': '#1f2421', '-2': '#b82e24' };
 const MM = 96 / 25.4; // One CSS millimetre, independent of pressure and pixel density.
 
 // For dense samples join midpoints. Limit the tail to one pen width so a
@@ -22,6 +25,11 @@ const UNDO_MS = 3000;
 const TAP_RADIUS = 12; // CSS pixels from the first contact, independent of screen density.
 
 const DEFAULT_ERASER = 5;
+const MAX_ERASER = 30;
+const ERASER_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30];
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 8;
+const LONG_PRESS_MS = 400;
 const PEN_START = 12; // CSS px. Buffer a settling finger until it writes or lifts.
 const ERASER_START = 6;
 const EDGE = 32; // CSS px. A hint, never a non-writable margin.
@@ -39,6 +47,10 @@ function distance(a, b) {
   return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 }
 
+function clamp(v, lo, hi) {
+  return Math.min(hi, Math.max(lo, v));
+}
+
 function pointAt(x, y, last, lineWidth) {
   const dx = last ? last.x - x : 0;
   const dy = last ? last.y - y : 0;
@@ -46,7 +58,7 @@ function pointAt(x, y, last, lineWidth) {
   return {x, y, endX:x + dx * fraction, endY:y + dy * fraction};
 }
 
-// Store only coordinates and tool widths. Rebuild the smoothed path at load time.
+// Store only coordinates and tool codes/widths. Rebuild the smoothed path at load time.
 function encodeStroke(stroke) {
   if (!stroke.encoded) {
     const values = [stroke.eraseMM, stroke.lineWidth];
@@ -66,7 +78,7 @@ function decodeSheet(raw) {
       throw Error('Invalid points');
     }
     const [eraseMM, lineWidth] = row;
-    if (!Number.isInteger(eraseMM) || eraseMM < 0 || eraseMM > 10 || lineWidth <= 0) {
+    if (!Number.isInteger(eraseMM) || eraseMM < -2 || eraseMM > MAX_ERASER || lineWidth <= 0) {
       throw Error('Invalid tool');
     }
     const points = [];
@@ -79,7 +91,7 @@ function decodeSheet(raw) {
 }
 
 function setupPaper(canvas, update = () => {}, showEraser = () => {},
-                    width = () => DEFAULT_ERASER, store = null) {
+                    width = () => DEFAULT_ERASER, store = null, opts = {}) {
   const ctx = canvas.getContext('2d');
   let strokes = [];
   let active = null;
@@ -87,6 +99,18 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   let multi = false;
   let released = [];
   let eraserVisible = false;
+  let zoomable = Boolean(opts.zoomable);
+  let pinch = null;
+  let dragPan = null;
+  let spaceHeld = false;
+  let scale = 1;
+  let panX = 0, panY = 0;
+  let overview = false;
+  let right = 0, bottom = 0;
+  let discarded = null;
+  let timeout;
+  let lastSaved = null;
+  let unsaved = false;
 
   function setEraserHint(visible) {
     if (visible === eraserVisible) return;
@@ -94,21 +118,41 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     showEraser(visible);
   }
 
-  function setTool(eraseMM) {
-    ctx.globalCompositeOperation = eraseMM ? 'destination-out' : 'source-over';
-    ctx.lineWidth = (eraseMM || 1) * MM / scale;
+  function notifyView() {
+    opts.onView?.(scale, overview, panY, zoomable);
   }
-  let scale = 1;
-  let right = 0, bottom = 0;
-  let discarded = null;
-  let timeout;
-  let lastSaved = null;
-  let unsaved = false;
+
+  function contentBounds() {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const inkStrokes = strokes.filter(s => s.eraseMM <= 0);
+    const list = inkStrokes.length ? inkStrokes : strokes;
+    for (const s of list) {
+      for (const p of s.points) {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      }
+    }
+    return Number.isFinite(minX) ? {minX, minY, maxX, maxY} : null;
+  }
+
+  function setTool(eraseMM, storedWidth) {
+    if (eraseMM > 0) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = storedWidth ?? (eraseMM * MM / scale);
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = ctx.fillStyle = CODE_COLOR[eraseMM] || INK;
+      ctx.lineWidth = storedWidth ?? (MM / scale);
+    }
+  }
 
   function save() {
     if (!store) return;
     try {
-      const raw = strokes.length ? '[' + [right, bottom, ...strokes.map(encodeStroke)].join(',') + ']' : null;
+      const r = Math.max(0, right), b = Math.max(0, bottom);
+      const raw = strokes.length ? '[' + [r, b, ...strokes.map(encodeStroke)].join(',') + ']' : null;
       store.write(raw);
       lastSaved = raw;
       unsaved = false;
@@ -120,7 +164,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
 
   function restore() {
     checkExpiry();
-    if (!store || active !== null || touches.size || unsaved) return;
+    if (!store || active !== null || touches.size || dragPan || unsaved) return;
     try {
       const raw = store.read();
       if (raw === lastSaved) return;
@@ -164,36 +208,75 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     touches.clear();
     released = [];
     multi = false;
+    pinch = null;
+    if (dragPan) {
+      dragPan = null;
+      canvas.classList?.remove('panning-active');
+    }
     setEraserHint(false);
   }
 
-  function resize() {
-    const {width, height} = canvas.getBoundingClientRect();
-    if (!width || !height) return;
-    resetPointers();
-    const density = Math.min(window.devicePixelRatio || 1, Math.sqrt(12000000 / (width * height)));
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
-    // On a smaller viewport keep all handwriting in view without stretching it.
-    scale = Math.min(1, Math.max(width - MM / 2, 1) / (right || 1),
-      Math.max(height - MM / 2, 1) / (bottom || 1));
-    ctx.setTransform(canvas.width / width * scale, 0, 0, canvas.height / height * scale, 0, 0);
+  function render() {
+    const {width: cssW, height: cssH} = canvas.getBoundingClientRect();
+    if (!cssW || !cssH || !canvas.width || !canvas.height) return;
+    const densityX = canvas.width / cssW;
+    const densityY = canvas.height / cssH;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const sx = densityX * scale;
+    const sy = densityY * scale;
+    ctx.setTransform(sx, 0, 0, sy, densityX * panX, densityY * panY);
     ctx.lineWidth = MM / scale;
     ctx.lineCap = 'round';
     ctx.strokeStyle = ctx.fillStyle = INK;
-    for (const {points, eraseMM} of strokes) {
-      setTool(eraseMM);
+    const minInkWorld = 1 / sx; // Floor at 1 device pixel when zoomed out.
+    for (const {points, eraseMM, lineWidth} of strokes) {
+      if (zoomable) {
+        const w = eraseMM > 0 ? lineWidth : Math.max(lineWidth, minInkWorld);
+        setTool(eraseMM, w);
+      } else {
+        setTool(eraseMM);
+      }
       for (let i = 0; i < points.length; i++) drawSample(ctx, points[i - 1], points[i]);
       if (points.length > 1) drawSample(ctx, points.at(-1), null);
     }
+    notifyView();
+  }
+
+  function resize() {
+    const {width: cssW, height: cssH} = canvas.getBoundingClientRect();
+    if (!cssW || !cssH) return;
+    resetPointers();
+    const density = Math.min(window.devicePixelRatio || 1, Math.sqrt(12000000 / (cssW * cssH)));
+    canvas.width = Math.round(cssW * density);
+    canvas.height = Math.round(cssH * density);
+    if (!zoomable) {
+      const bounds = contentBounds();
+      if (bounds && (bounds.minX < 0 || bounds.minY < 0)) {
+        const pad = MM / 2;
+        const bw = Math.max(bounds.maxX - bounds.minX, 1);
+        const bh = Math.max(bounds.maxY - bounds.minY, 1);
+        scale = Math.min(1, Math.max(cssW - pad * 2, 1) / bw, Math.max(cssH - pad * 2, 1) / bh);
+        panX = (cssW - bw * scale) / 2 - bounds.minX * scale;
+        panY = (cssH - bh * scale) / 2 - bounds.minY * scale;
+      } else {
+        panX = 0;
+        panY = 0;
+        // On a smaller viewport keep all handwriting in view without stretching it.
+        scale = Math.min(1, Math.max(cssW - MM / 2, 1) / (right || 1),
+          Math.max(cssH - MM / 2, 1) / (bottom || 1));
+      }
+    }
+    render();
   }
 
   function sample(event) {
     const rect = canvas.getBoundingClientRect();
-    const {points} = strokes.at(-1);
+    const stroke = strokes.at(-1);
+    const {points} = stroke;
     const append = e => {
-      const x = (e.clientX - rect.left) / scale;
-      const y = (e.clientY - rect.top) / scale;
+      const x = (e.clientX - rect.left - panX) / scale;
+      const y = (e.clientY - rect.top - panY) / scale;
       // Let one stray touch leave a visible dot without losing the old page.
       if (discarded && points.length &&
           Math.hypot(x - points[0].x, y - points[0].y) * scale >= TAP_RADIUS) expire();
@@ -202,47 +285,100 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       const p = pointAt(x, y, last, ctx.lineWidth);
       drawSample(ctx, last, p);
       points.push(p);
-      if (strokes.at(-1).eraseMM) return;
-      right = Math.max(right, Math.min(x, rect.width / scale));
-      bottom = Math.max(bottom, Math.min(y, rect.height / scale));
+      if (stroke.eraseMM > 0) return;
+      if (zoomable) {
+        right = Math.max(right, x);
+        bottom = Math.max(bottom, y);
+      } else {
+        right = Math.max(right, Math.min(x, (rect.width - panX) / scale));
+        bottom = Math.max(bottom, Math.min(y, (rect.height - panY) / scale));
+      }
     };
     for (const e of event.getCoalescedEvents?.() || []) append(e);
     append(event);
   }
 
   function begin(event, erase) {
-    if (erase && !strokes.length) return;
+    let eraseMM;
+    if (zoomable) {
+      const tool = opts.getTool ? opts.getTool() : 'blue';
+      const isEraser = erase || tool === 'eraser';
+      if (isEraser && !strokes.length) return;
+      eraseMM = isEraser ? width() : (COLOR_CODE[tool] ?? 0);
+    } else {
+      if (erase && !strokes.length) return;
+      eraseMM = erase ? width() : 0;
+    }
+    opts.onDrawStart?.();
     active = event.pointerId;
     checkExpiry();
     if (strokes.length) expire();
     else update(true, !!discarded);
-    const eraseMM = erase ? width() : 0;
-    setTool(eraseMM);
-    strokes.push({points:[], eraseMM, lineWidth:ctx.lineWidth});
+    const strokeWidth = (eraseMM > 0 ? eraseMM : 1) * MM / scale;
+    setTool(eraseMM, strokeWidth);
+    strokes.push({points:[], eraseMM, lineWidth:strokeWidth});
     // Stored touch events can contain older coalesced samples. Begin at the exact contact.
     sample({clientX:event.clientX, clientY:event.clientY});
   }
 
   function contact(event) {
-    const {left, top, width, height} = canvas.getBoundingClientRect();
+    const {left, top, width: w, height: h} = canvas.getBoundingClientRect();
     const x = event.clientX - left, y = event.clientY - top;
-    const edge = Math.min(x, width - x, y, height - y) < EDGE;
+    const edge = Math.min(x, w - x, y, h - y) < EDGE;
     const down = Date.now();
     // Judge a recontact when it lands, even if it takes time to lift again.
     released = released.filter(p => down < p.until);
     const bounce = released.reduce((limit,p) =>
       distance(event,p) < p.radius ? Math.max(limit,p.ignore) : limit, 0);
-    const side = x < EDGE_SIDE ? 1 : width - x < EDGE_SIDE ? -1 : 0;
-    const topEdge = y < EDGE_TOP, bottomEdge = height - y < EDGE_BOTTOM;
+    const side = x < EDGE_SIDE ? 1 : w - x < EDGE_SIDE ? -1 : 0;
+    const topEdge = y < EDGE_TOP, bottomEdge = h - y < EDGE_BOTTOM;
     const rim = side || topEdge || bottomEdge
       ? {side, top:topEdge, bottom:bottomEdge, last:event, length:0, swiping:false} : null;
     return {start:event, last:event, pending:[], edge, down, ready:down, bounce, anchor:false, rim};
   }
 
+  function startPinch() {
+    const [a, b] = [...touches.values()];
+    const rect = canvas.getBoundingClientRect();
+    const ax = a.last.clientX - rect.left, ay = a.last.clientY - rect.top;
+    const bx = b.last.clientX - rect.left, by = b.last.clientY - rect.top;
+    const midX = (ax + bx) / 2, midY = (ay + by) / 2;
+    const dist = Math.max(Math.hypot(bx - ax, by - ay), 1);
+    pinch = {
+      dist, scale,
+      wx: (midX - panX) / scale,
+      wy: (midY - panY) / scale
+    };
+  }
+
+  function updatePinch() {
+    if (!pinch || touches.size < 2) return;
+    const [a, b] = [...touches.values()];
+    const rect = canvas.getBoundingClientRect();
+    const ax = a.last.clientX - rect.left, ay = a.last.clientY - rect.top;
+    const bx = b.last.clientX - rect.left, by = b.last.clientY - rect.top;
+    const midX = (ax + bx) / 2, midY = (ay + by) / 2;
+    const dist = Math.max(Math.hypot(bx - ax, by - ay), 1);
+    scale = clamp(pinch.scale * (dist / pinch.dist), MIN_ZOOM, MAX_ZOOM);
+    panX = midX - pinch.wx * scale;
+    panY = midY - pinch.wy * scale;
+    overview = false;
+    render();
+  }
+
   canvas.onpointerdown = event => {
     const finger = event.pointerType === 'touch';
+    if (zoomable && !finger && !touches.size && active === null &&
+        (event.button === 1 || event.button === 2 || (event.button === 0 && spaceHeld))) {
+      event.preventDefault();
+      opts.onDrawStart?.();
+      canvas.setPointerCapture(event.pointerId);
+      dragPan = {pointerId:event.pointerId, startX:event.clientX, startY:event.clientY, panX, panY};
+      canvas.classList?.add('panning-active');
+      return;
+    }
     if (event.button !== 0 || (!event.isPrimary && !touches.size) ||
-        (!finger && touches.size) || (active !== null && !touches.size)) return;
+        (!finger && touches.size) || (active !== null && !touches.size) || dragPan) return;
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
     if (!finger) return begin(event, false);
@@ -258,7 +394,12 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
         touch.ready = Date.now();
         touch.pending.length = 0;
       }
-      setEraserHint(true);
+      if (zoomable) {
+        opts.onDrawStart?.();
+        startPinch();
+      } else {
+        setEraserHint(true);
+      }
     }
   };
 
@@ -311,8 +452,21 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   }
 
   function move(event, ending = false) {
+    if (dragPan) {
+      if (event.pointerId === dragPan.pointerId) {
+        panX = dragPan.panX + (event.clientX - dragPan.startX);
+        panY = dragPan.panY + (event.clientY - dragPan.startY);
+        overview = false;
+        render();
+      }
+      return;
+    }
     const touch = touches.get(event.pointerId);
     if (touch) touch.last = event;
+    if (zoomable && multi) {
+      if (!ending && touches.size >= 2) updatePinch();
+      return;
+    }
     if (active !== null) {
       if (active === event.pointerId) sample(event);
       else if (touch) touch.start = event;
@@ -362,27 +516,39 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   }
   canvas.onpointermove = event => move(event);
   function lift(event) {
+    if (dragPan && event.pointerId === dragPan.pointerId) {
+      dragPan = null;
+      canvas.classList?.remove('panning-active');
+      return;
+    }
     if (active === event.pointerId) finish();
     const touch = touches.get(event.pointerId);
     if (!touch) return;
     touches.delete(event.pointerId);
     if (multi) {
-      const {clientX, clientY} = touch.last;
-      const now = Date.now();
-      released = released.filter(p => now < p.until);
-      released.push({clientX, clientY,
-        until:now + (touch.anchor ? ANCHOR_RETURN_MS : BOUNCE_MS),
-        radius:touch.anchor ? REST_RADIUS : BOUNCE_RADIUS,
-        ignore:touch.anchor ? REST_RADIUS : PEN_START});
-      if (touches.size < 2) {
-        finish();
-        // End the path, not the hint, between passes. Before the first
-        // qualifying movement either finger may still be the support.
-        const remaining = touches.values().next().value;
-        if (!remaining || (touch.anchor && !remaining.anchor)) setEraserHint(false);
+      if (zoomable) {
+        if (touches.size < 2) pinch = null;
+      } else {
+        const {clientX, clientY} = touch.last;
+        const now = Date.now();
+        released = released.filter(p => now < p.until);
+        released.push({clientX, clientY,
+          until:now + (touch.anchor ? ANCHOR_RETURN_MS : BOUNCE_MS),
+          radius:touch.anchor ? REST_RADIUS : BOUNCE_RADIUS,
+          ignore:touch.anchor ? REST_RADIUS : PEN_START});
+        if (touches.size < 2) {
+          finish();
+          // End the path, not the hint, between passes. Before the first
+          // qualifying movement either finger may still be the support.
+          const remaining = touches.values().next().value;
+          if (!remaining || (touch.anchor && !remaining.anchor)) setEraserHint(false);
+        }
       }
     }
-    if (!touches.size) multi = false;
+    if (!touches.size) {
+      multi = false;
+      pinch = null;
+    }
   }
   canvas.onpointerup = event => {
     move(event, true);
@@ -391,12 +557,45 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   canvas.onpointercancel = canvas.onlostpointercapture = lift;
   canvas.oncontextmenu = event => event.preventDefault();
   canvas.addEventListener('wheel', event => {
-    if (event.ctrlKey) event.preventDefault();
+    if (zoomable) {
+      event.preventDefault();
+      opts.onDrawStart?.();
+      const rect = canvas.getBoundingClientRect();
+      const sx = event.clientX - rect.left;
+      const sy = event.clientY - rect.top;
+      const wx = (sx - panX) / scale;
+      const wy = (sy - panY) / scale;
+      const factor = Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0015));
+      scale = clamp(scale * factor, MIN_ZOOM, MAX_ZOOM);
+      panX = sx - wx * scale;
+      panY = sy - wy * scale;
+      overview = false;
+      render();
+    } else if (event.ctrlKey) {
+      event.preventDefault();
+    }
   }, {passive:false});
   for (const name of ['gesturestart','gesturechange']) {
     canvas.addEventListener(name, event => event.preventDefault(), {passive:false});
   }
-  window.addEventListener('blur', resetPointers);
+  window.addEventListener('keydown', event => {
+    if (!zoomable || event.code !== 'Space' || event.repeat) return;
+    const tag = event.target?.tagName;
+    if (tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || event.target?.closest?.('dialog')) return;
+    event.preventDefault();
+    spaceHeld = true;
+    canvas.classList?.add('panning');
+  });
+  window.addEventListener('keyup', event => {
+    if (event.code !== 'Space') return;
+    spaceHeld = false;
+    canvas.classList?.remove('panning');
+  });
+  window.addEventListener('blur', () => {
+    spaceHeld = false;
+    canvas.classList?.remove('panning');
+    resetPointers();
+  });
   new ResizeObserver(resize).observe(canvas);
   resize();
 
@@ -411,6 +610,11 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     }
     strokes = [];
     right = bottom = 0;
+    if (zoomable) {
+      scale = 1;
+      panX = panY = 0;
+      overview = false;
+    }
     save();
     resize();
     update(false, true);
@@ -428,6 +632,51 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     update(true, false);
   }
 
+  function setZoomable(next) {
+    const target = Boolean(next);
+    if (target === zoomable) return;
+    resetPointers();
+    zoomable = target;
+    overview = false;
+    if (!zoomable) {
+      resize();
+    } else {
+      render();
+    }
+  }
+
+  function toggleFit() {
+    if (!zoomable) return;
+    const {width: cssW, height: cssH} = canvas.getBoundingClientRect();
+    if (!cssW || !cssH) return;
+    const bounds = contentBounds();
+    if (overview || !bounds) {
+      scale = 1;
+      if (bounds) {
+        const cx = (bounds.minX + bounds.maxX) / 2;
+        const cy = (bounds.minY + bounds.maxY) / 2;
+        panX = cssW / 2 - cx;
+        panY = cssH / 2 - cy;
+      } else {
+        panX = panY = 0;
+      }
+      overview = false;
+    } else {
+      const padX = 24, padTop = 52, padBottom = 74;
+      const availW = Math.max(cssW - padX * 2, 40);
+      const availH = Math.max(cssH - padTop - padBottom, 40);
+      const bw = Math.max(bounds.maxX - bounds.minX, MM * 4);
+      const bh = Math.max(bounds.maxY - bounds.minY, MM * 4);
+      scale = clamp(Math.min(1, availW / bw, availH / bh), MIN_ZOOM, 1);
+      const cx = (bounds.minX + bounds.maxX) / 2;
+      const cy = (bounds.minY + bounds.maxY) / 2;
+      panX = cssW / 2 - cx * scale;
+      panY = padTop + availH / 2 - cy * scale;
+      overview = true;
+    }
+    render();
+  }
+
   window.addEventListener('pagehide', resetPointers);
   window.addEventListener('pageshow', restore);
   window.addEventListener('focus', restore);
@@ -441,7 +690,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     });
     restore();
   }
-  return {clear, undo};
+  return {clear, undo, setZoomable, toggleFit, getView: () => ({scale, panX, panY, overview, zoomable})};
 }
 
 // Touch browsers can suppress a click immediately after a handwriting gesture.
@@ -461,21 +710,111 @@ function start() {
   const trash = el('trash');
   const undo = el('undo');
   const eraserWidth = el('eraserWidth');
+  const paperMode = el('paperMode');
+  const toolDock = el('toolDock');
+  const eraserPopover = el('eraserPopover');
+  const dockEraserSize = el('dockEraserSize');
+  const zoomFit = el('zoomFit');
+  const main = document.querySelector('main');
+
   const eraserKey = 'webNotePaper.eraserWidth';
-  for (let n = 1; n <= 10; n++) eraserWidth.add(new Option(n + ' mm', n));
+  const zoomKey = 'webNotePaper.zoomable';
+  const penKey = 'webNotePaper.penColor';
+
+  for (const n of ERASER_OPTIONS) eraserWidth.add(new Option(n + ' mm', n));
   eraserWidth.value = DEFAULT_ERASER;
   try {
-    const saved = localStorage.getItem(eraserKey);
-    if (/^([1-9]|10)$/.test(saved)) eraserWidth.value = saved;
+    const saved = Number(localStorage.getItem(eraserKey));
+    if (Number.isInteger(saved) && saved >= 1 && saved <= MAX_ERASER) {
+      if (!ERASER_OPTIONS.includes(saved)) eraserWidth.add(new Option(saved + ' mm', saved));
+      eraserWidth.value = String(saved);
+    }
   } catch {}
-  function displayWidth() {
-    el('eraserSize').textContent = eraserWidth.value + ' mm';
+
+  let zoomable = false;
+  try { zoomable = localStorage.getItem(zoomKey) === '1'; } catch {}
+  const hashPaper = new URLSearchParams(location.hash.replace(/^#/, '')).get('paper');
+  if (hashPaper === 'zoomable') zoomable = true;
+  else if (hashPaper === 'fixed') zoomable = false;
+  paperMode.add(new Option('', 'fixed'));
+  paperMode.add(new Option('', 'zoomable'));
+  paperMode.value = zoomable ? 'zoomable' : 'fixed';
+
+  function syncHomeIcon(isZoomable) {
+    if (location.protocol === 'file:') return;
+    document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href',
+      isZoomable ? './icons/canvas-180.png' : './icons/app-180.png');
+    document.querySelector('link[rel="icon"]')?.setAttribute('href',
+      isZoomable ? './icons/canvas-192.png' : './icons/app-192.png');
   }
-  displayWidth();
+
+  let lastPen = 'blue';
+  try {
+    const savedPen = localStorage.getItem(penKey);
+    if (savedPen === 'blue' || savedPen === 'black' || savedPen === 'red') lastPen = savedPen;
+  } catch {}
+  let currentTool = lastPen; // Never start in eraser mode on page open.
+
+  function syncEraserUI() {
+    const val = eraserWidth.value;
+    el('eraserSize').textContent = val + ' mm';
+    dockEraserSize.textContent = val;
+    for (const btn of eraserPopover.querySelectorAll('button[data-width]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.width === val));
+    }
+  }
+
+  function setEraserValue(val) {
+    const n = Number(val);
+    if (!Number.isInteger(n) || n < 1 || n > MAX_ERASER) return;
+    eraserWidth.value = String(n);
+    syncEraserUI();
+    try { localStorage.setItem(eraserKey, String(n)); } catch {}
+  }
+
+  function syncToolUI() {
+    for (const btn of toolDock.querySelectorAll('.pen-btn')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.tool === currentTool));
+    }
+    el('eraser').hidden = !(zoomable && currentTool === 'eraser');
+  }
+
+  function selectTool(tool) {
+    currentTool = tool;
+    if (tool !== 'eraser') {
+      lastPen = tool;
+      try { localStorage.setItem(penKey, tool); } catch {}
+    }
+    syncToolUI();
+  }
+
+  function closePopover() {
+    eraserPopover.hidden = true;
+  }
+
+  function updateRules(viewScale, isOverview, viewY, isZoomable) {
+    if (!isZoomable) {
+      main.style.removeProperty('--rule-step');
+      main.style.removeProperty('--rule-offset');
+      main.style.removeProperty('--rule-alpha');
+      return;
+    }
+    const baseLine = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--line')) || 44;
+    const step = Math.max(baseLine * viewScale, 4);
+    const alpha = viewScale >= 0.5 ? 0.1686 : viewScale <= 0.3 ? 0 : 0.1686 * (viewScale - 0.3) / 0.2;
+    const mod = ((48 + viewY) % step + step) % step;
+    main.style.setProperty('--rule-step', step.toFixed(2) + 'px');
+    main.style.setProperty('--rule-offset', `calc(var(--top) + ${mod.toFixed(2)}px)`);
+    main.style.setProperty('--rule-alpha', alpha.toFixed(4));
+    zoomFit.textContent = Math.round(viewScale * 100) + '%';
+    zoomFit.setAttribute('aria-pressed', String(isOverview));
+  }
+
+  syncEraserUI();
   eraserWidth.onchange = () => {
-    displayWidth();
-    try { localStorage.setItem(eraserKey, eraserWidth.value); } catch {}
+    setEraserValue(eraserWidth.value);
   };
+
   const inkKey = 'webNotePaper.ink.v1' + (location.protocol === 'file:' ? ':' + location.pathname : '');
   const inkStore = {
     key: inkKey,
@@ -486,17 +825,118 @@ function start() {
     },
     warn(failed) { el('saveWarning').hidden = !failed; }
   };
+
   const paper = setupPaper(el('paper'), (hasInk, canUndo) => {
     trash.disabled = !hasInk;
     undo.disabled = !canUndo;
-  }, visible => { el('eraser').hidden = !visible; }, () => Number(eraserWidth.value), inkStore);
+  }, visible => {
+    if (!zoomable) el('eraser').hidden = !visible;
+  }, () => Number(eraserWidth.value), inkStore, {
+    zoomable,
+    getTool: () => currentTool,
+    onDrawStart: closePopover,
+    onView: updateRules
+  });
+
+  function applyZoomable(next) {
+    zoomable = next;
+    toolDock.hidden = !zoomable;
+    closePopover();
+    if (!zoomable) el('eraser').hidden = true;
+    else syncToolUI();
+    syncHomeIcon(zoomable);
+    paper.setZoomable(zoomable);
+    try { localStorage.setItem(zoomKey, zoomable ? '1' : '0'); } catch {}
+  }
+
+  toolDock.hidden = !zoomable;
+  syncHomeIcon(zoomable);
+  syncToolUI();
+
+  paperMode.onchange = () => applyZoomable(paperMode.value === 'zoomable');
+
+  for (const id of ['penBlue', 'penBlack', 'penRed']) {
+    const btn = el(id);
+    onPress(btn, () => {
+      closePopover();
+      selectTool(btn.dataset.tool);
+    });
+  }
+
+  // Eraser button: short tap toggles eraser, long press (or right-click) opens width picker.
+  const penEraser = el('penEraser');
+  let holdTimer = null;
+  let longPressed = false;
+  function clearHold() {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+  }
+  penEraser.onpointerdown = event => {
+    if (event.button !== 0) return;
+    longPressed = false;
+    clearHold();
+    holdTimer = setTimeout(() => {
+      longPressed = true;
+      selectTool('eraser');
+      eraserPopover.hidden = false;
+    }, LONG_PRESS_MS);
+  };
+  penEraser.onpointerup = event => {
+    clearHold();
+    if (longPressed) {
+      longPressed = false;
+      return;
+    }
+    if (event.pointerType === 'touch' && event.isPrimary &&
+        penEraser.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+      closePopover();
+      selectTool(currentTool === 'eraser' ? lastPen : 'eraser');
+    }
+  };
+  penEraser.onpointercancel = penEraser.onpointerleave = clearHold;
+  penEraser.onclick = event => {
+    if (event.pointerType === 'touch') return;
+    if (longPressed) { longPressed = false; return; }
+    closePopover();
+    selectTool(currentTool === 'eraser' ? lastPen : 'eraser');
+  };
+  penEraser.oncontextmenu = event => {
+    event.preventDefault();
+    clearHold();
+    selectTool('eraser');
+    eraserPopover.hidden = !eraserPopover.hidden;
+  };
+
+  for (const btn of eraserPopover.querySelectorAll('button[data-width]')) {
+    onPress(btn, () => {
+      setEraserValue(btn.dataset.width);
+      selectTool('eraser');
+      closePopover();
+    });
+  }
+
+  document.addEventListener('pointerdown', event => {
+    if (!eraserPopover.hidden && !eraserPopover.contains(event.target) && !penEraser.contains(event.target)) {
+      closePopover();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !eraserPopover.hidden) closePopover();
+  });
+
+  onPress(zoomFit, () => {
+    closePopover();
+    paper.toggleFit();
+  });
+
   onPress(trash, paper.clear);
   onPress(undo, paper.undo);
+
   const language = el('language');
   const key = 'webNotePaper.language';
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
   try { choice ||= matchLanguage(localStorage.getItem(key)); } catch {}
-  el('version').textContent = RELEASE;
+  el('release').textContent = RELEASE;
   language.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
 
@@ -532,6 +972,8 @@ function start() {
     undo.title = t.undo;
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
+    paperMode.options[0].textContent = t.paperFixed;
+    paperMode.options[1].textContent = t.paperZoomable;
     for (const node of document.querySelectorAll('[data-label]')) {
       node.setAttribute('aria-label', t[node.dataset.label]);
     }
@@ -554,6 +996,7 @@ function start() {
   const help = el('help');
   const guide = el('guideBox');
   function openHelp() {
+    closePopover();
     if (!guide.open) {
       guide.showModal();
       guide.scrollTop = 0;
@@ -563,5 +1006,5 @@ function start() {
   translate();
 }
 
-if (typeof module !== 'undefined') module.exports = { setupPaper, MM, INK };
+if (typeof module !== 'undefined') module.exports = { setupPaper, MM, INK, PEN_COLORS };
 else start();

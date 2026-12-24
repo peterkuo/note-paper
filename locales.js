@@ -1011,10 +1011,377 @@ const messages = {
   }
 };
 
-// Keep the canvas description in sync with the four visible paragraphs.
+// Zoomable canvas, 4-tool dock, and R042 directory link across all 18 languages.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "paperMode": "Paper",
+    "paperFixed": "Single page (default)",
+    "paperZoomable": "Zoomable canvas",
+    "zoomablePaper": "Zoomable canvas",
+    "zoomGuide": "Turn on Zoomable canvas in Help to pinch-zoom and pan an expandable sheet. Use the bottom bar for blue, black, red pens and the eraser (hold to change width), and tap the percentage to fit the whole drawing or return to 100%.",
+    "tools": "Drawing tools",
+    "penBlue": "Blue pen",
+    "penBlack": "Black pen",
+    "penRed": "Red pen",
+    "eraserTool": "Eraser (hold for width)",
+    "zoomFit": "Fit whole drawing or return to 100%",
+    "moreApps": "Explore more apps by TaiOne ↗",
+    "moreAppsLabel": "Explore more apps by TaiOne (opens in a new tab)"
+  },
+  "zh-TW": {
+    "paperMode": "紙張模式",
+    "paperFixed": "一頁（預設）",
+    "paperZoomable": "可伸縮畫布",
+    "zoomablePaper": "可伸縮畫布",
+    "zoomGuide": "在說明開啟「可伸縮畫布」後，可兩指縮放與平移無限延伸紙面。下方工具列可切換藍、黑、紅筆與橡皮擦（長按調整寬度），點比例可一鍵全覽整張圖或回到 100%。",
+    "tools": "繪圖工具",
+    "penBlue": "藍筆",
+    "penBlack": "黑筆",
+    "penRed": "紅筆",
+    "eraserTool": "橡皮擦（長按調整寬度）",
+    "zoomFit": "全覽整張圖或回到 100%",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開新分頁）"
+  },
+  "zh-CN": {
+    "paperMode": "纸张模式",
+    "paperFixed": "单页（默认）",
+    "paperZoomable": "可伸缩画布",
+    "zoomablePaper": "可伸缩画布",
+    "zoomGuide": "在说明中开启“可伸缩画布”后，可用双指缩放和平移扩展纸面。底部工具栏可切换蓝、黑、红笔与橡皮擦（长按调整宽度），点比例可一键全览整张图或回到 100%。",
+    "tools": "绘图工具",
+    "penBlue": "蓝笔",
+    "penBlack": "黑笔",
+    "penRed": "红笔",
+    "eraserTool": "橡皮擦（长按调整宽度）",
+    "zoomFit": "全览整张图或回到 100%",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）"
+  },
+  "ja": {
+    "paperMode": "用紙モード",
+    "paperFixed": "1ページ（既定）",
+    "paperZoomable": "拡大縮小できる用紙",
+    "zoomablePaper": "拡大縮小できる用紙",
+    "zoomGuide": "使い方で「拡大縮小できる用紙」をオンにすると、2本指で拡大縮小・移動して広く描けます。下のバーで青・黒・赤ペンと消しゴム（長押しで幅変更）を切り替え、倍率をタップすると全体表示と100%を切り替えます。",
+    "tools": "描画ツール",
+    "penBlue": "青ペン",
+    "penBlack": "黒ペン",
+    "penRed": "赤ペン",
+    "eraserTool": "消しゴム（長押しで幅変更）",
+    "zoomFit": "全体表示または100%に戻す",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開きます）"
+  },
+  "ko": {
+    "paperMode": "용지 모드",
+    "paperFixed": "한 페이지(기본값)",
+    "paperZoomable": "확대·축소 캔버스",
+    "zoomablePaper": "확대·축소 캔버스",
+    "zoomGuide": "도움말에서 ‘확대·축소 캔버스’를 켜면 두 손가락으로 확대·축소하고 이동하며 넓게 그릴 수 있어요. 아래 도구 막대에서 파랑·검정·빨강 펜과 지우개(길게 눌러 너비 변경)를 선택하고, 비율을 눌러 전체 보기와 100%를 전환하세요.",
+    "tools": "그리기 도구",
+    "penBlue": "파란 펜",
+    "penBlack": "검은 펜",
+    "penRed": "빨간 펜",
+    "eraserTool": "지우개(길게 눌러 너비 변경)",
+    "zoomFit": "전체 보기 또는 100%로 돌아가기",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
+  },
+  "es": {
+    "paperMode": "Papel",
+    "paperFixed": "Una página (predeterminado)",
+    "paperZoomable": "Lienzo ampliable",
+    "zoomablePaper": "Lienzo ampliable",
+    "zoomGuide": "Activa «Lienzo ampliable» en Ayuda para hacer zoom y moverte con dos dedos en una hoja extensible. Usa la barra inferior para elegir bolígrafo azul, negro, rojo o borrador (mantén pulsado para cambiar el ancho) y toca el porcentaje para ver todo el dibujo o volver al 100%.",
+    "tools": "Herramientas de dibujo",
+    "penBlue": "Bolígrafo azul",
+    "penBlack": "Bolígrafo negro",
+    "penRed": "Bolígrafo rojo",
+    "eraserTool": "Borrador (mantén pulsado para el ancho)",
+    "zoomFit": "Ajustar todo el dibujo o volver al 100%",
+    "moreApps": "Ver más aplicaciones de TaiOne ↗",
+    "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)"
+  },
+  "pt": {
+    "paperMode": "Papel",
+    "paperFixed": "Página única (padrão)",
+    "paperZoomable": "Tela expansível",
+    "zoomablePaper": "Tela expansível",
+    "zoomGuide": "Ative “Tela expansível” na Ajuda para dar zoom e mover com dois dedos em uma folha ampla. Use a barra inferior para alternar entre caneta azul, preta, vermelha e borracha (segure para mudar a largura), e toque na porcentagem para enquadrar o desenho inteiro ou voltar a 100%.",
+    "tools": "Ferramentas de desenho",
+    "penBlue": "Caneta azul",
+    "penBlack": "Caneta preta",
+    "penRed": "Caneta vermelha",
+    "eraserTool": "Borracha (segure para mudar a largura)",
+    "zoomFit": "Enquadrar todo o desenho ou voltar a 100%",
+    "moreApps": "Ver outros aplicativos da TaiOne ↗",
+    "moreAppsLabel": "Ver outros aplicativos da TaiOne (abre em uma nova aba)"
+  },
+  "fr": {
+    "paperMode": "Papier",
+    "paperFixed": "Page unique (par défaut)",
+    "paperZoomable": "Toile extensible",
+    "zoomablePaper": "Toile extensible",
+    "zoomGuide": "Activez « Toile extensible » dans l’Aide pour zoomer et déplacer la feuille à deux doigts. Utilisez la barre du bas pour choisir le stylo bleu, noir, rouge ou la gomme (appui long pour la largeur), puis touchez le pourcentage pour tout afficher ou revenir à 100 %.",
+    "tools": "Outils de dessin",
+    "penBlue": "Stylo bleu",
+    "penBlack": "Stylo noir",
+    "penRed": "Stylo rouge",
+    "eraserTool": "Gomme (appui long pour la largeur)",
+    "zoomFit": "Afficher tout le dessin ou revenir à 100 %",
+    "moreApps": "Voir les autres applications de TaiOne ↗",
+    "moreAppsLabel": "Voir les autres applications de TaiOne (ouvre un nouvel onglet)"
+  },
+  "de": {
+    "paperMode": "Papier",
+    "paperFixed": "Eine Seite (Standard)",
+    "paperZoomable": "Zoombare Fläche",
+    "zoomablePaper": "Zoombare Fläche",
+    "zoomGuide": "Aktiviere in der Hilfe „Zoombare Fläche“, um das Blatt mit zwei Fingern zu zoomen und zu verschieben. Unten wählst du blauen, schwarzen oder roten Stift sowie den Radierer (gedrückt halten für die Breite); tippe auf die Prozentzahl, um alles einzupassen oder zu 100 % zurückzukehren.",
+    "tools": "Zeichenwerkzeuge",
+    "penBlue": "Blauer Stift",
+    "penBlack": "Schwarzer Stift",
+    "penRed": "Roter Stift",
+    "eraserTool": "Radierer (gedrückt halten für Breite)",
+    "zoomFit": "Alles anzeigen oder zurück zu 100 %",
+    "moreApps": "Weitere Apps von TaiOne ansehen ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in neuem Tab)"
+  },
+  "it": {
+    "paperMode": "Foglio",
+    "paperFixed": "Pagina singola (predefinito)",
+    "paperZoomable": "Tela espandibile",
+    "zoomablePaper": "Tela espandibile",
+    "zoomGuide": "Attiva «Tela espandibile» nella Guida per fare zoom e spostarti con due dita su un foglio ampio. Usa la barra in basso per scegliere penna blu, nera, rossa o gomma (tieni premuto per la larghezza) e tocca la percentuale per adattare l’intero disegno o tornare al 100%.",
+    "tools": "Strumenti di disegno",
+    "penBlue": "Penna blu",
+    "penBlack": "Penna nera",
+    "penRed": "Penna rossa",
+    "eraserTool": "Gomma (tieni premuto per la larghezza)",
+    "zoomFit": "Adatta tutto il disegno o torna al 100%",
+    "moreApps": "Scopri altre app di TaiOne ↗",
+    "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
+  },
+  "ru": {
+    "paperMode": "Лист",
+    "paperFixed": "Одна страница (по умолчанию)",
+    "paperZoomable": "Масштабируемый холст",
+    "zoomablePaper": "Масштабируемый холст",
+    "zoomGuide": "Включите «Масштабируемый холст» в справке, чтобы масштабировать и двигать лист двумя пальцами. Нижняя панель переключает синюю, чёрную, красную ручку и ластик (удерживайте для выбора ширины), а нажатие на проценты показывает весь рисунок или возвращает 100%.",
+    "tools": "Инструменты рисования",
+    "penBlue": "Синяя ручка",
+    "penBlack": "Чёрная ручка",
+    "penRed": "Красная ручка",
+    "eraserTool": "Ластик (удерживайте для ширины)",
+    "zoomFit": "Показать весь рисунок или вернуть 100%",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"
+  },
+  "tr": {
+    "paperMode": "Kâğıt",
+    "paperFixed": "Tek sayfa (varsayılan)",
+    "paperZoomable": "Yakınlaştırılabilir tuval",
+    "zoomablePaper": "Yakınlaştırılabilir tuval",
+    "zoomGuide": "Genişletilebilir bir sayfada iki parmakla yakınlaştırmak ve kaydırmak için Yardım’da “Yakınlaştırılabilir tuval” seçeneğini açın. Alt çubuktan mavi, siyah, kırmızı kalem veya silgi seçin (genişlik için silgiye basılı tutun); tüm çizimi sığdırmak veya %100’e dönmek için yüzdeye dokunun.",
+    "tools": "Çizim araçları",
+    "penBlue": "Mavi kalem",
+    "penBlack": "Siyah kalem",
+    "penRed": "Kırmızı kalem",
+    "eraserTool": "Silgi (genişlik için basılı tutun)",
+    "zoomFit": "Tüm çizimi sığdır veya %100’e dön",
+    "moreApps": "TaiOne’un diğer uygulamalarına göz atın ↗",
+    "moreAppsLabel": "TaiOne’un diğer uygulamalarına göz atın (yeni sekmede açılır)"
+  },
+  "ar": {
+    "paperMode": "الورقة",
+    "paperFixed": "صفحة واحدة (افتراضي)",
+    "paperZoomable": "لوحة قابلة للتكبير",
+    "zoomablePaper": "لوحة قابلة للتكبير",
+    "zoomGuide": "فعّل «لوحة قابلة للتكبير» من المساعدة للتكبير والتحريك بإصبعين على مساحة ممتدة. استخدم الشريط السفلي للتبديل بين القلم الأزرق والأسود والأحمر والممحاة (اضغط مطولاً لتغيير العرض)، واضغط على النسبة لعرض الرسم كاملاً أو العودة إلى 100%.",
+    "tools": "أدوات الرسم",
+    "penBlue": "قلم أزرق",
+    "penBlack": "قلم أسود",
+    "penRed": "قلم أحمر",
+    "eraserTool": "ممحاة (اضغط مطولاً للعرض)",
+    "zoomFit": "عرض الرسم كاملاً أو العودة إلى 100%",
+    "moreApps": "استكشف تطبيقات TaiOne الأخرى ↗",
+    "moreAppsLabel": "استكشف تطبيقات TaiOne الأخرى (يفتح في علامة تبويب جديدة)"
+  },
+  "hi": {
+    "paperMode": "कागज़",
+    "paperFixed": "एक पेज (डिफ़ॉल्ट)",
+    "paperZoomable": "ज़ूम करने योग्य कैनवास",
+    "zoomablePaper": "ज़ूम करने योग्य कैनवास",
+    "zoomGuide": "दो उंगलियों से ज़ूम और पैन करने के लिए सहायता में ‘ज़ूम करने योग्य कैनवास’ चालू करें। नीचे की पट्टी से नीला, काला, लाल पेन या इरेज़र चुनें (चौड़ाई के लिए इरेज़र दबाए रखें), और पूरा चित्र देखने या 100% पर लौटने के लिए प्रतिशत पर टैप करें।",
+    "tools": "ड्राइंग टूल",
+    "penBlue": "नीला पेन",
+    "penBlack": "काला पेन",
+    "penRed": "लाल पेन",
+    "eraserTool": "इरेज़र (चौड़ाई के लिए दबाए रखें)",
+    "zoomFit": "पूरा चित्र फ़िट करें या 100% पर लौटें",
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+  },
+  "bn": {
+    "paperMode": "কাগজ",
+    "paperFixed": "এক পাতা (ডিফল্ট)",
+    "paperZoomable": "জুমযোগ্য ক্যানভাস",
+    "zoomablePaper": "জুমযোগ্য ক্যানভাস",
+    "zoomGuide": "দুই আঙুলে জুম ও সরিয়ে বড় ছবি আঁকতে সহায়তায় “জুমযোগ্য ক্যানভাস” চালু করুন। নিচের বার থেকে নীল, কালো, লাল কলম বা রাবার বেছে নিন (প্রস্থ বদলাতে রাবারে চেপে ধরুন), আর পুরো ছবি দেখতে বা 100%-এ ফিরতে শতাংশে ট্যাপ করুন।",
+    "tools": "আঁকার টুল",
+    "penBlue": "নীল কলম",
+    "penBlack": "কালো কলম",
+    "penRed": "লাল কলম",
+    "eraserTool": "রাবার (প্রস্থের জন্য চেপে ধরুন)",
+    "zoomFit": "পুরো ছবি দেখুন বা 100%-এ ফিরুন",
+    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+  },
+  "id": {
+    "paperMode": "Kertas",
+    "paperFixed": "Satu halaman (bawaan)",
+    "paperZoomable": "Kanvas dapat diperbesar",
+    "zoomablePaper": "Kanvas dapat diperbesar",
+    "zoomGuide": "Aktifkan “Kanvas dapat diperbesar” di Bantuan untuk mencubit-zoom dan menggeser kertas yang luas. Gunakan bilah bawah untuk pena biru, hitam, merah, dan penghapus (tahan untuk mengubah lebar), lalu ketuk persentase untuk melihat seluruh gambar atau kembali ke 100%.",
+    "tools": "Alat gambar",
+    "penBlue": "Pena biru",
+    "penBlack": "Pena hitam",
+    "penRed": "Pena merah",
+    "eraserTool": "Penghapus (tahan untuk lebar)",
+    "zoomFit": "Tampilkan seluruh gambar atau kembali ke 100%",
+    "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "moreAppsLabel": "Lihat aplikasi TaiOne lainnya (buka di tab baru)"
+  },
+  "vi": {
+    "paperMode": "Giấy",
+    "paperFixed": "Một trang (mặc định)",
+    "paperZoomable": "Khung vẽ thu phóng",
+    "zoomablePaper": "Khung vẽ thu phóng",
+    "zoomGuide": "Bật “Khung vẽ thu phóng” trong Hướng dẫn để thu phóng và kéo bằng hai ngón tay trên tờ giấy mở rộng. Dùng thanh dưới cùng để chọn bút xanh, đen, đỏ hoặc tẩy (nhấn giữ tẩy để đổi độ rộng), và chạm vào tỷ lệ phần trăm để xem toàn bộ hình hoặc trở về 100%.",
+    "tools": "Công cụ vẽ",
+    "penBlue": "Bút xanh",
+    "penBlack": "Bút đen",
+    "penRed": "Bút đỏ",
+    "eraserTool": "Tẩy (nhấn giữ để đổi độ rộng)",
+    "zoomFit": "Xem toàn bộ hình hoặc trở về 100%",
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)"
+  },
+  "th": {
+    "paperMode": "กระดาษ",
+    "paperFixed": "หน้าเดียว (ค่าเริ่มต้น)",
+    "paperZoomable": "กระดาษย่อขยายได้",
+    "zoomablePaper": "กระดาษย่อขยายได้",
+    "zoomGuide": "เปิด “กระดาษย่อขยายได้” ในวิธีใช้เพื่อใช้สองนิ้วย่อขยายและเลื่อนพื้นที่วาดที่ขยายได้ แถบด้านล่างใช้สลับปากกาสีน้ำเงิน ดำ แดง และยางลบ (กดค้างที่ยางลบเพื่อปรับความกว้าง) และแตะเปอร์เซ็นต์เพื่อดูภาพทั้งหมดหรือกลับเป็น 100%",
+    "tools": "เครื่องมือวาด",
+    "penBlue": "ปากกาสีน้ำเงิน",
+    "penBlack": "ปากกาสีดำ",
+    "penRed": "ปากกาสีแดง",
+    "eraserTool": "ยางลบ (กดค้างเพื่อปรับความกว้าง)",
+    "zoomFit": "ดูภาพทั้งหมดหรือกลับเป็น 100%",
+    "moreApps": "ดูแอปอื่นของ TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"
+  }
+})) Object.assign(messages[code], labels);
+
+// Keep the canvas description in sync with the five visible paragraphs.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "multiTitle": "Add multiple copies",
+    "multiApple": "You can add Notepad to your Home Screen more than once from Safari—for example, one in Single page mode and another after switching to Zoomable canvas. Each icon keeps its own artwork, settings and separate sheet.",
+    "multiAndroid": "Multiple Chrome shortcuts in the same profile usually share one saved sheet and settings. A shortcut URL ending in #paper=zoomable opens directly in zoomable mode."
+  },
+  "zh-TW": {
+    "multiTitle": "在主畫面加入多份",
+    "multiApple": "可在 Safari 重複加入主畫面：先以「一頁」模式加入一份，再切到「可伸縮畫布」加入第二份。兩份會使用不同圖示，且設定與手寫筆跡各自獨立保存。",
+    "multiAndroid": "同一個 Chrome 設定檔的多個捷徑通常共用設定與筆跡；若建立網址結尾為 #paper=zoomable 的捷徑，開啟時會直接進入可伸縮畫布。"
+  },
+  "zh-CN": {
+    "multiTitle": "在主屏幕添加多份",
+    "multiApple": "可在 Safari 中重复添加到主屏幕：先以“单页”模式添加一份，再切换到“可伸缩画布”添加第二份。两个图标外观不同，设置和手写内容也各自独立保存。",
+    "multiAndroid": "同一个 Chrome 配置文件中的多个快捷方式通常共用设置和笔迹；使用 #paper=zoomable 结尾的链接创建快捷方式可直接以可伸缩画布打开。"
+  },
+  "ja": {
+    "multiTitle": "ホーム画面に複数追加",
+    "multiApple": "Safari から複数回ホーム画面に追加できます。たとえば「1ページ」で1つ追加し、「拡大縮小できる用紙」に切り替えてもう1つ追加すると、別のアイコンになり設定もメモも別々に保存されます。",
+    "multiAndroid": "同じ Chrome プロファイルの複数ショートカットは通常、設定とメモを共有します。URL の末尾に #paper=zoomable を付けると拡大縮小モードで開けます。"
+  },
+  "ko": {
+    "multiTitle": "홈 화면에 여러 개 추가",
+    "multiApple": "Safari에서 홈 화면에 여러 번 추가할 수 있어요. ‘한 페이지’로 하나를 추가한 뒤 ‘확대·축소 캔버스’로 바꿔 하나 더 추가하면 아이콘이 다르게 저장되고 설정과 메모도 따로 보관됩니다.",
+    "multiAndroid": "같은 Chrome 프로필의 여러 바로가기는 보통 설정과 메모를 공유합니다. 주소 끝에 #paper=zoomable을 붙인 바로가기는 확대·축소 모드로 열립니다."
+  },
+  "es": {
+    "multiTitle": "Añadir varias copias",
+    "multiApple": "Puedes añadir la app varias veces desde Safari: por ejemplo, una en modo «Una página» y otra tras cambiar a «Lienzo ampliable». Cada icono conserva su propio diseño, ajustes y hoja independiente.",
+    "multiAndroid": "Varios accesos directos en el mismo perfil de Chrome suelen compartir los ajustes y la nota. Un enlace terminado en #paper=zoomable abre directamente el lienzo ampliable."
+  },
+  "pt": {
+    "multiTitle": "Adicionar várias cópias",
+    "multiApple": "Você pode adicionar à Tela de Início mais de uma vez pelo Safari: por exemplo, uma em “Página única” e outra após mudar para “Tela expansível”. Cada ícone mantém visual, ajustes e folha independentes.",
+    "multiAndroid": "Vários atalhos no mesmo perfil do Chrome costumam compartilhar ajustes e anotações. Um atalho com #paper=zoomable no fim do endereço abre direto no modo expansível."
+  },
+  "fr": {
+    "multiTitle": "Ajouter plusieurs copies",
+    "multiApple": "Vous pouvez ajouter l’app plusieurs fois depuis Safari : une en « Page unique » et une autre après être passé en « Toile extensible ». Chaque icône garde son visuel, ses réglages et sa feuille séparée.",
+    "multiAndroid": "Plusieurs raccourcis dans un même profil Chrome partagent généralement les réglages et la note. Une URL terminée par #paper=zoomable s’ouvre directement en mode extensible."
+  },
+  "de": {
+    "multiTitle": "Mehrere Kopien hinzufügen",
+    "multiApple": "In Safari kannst du die App mehrmals zum Home-Bildschirm hinzufügen – etwa einmal als „Eine Seite“ und einmal nach dem Wechsel zu „Zoombare Fläche“. Jedes Symbol behält sein eigenes Icon, seine Einstellungen und ein eigenes Blatt.",
+    "multiAndroid": "Mehrere Chrome-Verknüpfungen im selben Profil teilen sich meist Einstellungen und Notiz. Eine URL mit #paper=zoomable öffnet direkt im zoombaren Modus."
+  },
+  "it": {
+    "multiTitle": "Aggiungere più copie",
+    "multiApple": "Puoi aggiungere l’app più volte da Safari: per esempio una in «Pagina singola» e un’altra dopo aver scelto «Tela espandibile». Ogni icona mantiene grafica, impostazioni e foglio separati.",
+    "multiAndroid": "Più collegamenti nello stesso profilo Chrome di solito condividono impostazioni e nota. Un link che termina con #paper=zoomable si apre direttamente in modalità espandibile."
+  },
+  "ru": {
+    "multiTitle": "Несколько копий на экране",
+    "multiApple": "В Safari можно добавить приложение на экран «Домой» несколько раз — например, в режиме «Одна страница», а затем переключиться на «Масштабируемый холст» и добавить ещё раз. У каждого значка будут свой вид, настройки и отдельный лист.",
+    "multiAndroid": "Несколько ярлыков в одном профиле Chrome обычно делят настройки и заметку. Ссылка с #paper=zoomable в конце открывает сразу масштабируемый режим."
+  },
+  "tr": {
+    "multiTitle": "Birden fazla kopya ekleme",
+    "multiApple": "Safari’den Ana Ekran’a birden fazla kez ekleyebilirsiniz; örneğin birini “Tek sayfa” modunda, diğerini “Yakınlaştırılabilir tuval”e geçtikten sonra. Her simge kendi görünümünü, ayarlarını ve ayrı sayfasını korur.",
+    "multiAndroid": "Aynı Chrome profilindeki birden fazla kısayol genelde aynı ayarları ve notu paylaşır. Sonu #paper=zoomable ile biten bir kısayol doğrudan yakınlaştırılabilir modda açılır."
+  },
+  "ar": {
+    "multiTitle": "إضافة عدة نسخ",
+    "multiApple": "يمكنك الإضافة إلى الشاشة الرئيسية أكثر من مرة من Safari: مثلاً نسخة بوضع «صفحة واحدة» وأخرى بعد التبديل إلى «لوحة قابلة للتكبير». تحتفظ كل أيقونة بشكلها وإعداداتها وورقتها المستقلة.",
+    "multiAndroid": "تشترك الاختصارات المتعددة في ملف Chrome نفسه عادةً في الإعدادات والملاحظة. الرابط المنتهي بـ #paper=zoomable يفتح مباشرة بوضع اللوحة القابلة للتكبير."
+  },
+  "hi": {
+    "multiTitle": "कई कॉपी जोड़ें",
+    "multiApple": "आप Safari से होम स्क्रीन पर एक से ज़्यादा बार जोड़ सकते हैं—जैसे एक ‘एक पेज’ में और दूसरी ‘ज़ूम करने योग्य कैनवास’ चुनने के बाद। हर आइकन का अलग चित्र, सेटिंग और अलग शीट रहती है।",
+    "multiAndroid": "एक ही Chrome प्रोफ़ाइल में बने कई शॉर्टकट आम तौर पर सेटिंग और नोट साझा करते हैं। #paper=zoomable पर समाप्त होने वाला लिंक सीधे ज़ूम मोड में खुलता है।"
+  },
+  "bn": {
+    "multiTitle": "একাধিক কপি যোগ করুন",
+    "multiApple": "Safari থেকে হোম স্ক্রিনে একাধিকবার যোগ করা যায়—যেমন একবার “এক পাতা” মোডে, আরেকবার “জুমযোগ্য ক্যানভাস” চালু করে। প্রতিটি আইকনের আলাদা ছবি, সেটিং ও আলাদা নোট থাকে।",
+    "multiAndroid": "একই Chrome প্রোফাইলের একাধিক শর্টকাট সাধারণত একই সেটিং ও নোট ভাগ করে। #paper=zoomable যুক্ত লিংক সরাসরি জুম মোডে খোলে।"
+  },
+  "id": {
+    "multiTitle": "Tambah beberapa salinan",
+    "multiApple": "Anda bisa menambahkan ke Layar Utama lebih dari sekali dari Safari—misalnya satu dalam mode “Satu halaman” dan satu lagi setelah beralih ke “Kanvas dapat diperbesar”. Tiap ikon punya tampilan, pengaturan, dan lembar terpisah.",
+    "multiAndroid": "Beberapa pintasan di profil Chrome yang sama biasanya berbagi pengaturan dan catatan. Tautan berakhiran #paper=zoomable langsung membuka mode kanvas dapat diperbesar."
+  },
+  "vi": {
+    "multiTitle": "Thêm nhiều bản sao",
+    "multiApple": "Bạn có thể thêm vào Màn hình chính nhiều lần từ Safari—ví dụ một bản ở chế độ “Một trang” và bản khác sau khi chuyển sang “Khung vẽ thu phóng”. Mỗi biểu tượng có hình riêng, cài đặt riêng và tờ giấy riêng.",
+    "multiAndroid": "Nhiều lối tắt trong cùng hồ sơ Chrome thường dùng chung cài đặt và ghi chú. Liên kết có đuôi #paper=zoomable sẽ mở thẳng ở chế độ khung vẽ thu phóng."
+  },
+  "th": {
+    "multiTitle": "เพิ่มหลายชุดบนหน้าจอโฮม",
+    "multiApple": "คุณสามารถเพิ่มลงหน้าจอโฮมจาก Safari ได้มากกว่าหนึ่งครั้ง เช่น แบบ “หน้าเดียว” หนึ่งไอคอน และสลับเป็น “กระดาษย่อขยายได้” แล้วเพิ่มอีกไอคอน แต่ละไอคอนจะมีภาพ การตั้งค่า และกระดาษแยกจากกัน",
+    "multiAndroid": "ทางลัดหลายอันในโปรไฟล์ Chrome เดียวกันมักใช้การตั้งค่าและโน้ตร่วมกัน ลิงก์ที่ลงท้ายด้วย #paper=zoomable จะเปิดในโหมดกระดาษย่อขยายได้ทันที"
+  }
+})) Object.assign(messages[code], labels);
+
 for (const t of Object.values(messages)) {
   t.paperGuide = [t.guide, t.autoSave, t.backupStart + t.screenshot + t.backupEnd,
-    t.clearGuide, t.eraser, t.eraseGuide].join(' ');
+    t.clearGuide, t.eraser, t.eraseGuide, t.zoomablePaper, t.zoomGuide].join(' ');
 }
 
 function matchLanguage(tag) {

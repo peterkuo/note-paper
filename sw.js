@@ -12,7 +12,8 @@ const files = [
   './manifest-vi.webmanifest', './manifest-th.webmanifest',
   './version.js', './locales.js', './site.js', './download.js', './versions.js', './offline.html', './LICENSE',
   shortcut,
-  './icons/app-180.png', './icons/app-192.png', './icons/app-512.png'
+  './icons/app-180.png', './icons/app-192.png', './icons/app-512.png',
+  './icons/canvas-180.png', './icons/canvas-192.png'
 ];
 
 async function versionOf(response) {
