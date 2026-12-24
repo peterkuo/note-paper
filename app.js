@@ -22,6 +22,7 @@ function drawSample(ctx, last, p) {
 }
 
 const UNDO_MS = 3000;
+const MAX_UNDO = 20;
 const TAP_RADIUS = 12; // CSS pixels from the first contact, independent of screen density.
 
 const DEFAULT_ERASER = 5;
@@ -108,9 +109,35 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   let overview = false;
   let right = 0, bottom = 0;
   let discarded = null;
+  let undoSteps = 0;
+  let redoStack = [];
   let timeout;
   let lastSaved = null;
   let unsaved = false;
+
+  function canUndo() {
+    return Boolean(discarded) || (zoomable && undoSteps > 0 && strokes.length > 0);
+  }
+
+  function canRedo() {
+    return zoomable && redoStack.length > 0;
+  }
+
+  function syncButtons() {
+    update(strokes.length > 0, canUndo(), canRedo());
+  }
+
+  function recalcBounds() {
+    right = 0;
+    bottom = 0;
+    for (const s of strokes) {
+      if (s.eraseMM > 0) continue;
+      for (const p of s.points) {
+        if (p.x > right) right = p.x;
+        if (p.y > bottom) bottom = p.y;
+      }
+    }
+  }
 
   function setEraserHint(visible) {
     if (visible === eraserVisible) return;
@@ -171,9 +198,11 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       const sheet = raw === null ? {right:0, bottom:0, strokes:[]} : decodeSheet(raw);
       forget();
       ({strokes, right, bottom} = sheet);
+      undoSteps = 0;
+      redoStack = [];
       lastSaved = raw;
       resize();
-      update(strokes.length > 0, false);
+      syncButtons();
       store.warn(false);
     } catch {
       store.warn(true);
@@ -188,7 +217,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   function expire() {
     if (!discarded) return;
     forget();
-    update(strokes.length > 0, false);
+    syncButtons();
   }
 
   function checkExpiry() {
@@ -200,7 +229,9 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     const {points} = strokes.at(-1);
     if (points.length > 1) drawSample(ctx, points.at(-1), null);
     active = null;
+    if (zoomable) undoSteps = Math.min(MAX_UNDO, undoSteps + 1);
     save();
+    if (zoomable) syncButtons();
   }
 
   function resetPointers() {
@@ -312,8 +343,9 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     opts.onDrawStart?.();
     active = event.pointerId;
     checkExpiry();
+    redoStack = [];
     if (strokes.length) expire();
-    else update(true, !!discarded);
+    else update(true, !!discarded, false);
     const strokeWidth = (eraseMM > 0 ? eraseMM : 1) * MM / scale;
     setTool(eraseMM, strokeWidth);
     strokes.push({points:[], eraseMM, lineWidth:strokeWidth});
@@ -609,6 +641,8 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       timeout = setTimeout(expire, UNDO_MS);
     }
     strokes = [];
+    undoSteps = 0;
+    redoStack = [];
     right = bottom = 0;
     if (zoomable) {
       scale = 1;
@@ -617,19 +651,45 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     }
     save();
     resize();
-    update(false, true);
+    syncButtons();
   }
 
   function undo() {
     // Timers can be delayed in a background tab. Recheck before restoring.
     checkExpiry();
-    if (!discarded) return;
-    active = null;
-    ({strokes, right, bottom} = discarded);
-    forget();
+    if (discarded) {
+      active = null;
+      ({strokes, right, bottom} = discarded);
+      forget();
+      redoStack = [];
+      undoSteps = zoomable ? Math.min(MAX_UNDO, strokes.length) : 0;
+      save();
+      resize();
+      syncButtons();
+      return;
+    }
+    if (!zoomable || undoSteps <= 0 || !strokes.length || active !== null) return;
+    const popped = strokes.pop();
+    redoStack.push(popped);
+    if (redoStack.length > MAX_UNDO) redoStack.shift();
+    undoSteps--;
+    recalcBounds();
     save();
-    resize();
-    update(true, false);
+    render();
+    syncButtons();
+  }
+
+  function redo() {
+    checkExpiry();
+    if (!zoomable || !redoStack.length || active !== null) return;
+    if (discarded) expire();
+    const stroke = redoStack.pop();
+    strokes.push(stroke);
+    undoSteps = Math.min(MAX_UNDO, undoSteps + 1);
+    recalcBounds();
+    save();
+    render();
+    syncButtons();
   }
 
   function setZoomable(next) {
@@ -638,11 +698,14 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     resetPointers();
     zoomable = target;
     overview = false;
+    redoStack = [];
+    undoSteps = zoomable ? Math.min(MAX_UNDO, strokes.length) : 0;
     if (!zoomable) {
       resize();
     } else {
       render();
     }
+    syncButtons();
   }
 
   function toggleFit() {
@@ -690,7 +753,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     });
     restore();
   }
-  return {clear, undo, setZoomable, toggleFit, getView: () => ({scale, panX, panY, overview, zoomable})};
+  return {clear, undo, redo, setZoomable, toggleFit, getView: () => ({scale, panX, panY, overview, zoomable})};
 }
 
 // Touch browsers can suppress a click immediately after a handwriting gesture.
@@ -709,6 +772,7 @@ function start() {
   const el = id => document.getElementById(id);
   const trash = el('trash');
   const undo = el('undo');
+  const redo = el('redo');
   const eraserWidth = el('eraserWidth');
   const paperMode = el('paperMode');
   const toolDock = el('toolDock');
@@ -826,9 +890,10 @@ function start() {
     warn(failed) { el('saveWarning').hidden = !failed; }
   };
 
-  const paper = setupPaper(el('paper'), (hasInk, canUndo) => {
+  const paper = setupPaper(el('paper'), (hasInk, canUndo, canRedo = false) => {
     trash.disabled = !hasInk;
     undo.disabled = !canUndo;
+    redo.disabled = !canRedo;
   }, visible => {
     if (!zoomable) el('eraser').hidden = !visible;
   }, () => Number(eraserWidth.value), inkStore, {
@@ -841,6 +906,7 @@ function start() {
   function applyZoomable(next) {
     zoomable = next;
     toolDock.hidden = !zoomable;
+    redo.hidden = !zoomable;
     closePopover();
     if (!zoomable) el('eraser').hidden = true;
     else syncToolUI();
@@ -850,6 +916,7 @@ function start() {
   }
 
   toolDock.hidden = !zoomable;
+  redo.hidden = !zoomable;
   syncHomeIcon(zoomable);
   syncToolUI();
 
@@ -922,6 +989,15 @@ function start() {
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !eraserPopover.hidden) closePopover();
+    if (!zoomable || event.altKey || el('guideBox')?.open) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      if (event.shiftKey) paper.redo();
+      else paper.undo();
+    } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'y') {
+      event.preventDefault();
+      paper.redo();
+    }
   });
 
   onPress(zoomFit, () => {
@@ -931,6 +1007,7 @@ function start() {
 
   onPress(trash, paper.clear);
   onPress(undo, paper.undo);
+  onPress(redo, paper.redo);
 
   const language = el('language');
   const key = 'webNotePaper.language';
@@ -970,6 +1047,7 @@ function start() {
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     trash.title = t.discard;
     undo.title = t.undo;
+    redo.title = t.redo;
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     paperMode.options[0].textContent = t.paperFixed;

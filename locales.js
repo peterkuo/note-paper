@@ -1288,91 +1288,109 @@ for (const [code, labels] of Object.entries({
 // Keep the canvas description in sync with the five visible paragraphs.
 for (const [code, labels] of Object.entries({
   "en": {
+    "redo": "Redo",
     "multiTitle": "Add multiple copies",
     "multiApple": "You can add Notepad to your Home Screen more than once from Safari—for example, one in Single page mode and another after switching to Zoomable canvas. Each icon keeps its own artwork, settings and separate sheet.",
     "multiAndroid": "Multiple Chrome shortcuts in the same profile usually share one saved sheet and settings. A shortcut URL ending in #paper=zoomable opens directly in zoomable mode."
   },
   "zh-TW": {
+    "redo": "重做",
     "multiTitle": "在主畫面加入多份",
     "multiApple": "可在 Safari 重複加入主畫面：先以「一頁」模式加入一份，再切到「可伸縮畫布」加入第二份。兩份會使用不同圖示，且設定與手寫筆跡各自獨立保存。",
     "multiAndroid": "同一個 Chrome 設定檔的多個捷徑通常共用設定與筆跡；若建立網址結尾為 #paper=zoomable 的捷徑，開啟時會直接進入可伸縮畫布。"
   },
   "zh-CN": {
+    "redo": "重做",
     "multiTitle": "在主屏幕添加多份",
     "multiApple": "可在 Safari 中重复添加到主屏幕：先以“单页”模式添加一份，再切换到“可伸缩画布”添加第二份。两个图标外观不同，设置和手写内容也各自独立保存。",
     "multiAndroid": "同一个 Chrome 配置文件中的多个快捷方式通常共用设置和笔迹；使用 #paper=zoomable 结尾的链接创建快捷方式可直接以可伸缩画布打开。"
   },
   "ja": {
+    "redo": "やり直し",
     "multiTitle": "ホーム画面に複数追加",
     "multiApple": "Safari から複数回ホーム画面に追加できます。たとえば「1ページ」で1つ追加し、「拡大縮小できる用紙」に切り替えてもう1つ追加すると、別のアイコンになり設定もメモも別々に保存されます。",
     "multiAndroid": "同じ Chrome プロファイルの複数ショートカットは通常、設定とメモを共有します。URL の末尾に #paper=zoomable を付けると拡大縮小モードで開けます。"
   },
   "ko": {
+    "redo": "다시 실행",
     "multiTitle": "홈 화면에 여러 개 추가",
     "multiApple": "Safari에서 홈 화면에 여러 번 추가할 수 있어요. ‘한 페이지’로 하나를 추가한 뒤 ‘확대·축소 캔버스’로 바꿔 하나 더 추가하면 아이콘이 다르게 저장되고 설정과 메모도 따로 보관됩니다.",
     "multiAndroid": "같은 Chrome 프로필의 여러 바로가기는 보통 설정과 메모를 공유합니다. 주소 끝에 #paper=zoomable을 붙인 바로가기는 확대·축소 모드로 열립니다."
   },
   "es": {
+    "redo": "Rehacer",
     "multiTitle": "Añadir varias copias",
     "multiApple": "Puedes añadir la app varias veces desde Safari: por ejemplo, una en modo «Una página» y otra tras cambiar a «Lienzo ampliable». Cada icono conserva su propio diseño, ajustes y hoja independiente.",
     "multiAndroid": "Varios accesos directos en el mismo perfil de Chrome suelen compartir los ajustes y la nota. Un enlace terminado en #paper=zoomable abre directamente el lienzo ampliable."
   },
   "pt": {
+    "redo": "Refazer",
     "multiTitle": "Adicionar várias cópias",
     "multiApple": "Você pode adicionar à Tela de Início mais de uma vez pelo Safari: por exemplo, uma em “Página única” e outra após mudar para “Tela expansível”. Cada ícone mantém visual, ajustes e folha independentes.",
     "multiAndroid": "Vários atalhos no mesmo perfil do Chrome costumam compartilhar ajustes e anotações. Um atalho com #paper=zoomable no fim do endereço abre direto no modo expansível."
   },
   "fr": {
+    "redo": "Rétablir",
     "multiTitle": "Ajouter plusieurs copies",
     "multiApple": "Vous pouvez ajouter l’app plusieurs fois depuis Safari : une en « Page unique » et une autre après être passé en « Toile extensible ». Chaque icône garde son visuel, ses réglages et sa feuille séparée.",
     "multiAndroid": "Plusieurs raccourcis dans un même profil Chrome partagent généralement les réglages et la note. Une URL terminée par #paper=zoomable s’ouvre directement en mode extensible."
   },
   "de": {
+    "redo": "Wiederholen",
     "multiTitle": "Mehrere Kopien hinzufügen",
     "multiApple": "In Safari kannst du die App mehrmals zum Home-Bildschirm hinzufügen – etwa einmal als „Eine Seite“ und einmal nach dem Wechsel zu „Zoombare Fläche“. Jedes Symbol behält sein eigenes Icon, seine Einstellungen und ein eigenes Blatt.",
     "multiAndroid": "Mehrere Chrome-Verknüpfungen im selben Profil teilen sich meist Einstellungen und Notiz. Eine URL mit #paper=zoomable öffnet direkt im zoombaren Modus."
   },
   "it": {
+    "redo": "Ripeti",
     "multiTitle": "Aggiungere più copie",
     "multiApple": "Puoi aggiungere l’app più volte da Safari: per esempio una in «Pagina singola» e un’altra dopo aver scelto «Tela espandibile». Ogni icona mantiene grafica, impostazioni e foglio separati.",
     "multiAndroid": "Più collegamenti nello stesso profilo Chrome di solito condividono impostazioni e nota. Un link che termina con #paper=zoomable si apre direttamente in modalità espandibile."
   },
   "ru": {
+    "redo": "Повторить",
     "multiTitle": "Несколько копий на экране",
     "multiApple": "В Safari можно добавить приложение на экран «Домой» несколько раз — например, в режиме «Одна страница», а затем переключиться на «Масштабируемый холст» и добавить ещё раз. У каждого значка будут свой вид, настройки и отдельный лист.",
     "multiAndroid": "Несколько ярлыков в одном профиле Chrome обычно делят настройки и заметку. Ссылка с #paper=zoomable в конце открывает сразу масштабируемый режим."
   },
   "tr": {
+    "redo": "Yinele",
     "multiTitle": "Birden fazla kopya ekleme",
     "multiApple": "Safari’den Ana Ekran’a birden fazla kez ekleyebilirsiniz; örneğin birini “Tek sayfa” modunda, diğerini “Yakınlaştırılabilir tuval”e geçtikten sonra. Her simge kendi görünümünü, ayarlarını ve ayrı sayfasını korur.",
     "multiAndroid": "Aynı Chrome profilindeki birden fazla kısayol genelde aynı ayarları ve notu paylaşır. Sonu #paper=zoomable ile biten bir kısayol doğrudan yakınlaştırılabilir modda açılır."
   },
   "ar": {
+    "redo": "إعادة",
     "multiTitle": "إضافة عدة نسخ",
     "multiApple": "يمكنك الإضافة إلى الشاشة الرئيسية أكثر من مرة من Safari: مثلاً نسخة بوضع «صفحة واحدة» وأخرى بعد التبديل إلى «لوحة قابلة للتكبير». تحتفظ كل أيقونة بشكلها وإعداداتها وورقتها المستقلة.",
     "multiAndroid": "تشترك الاختصارات المتعددة في ملف Chrome نفسه عادةً في الإعدادات والملاحظة. الرابط المنتهي بـ #paper=zoomable يفتح مباشرة بوضع اللوحة القابلة للتكبير."
   },
   "hi": {
+    "redo": "फिर से करें",
     "multiTitle": "कई कॉपी जोड़ें",
     "multiApple": "आप Safari से होम स्क्रीन पर एक से ज़्यादा बार जोड़ सकते हैं—जैसे एक ‘एक पेज’ में और दूसरी ‘ज़ूम करने योग्य कैनवास’ चुनने के बाद। हर आइकन का अलग चित्र, सेटिंग और अलग शीट रहती है।",
     "multiAndroid": "एक ही Chrome प्रोफ़ाइल में बने कई शॉर्टकट आम तौर पर सेटिंग और नोट साझा करते हैं। #paper=zoomable पर समाप्त होने वाला लिंक सीधे ज़ूम मोड में खुलता है।"
   },
   "bn": {
+    "redo": "পুনরায় করুন",
     "multiTitle": "একাধিক কপি যোগ করুন",
     "multiApple": "Safari থেকে হোম স্ক্রিনে একাধিকবার যোগ করা যায়—যেমন একবার “এক পাতা” মোডে, আরেকবার “জুমযোগ্য ক্যানভাস” চালু করে। প্রতিটি আইকনের আলাদা ছবি, সেটিং ও আলাদা নোট থাকে।",
     "multiAndroid": "একই Chrome প্রোফাইলের একাধিক শর্টকাট সাধারণত একই সেটিং ও নোট ভাগ করে। #paper=zoomable যুক্ত লিংক সরাসরি জুম মোডে খোলে।"
   },
   "id": {
+    "redo": "Ulangi",
     "multiTitle": "Tambah beberapa salinan",
     "multiApple": "Anda bisa menambahkan ke Layar Utama lebih dari sekali dari Safari—misalnya satu dalam mode “Satu halaman” dan satu lagi setelah beralih ke “Kanvas dapat diperbesar”. Tiap ikon punya tampilan, pengaturan, dan lembar terpisah.",
     "multiAndroid": "Beberapa pintasan di profil Chrome yang sama biasanya berbagi pengaturan dan catatan. Tautan berakhiran #paper=zoomable langsung membuka mode kanvas dapat diperbesar."
   },
   "vi": {
+    "redo": "Làm lại",
     "multiTitle": "Thêm nhiều bản sao",
     "multiApple": "Bạn có thể thêm vào Màn hình chính nhiều lần từ Safari—ví dụ một bản ở chế độ “Một trang” và bản khác sau khi chuyển sang “Khung vẽ thu phóng”. Mỗi biểu tượng có hình riêng, cài đặt riêng và tờ giấy riêng.",
     "multiAndroid": "Nhiều lối tắt trong cùng hồ sơ Chrome thường dùng chung cài đặt và ghi chú. Liên kết có đuôi #paper=zoomable sẽ mở thẳng ở chế độ khung vẽ thu phóng."
   },
   "th": {
+    "redo": "ทำซ้ำ",
     "multiTitle": "เพิ่มหลายชุดบนหน้าจอโฮม",
     "multiApple": "คุณสามารถเพิ่มลงหน้าจอโฮมจาก Safari ได้มากกว่าหนึ่งครั้ง เช่น แบบ “หน้าเดียว” หนึ่งไอคอน และสลับเป็น “กระดาษย่อขยายได้” แล้วเพิ่มอีกไอคอน แต่ละไอคอนจะมีภาพ การตั้งค่า และกระดาษแยกจากกัน",
     "multiAndroid": "ทางลัดหลายอันในโปรไฟล์ Chrome เดียวกันมักใช้การตั้งค่าและโน้ตร่วมกัน ลิงก์ที่ลงท้ายด้วย #paper=zoomable จะเปิดในโหมดกระดาษย่อขยายได้ทันที"

@@ -73,7 +73,7 @@ button, select {
   background: none;
   padding: 0;
 }
-#trash, #undo, #help, #version {
+#trash, #undo, #redo, #help, #version {
   position: absolute;
   top: var(--top);
   z-index: 2;
@@ -82,6 +82,7 @@ button, select {
   place-items: center;
   color: #756a44;
 }
+#redo[hidden] { display: none }
 #version {
   right: calc(var(--right) + 48px);
   font-size: 11px;
@@ -100,11 +101,12 @@ button, select {
 #help { right: var(--right); width: 48px }
 #trash { left: var(--left); width: 48px; color: #574d33 }
 #undo { left: calc(var(--left) + 48px); width: 48px; color: #183fa7 }
-#trash:disabled, #undo:disabled { color: #999684; cursor: default }
-#trash svg, #undo svg { width: 24px; height: 24px }
-#undo svg { stroke-width: 2.2; stroke-linejoin: round }
+#redo { left: calc(var(--left) + 96px); width: 48px; color: #183fa7 }
+#trash:disabled, #undo:disabled, #redo:disabled { color: #999684; cursor: default }
+#trash svg, #undo svg, #redo svg { width: 24px; height: 24px }
+#undo svg, #redo svg { stroke-width: 2.2; stroke-linejoin: round }
 #trash:enabled:active { color: #9b3024 }
-#undo:enabled { background: #ffffff80; border-radius: 50% }
+#undo:enabled, #redo:enabled { background: #ffffff80; border-radius: 50% }
 svg {
   width: 21px;
   height: 21px;
@@ -286,11 +288,11 @@ label + label { margin-top: -16px; border-top: none }
 #eraser:not([hidden]) {
   position: absolute;
   z-index: 2;
-  top: calc(var(--top) + 8px);
-  left: calc(var(--left) + 96px);
-  right: calc(var(--right) + 96px);
+  top: calc(var(--top) + 48px);
+  left: calc(var(--left) + 12px);
+  right: calc(var(--right) + 12px);
   width: fit-content;
-  max-width: calc(100% - var(--left) - var(--right) - 192px);
+  max-width: calc(100% - var(--left) - var(--right) - 24px);
   margin-inline: auto;
   padding: 5px 9px;
   border-radius: 9px;

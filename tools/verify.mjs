@@ -1227,3 +1227,33 @@ test('zoomable mode provides a distinct Home Screen icon and supports #paper=zoo
   assert.match(js, /icons\/canvas-180\.png/);
   assert.match(js, /location\.hash/);
 });
+
+test('zoomable mode supports up to 20-step undo/redo while preserving 3-second discard restore', () => {
+  const {store} = savedSheet();
+  const s = sheet(() => 5, store, { zoomable: true, getTool: () => 'blue' });
+  for (let i = 0; i < 22; i++) {
+    s.send('down', 10 + i * 5, 40);
+    s.send('up', 10 + i * 5, 60);
+  }
+  assert.equal(JSON.parse(store.raw).slice(2).length, 22);
+  // Undo 21 times — should cap at 20 steps, leaving 2 strokes.
+  for (let i = 0; i < 21; i++) s.undo();
+  assert.equal(JSON.parse(store.raw).slice(2).length, 2);
+  // Redo 3 strokes back -> 5 strokes.
+  for (let i = 0; i < 3; i++) s.redo();
+  assert.equal(JSON.parse(store.raw).slice(2).length, 5);
+  // Drawing a new stroke clears redo stack.
+  s.send('down', 200, 200); s.send('up', 220, 200);
+  assert.equal(JSON.parse(store.raw).slice(2).length, 6);
+  s.redo();
+  assert.equal(JSON.parse(store.raw).slice(2).length, 6);
+  // Discard + undo within 3 seconds restores all 6 strokes.
+  s.clear();
+  assert.equal(store.raw, null);
+  s.undo();
+  assert.equal(JSON.parse(store.raw).slice(2).length, 6);
+  // Fixed mode still disables stroke-level undo.
+  s.setZoomable(false);
+  s.undo();
+  assert.equal(JSON.parse(store.raw).slice(2).length, 6);
+});

@@ -86,7 +86,7 @@ button, select {
   background: none;
   padding: 0;
 }
-#trash, #undo, #help, #version {
+#trash, #undo, #redo, #help, #version {
   position: absolute;
   top: var(--top);
   z-index: 2;
@@ -95,6 +95,7 @@ button, select {
   place-items: center;
   color: #756a44;
 }
+#redo[hidden] { display: none }
 #version {
   right: calc(var(--right) + 48px);
   font-size: 11px;
@@ -113,11 +114,12 @@ button, select {
 #help { right: var(--right); width: 48px }
 #trash { left: var(--left); width: 48px; color: #574d33 }
 #undo { left: calc(var(--left) + 48px); width: 48px; color: #183fa7 }
-#trash:disabled, #undo:disabled { color: #999684; cursor: default }
-#trash svg, #undo svg { width: 24px; height: 24px }
-#undo svg { stroke-width: 2.2; stroke-linejoin: round }
+#redo { left: calc(var(--left) + 96px); width: 48px; color: #183fa7 }
+#trash:disabled, #undo:disabled, #redo:disabled { color: #999684; cursor: default }
+#trash svg, #undo svg, #redo svg { width: 24px; height: 24px }
+#undo svg, #redo svg { stroke-width: 2.2; stroke-linejoin: round }
 #trash:enabled:active { color: #9b3024 }
-#undo:enabled { background: #ffffff80; border-radius: 50% }
+#undo:enabled, #redo:enabled { background: #ffffff80; border-radius: 50% }
 svg {
   width: 21px;
   height: 21px;
@@ -299,11 +301,11 @@ label + label { margin-top: -16px; border-top: none }
 #eraser:not([hidden]) {
   position: absolute;
   z-index: 2;
-  top: calc(var(--top) + 8px);
-  left: calc(var(--left) + 96px);
-  right: calc(var(--right) + 96px);
+  top: calc(var(--top) + 48px);
+  left: calc(var(--left) + 12px);
+  right: calc(var(--right) + 12px);
   width: fit-content;
-  max-width: calc(100% - var(--left) - var(--right) - 192px);
+  max-width: calc(100% - var(--left) - var(--right) - 24px);
   margin-inline: auto;
   padding: 5px 9px;
   border-radius: 9px;
@@ -370,6 +372,11 @@ label + label { margin-top: -16px; border-top: none }
     <button id="undo" data-label="undo" aria-label="Undo discard" disabled>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2"/>
+      </svg>
+    </button>
+    <button id="redo" data-label="redo" aria-label="Redo" disabled hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m15 4 6 6-6 6M20 10H10a7 7 0 0 0-7 7v2"/>
       </svg>
     </button>
     <span id="eraser" role="status" hidden>
@@ -451,7 +458,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v024';
+const RELEASE = 'v025';
 </script>
 <script>
 'use strict';
@@ -1744,91 +1751,109 @@ for (const [code, labels] of Object.entries({
 // Keep the canvas description in sync with the five visible paragraphs.
 for (const [code, labels] of Object.entries({
   "en": {
+    "redo": "Redo",
     "multiTitle": "Add multiple copies",
     "multiApple": "You can add Notepad to your Home Screen more than once from Safari—for example, one in Single page mode and another after switching to Zoomable canvas. Each icon keeps its own artwork, settings and separate sheet.",
     "multiAndroid": "Multiple Chrome shortcuts in the same profile usually share one saved sheet and settings. A shortcut URL ending in #paper=zoomable opens directly in zoomable mode."
   },
   "zh-TW": {
+    "redo": "重做",
     "multiTitle": "在主畫面加入多份",
     "multiApple": "可在 Safari 重複加入主畫面：先以「一頁」模式加入一份，再切到「可伸縮畫布」加入第二份。兩份會使用不同圖示，且設定與手寫筆跡各自獨立保存。",
     "multiAndroid": "同一個 Chrome 設定檔的多個捷徑通常共用設定與筆跡；若建立網址結尾為 #paper=zoomable 的捷徑，開啟時會直接進入可伸縮畫布。"
   },
   "zh-CN": {
+    "redo": "重做",
     "multiTitle": "在主屏幕添加多份",
     "multiApple": "可在 Safari 中重复添加到主屏幕：先以“单页”模式添加一份，再切换到“可伸缩画布”添加第二份。两个图标外观不同，设置和手写内容也各自独立保存。",
     "multiAndroid": "同一个 Chrome 配置文件中的多个快捷方式通常共用设置和笔迹；使用 #paper=zoomable 结尾的链接创建快捷方式可直接以可伸缩画布打开。"
   },
   "ja": {
+    "redo": "やり直し",
     "multiTitle": "ホーム画面に複数追加",
     "multiApple": "Safari から複数回ホーム画面に追加できます。たとえば「1ページ」で1つ追加し、「拡大縮小できる用紙」に切り替えてもう1つ追加すると、別のアイコンになり設定もメモも別々に保存されます。",
     "multiAndroid": "同じ Chrome プロファイルの複数ショートカットは通常、設定とメモを共有します。URL の末尾に #paper=zoomable を付けると拡大縮小モードで開けます。"
   },
   "ko": {
+    "redo": "다시 실행",
     "multiTitle": "홈 화면에 여러 개 추가",
     "multiApple": "Safari에서 홈 화면에 여러 번 추가할 수 있어요. ‘한 페이지’로 하나를 추가한 뒤 ‘확대·축소 캔버스’로 바꿔 하나 더 추가하면 아이콘이 다르게 저장되고 설정과 메모도 따로 보관됩니다.",
     "multiAndroid": "같은 Chrome 프로필의 여러 바로가기는 보통 설정과 메모를 공유합니다. 주소 끝에 #paper=zoomable을 붙인 바로가기는 확대·축소 모드로 열립니다."
   },
   "es": {
+    "redo": "Rehacer",
     "multiTitle": "Añadir varias copias",
     "multiApple": "Puedes añadir la app varias veces desde Safari: por ejemplo, una en modo «Una página» y otra tras cambiar a «Lienzo ampliable». Cada icono conserva su propio diseño, ajustes y hoja independiente.",
     "multiAndroid": "Varios accesos directos en el mismo perfil de Chrome suelen compartir los ajustes y la nota. Un enlace terminado en #paper=zoomable abre directamente el lienzo ampliable."
   },
   "pt": {
+    "redo": "Refazer",
     "multiTitle": "Adicionar várias cópias",
     "multiApple": "Você pode adicionar à Tela de Início mais de uma vez pelo Safari: por exemplo, uma em “Página única” e outra após mudar para “Tela expansível”. Cada ícone mantém visual, ajustes e folha independentes.",
     "multiAndroid": "Vários atalhos no mesmo perfil do Chrome costumam compartilhar ajustes e anotações. Um atalho com #paper=zoomable no fim do endereço abre direto no modo expansível."
   },
   "fr": {
+    "redo": "Rétablir",
     "multiTitle": "Ajouter plusieurs copies",
     "multiApple": "Vous pouvez ajouter l’app plusieurs fois depuis Safari : une en « Page unique » et une autre après être passé en « Toile extensible ». Chaque icône garde son visuel, ses réglages et sa feuille séparée.",
     "multiAndroid": "Plusieurs raccourcis dans un même profil Chrome partagent généralement les réglages et la note. Une URL terminée par #paper=zoomable s’ouvre directement en mode extensible."
   },
   "de": {
+    "redo": "Wiederholen",
     "multiTitle": "Mehrere Kopien hinzufügen",
     "multiApple": "In Safari kannst du die App mehrmals zum Home-Bildschirm hinzufügen – etwa einmal als „Eine Seite“ und einmal nach dem Wechsel zu „Zoombare Fläche“. Jedes Symbol behält sein eigenes Icon, seine Einstellungen und ein eigenes Blatt.",
     "multiAndroid": "Mehrere Chrome-Verknüpfungen im selben Profil teilen sich meist Einstellungen und Notiz. Eine URL mit #paper=zoomable öffnet direkt im zoombaren Modus."
   },
   "it": {
+    "redo": "Ripeti",
     "multiTitle": "Aggiungere più copie",
     "multiApple": "Puoi aggiungere l’app più volte da Safari: per esempio una in «Pagina singola» e un’altra dopo aver scelto «Tela espandibile». Ogni icona mantiene grafica, impostazioni e foglio separati.",
     "multiAndroid": "Più collegamenti nello stesso profilo Chrome di solito condividono impostazioni e nota. Un link che termina con #paper=zoomable si apre direttamente in modalità espandibile."
   },
   "ru": {
+    "redo": "Повторить",
     "multiTitle": "Несколько копий на экране",
     "multiApple": "В Safari можно добавить приложение на экран «Домой» несколько раз — например, в режиме «Одна страница», а затем переключиться на «Масштабируемый холст» и добавить ещё раз. У каждого значка будут свой вид, настройки и отдельный лист.",
     "multiAndroid": "Несколько ярлыков в одном профиле Chrome обычно делят настройки и заметку. Ссылка с #paper=zoomable в конце открывает сразу масштабируемый режим."
   },
   "tr": {
+    "redo": "Yinele",
     "multiTitle": "Birden fazla kopya ekleme",
     "multiApple": "Safari’den Ana Ekran’a birden fazla kez ekleyebilirsiniz; örneğin birini “Tek sayfa” modunda, diğerini “Yakınlaştırılabilir tuval”e geçtikten sonra. Her simge kendi görünümünü, ayarlarını ve ayrı sayfasını korur.",
     "multiAndroid": "Aynı Chrome profilindeki birden fazla kısayol genelde aynı ayarları ve notu paylaşır. Sonu #paper=zoomable ile biten bir kısayol doğrudan yakınlaştırılabilir modda açılır."
   },
   "ar": {
+    "redo": "إعادة",
     "multiTitle": "إضافة عدة نسخ",
     "multiApple": "يمكنك الإضافة إلى الشاشة الرئيسية أكثر من مرة من Safari: مثلاً نسخة بوضع «صفحة واحدة» وأخرى بعد التبديل إلى «لوحة قابلة للتكبير». تحتفظ كل أيقونة بشكلها وإعداداتها وورقتها المستقلة.",
     "multiAndroid": "تشترك الاختصارات المتعددة في ملف Chrome نفسه عادةً في الإعدادات والملاحظة. الرابط المنتهي بـ #paper=zoomable يفتح مباشرة بوضع اللوحة القابلة للتكبير."
   },
   "hi": {
+    "redo": "फिर से करें",
     "multiTitle": "कई कॉपी जोड़ें",
     "multiApple": "आप Safari से होम स्क्रीन पर एक से ज़्यादा बार जोड़ सकते हैं—जैसे एक ‘एक पेज’ में और दूसरी ‘ज़ूम करने योग्य कैनवास’ चुनने के बाद। हर आइकन का अलग चित्र, सेटिंग और अलग शीट रहती है।",
     "multiAndroid": "एक ही Chrome प्रोफ़ाइल में बने कई शॉर्टकट आम तौर पर सेटिंग और नोट साझा करते हैं। #paper=zoomable पर समाप्त होने वाला लिंक सीधे ज़ूम मोड में खुलता है।"
   },
   "bn": {
+    "redo": "পুনরায় করুন",
     "multiTitle": "একাধিক কপি যোগ করুন",
     "multiApple": "Safari থেকে হোম স্ক্রিনে একাধিকবার যোগ করা যায়—যেমন একবার “এক পাতা” মোডে, আরেকবার “জুমযোগ্য ক্যানভাস” চালু করে। প্রতিটি আইকনের আলাদা ছবি, সেটিং ও আলাদা নোট থাকে।",
     "multiAndroid": "একই Chrome প্রোফাইলের একাধিক শর্টকাট সাধারণত একই সেটিং ও নোট ভাগ করে। #paper=zoomable যুক্ত লিংক সরাসরি জুম মোডে খোলে।"
   },
   "id": {
+    "redo": "Ulangi",
     "multiTitle": "Tambah beberapa salinan",
     "multiApple": "Anda bisa menambahkan ke Layar Utama lebih dari sekali dari Safari—misalnya satu dalam mode “Satu halaman” dan satu lagi setelah beralih ke “Kanvas dapat diperbesar”. Tiap ikon punya tampilan, pengaturan, dan lembar terpisah.",
     "multiAndroid": "Beberapa pintasan di profil Chrome yang sama biasanya berbagi pengaturan dan catatan. Tautan berakhiran #paper=zoomable langsung membuka mode kanvas dapat diperbesar."
   },
   "vi": {
+    "redo": "Làm lại",
     "multiTitle": "Thêm nhiều bản sao",
     "multiApple": "Bạn có thể thêm vào Màn hình chính nhiều lần từ Safari—ví dụ một bản ở chế độ “Một trang” và bản khác sau khi chuyển sang “Khung vẽ thu phóng”. Mỗi biểu tượng có hình riêng, cài đặt riêng và tờ giấy riêng.",
     "multiAndroid": "Nhiều lối tắt trong cùng hồ sơ Chrome thường dùng chung cài đặt và ghi chú. Liên kết có đuôi #paper=zoomable sẽ mở thẳng ở chế độ khung vẽ thu phóng."
   },
   "th": {
+    "redo": "ทำซ้ำ",
     "multiTitle": "เพิ่มหลายชุดบนหน้าจอโฮม",
     "multiApple": "คุณสามารถเพิ่มลงหน้าจอโฮมจาก Safari ได้มากกว่าหนึ่งครั้ง เช่น แบบ “หน้าเดียว” หนึ่งไอคอน และสลับเป็น “กระดาษย่อขยายได้” แล้วเพิ่มอีกไอคอน แต่ละไอคอนจะมีภาพ การตั้งค่า และกระดาษแยกจากกัน",
     "multiAndroid": "ทางลัดหลายอันในโปรไฟล์ Chrome เดียวกันมักใช้การตั้งค่าและโน้ตร่วมกัน ลิงก์ที่ลงท้ายด้วย #paper=zoomable จะเปิดในโหมดกระดาษย่อขยายได้ทันที"
@@ -2120,6 +2145,7 @@ function drawSample(ctx, last, p) {
 }
 
 const UNDO_MS = 3000;
+const MAX_UNDO = 20;
 const TAP_RADIUS = 12; // CSS pixels from the first contact, independent of screen density.
 
 const DEFAULT_ERASER = 5;
@@ -2206,9 +2232,35 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   let overview = false;
   let right = 0, bottom = 0;
   let discarded = null;
+  let undoSteps = 0;
+  let redoStack = [];
   let timeout;
   let lastSaved = null;
   let unsaved = false;
+
+  function canUndo() {
+    return Boolean(discarded) || (zoomable && undoSteps > 0 && strokes.length > 0);
+  }
+
+  function canRedo() {
+    return zoomable && redoStack.length > 0;
+  }
+
+  function syncButtons() {
+    update(strokes.length > 0, canUndo(), canRedo());
+  }
+
+  function recalcBounds() {
+    right = 0;
+    bottom = 0;
+    for (const s of strokes) {
+      if (s.eraseMM > 0) continue;
+      for (const p of s.points) {
+        if (p.x > right) right = p.x;
+        if (p.y > bottom) bottom = p.y;
+      }
+    }
+  }
 
   function setEraserHint(visible) {
     if (visible === eraserVisible) return;
@@ -2269,9 +2321,11 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       const sheet = raw === null ? {right:0, bottom:0, strokes:[]} : decodeSheet(raw);
       forget();
       ({strokes, right, bottom} = sheet);
+      undoSteps = 0;
+      redoStack = [];
       lastSaved = raw;
       resize();
-      update(strokes.length > 0, false);
+      syncButtons();
       store.warn(false);
     } catch {
       store.warn(true);
@@ -2286,7 +2340,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   function expire() {
     if (!discarded) return;
     forget();
-    update(strokes.length > 0, false);
+    syncButtons();
   }
 
   function checkExpiry() {
@@ -2298,7 +2352,9 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     const {points} = strokes.at(-1);
     if (points.length > 1) drawSample(ctx, points.at(-1), null);
     active = null;
+    if (zoomable) undoSteps = Math.min(MAX_UNDO, undoSteps + 1);
     save();
+    if (zoomable) syncButtons();
   }
 
   function resetPointers() {
@@ -2410,8 +2466,9 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     opts.onDrawStart?.();
     active = event.pointerId;
     checkExpiry();
+    redoStack = [];
     if (strokes.length) expire();
-    else update(true, !!discarded);
+    else update(true, !!discarded, false);
     const strokeWidth = (eraseMM > 0 ? eraseMM : 1) * MM / scale;
     setTool(eraseMM, strokeWidth);
     strokes.push({points:[], eraseMM, lineWidth:strokeWidth});
@@ -2707,6 +2764,8 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       timeout = setTimeout(expire, UNDO_MS);
     }
     strokes = [];
+    undoSteps = 0;
+    redoStack = [];
     right = bottom = 0;
     if (zoomable) {
       scale = 1;
@@ -2715,19 +2774,45 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     }
     save();
     resize();
-    update(false, true);
+    syncButtons();
   }
 
   function undo() {
     // Timers can be delayed in a background tab. Recheck before restoring.
     checkExpiry();
-    if (!discarded) return;
-    active = null;
-    ({strokes, right, bottom} = discarded);
-    forget();
+    if (discarded) {
+      active = null;
+      ({strokes, right, bottom} = discarded);
+      forget();
+      redoStack = [];
+      undoSteps = zoomable ? Math.min(MAX_UNDO, strokes.length) : 0;
+      save();
+      resize();
+      syncButtons();
+      return;
+    }
+    if (!zoomable || undoSteps <= 0 || !strokes.length || active !== null) return;
+    const popped = strokes.pop();
+    redoStack.push(popped);
+    if (redoStack.length > MAX_UNDO) redoStack.shift();
+    undoSteps--;
+    recalcBounds();
     save();
-    resize();
-    update(true, false);
+    render();
+    syncButtons();
+  }
+
+  function redo() {
+    checkExpiry();
+    if (!zoomable || !redoStack.length || active !== null) return;
+    if (discarded) expire();
+    const stroke = redoStack.pop();
+    strokes.push(stroke);
+    undoSteps = Math.min(MAX_UNDO, undoSteps + 1);
+    recalcBounds();
+    save();
+    render();
+    syncButtons();
   }
 
   function setZoomable(next) {
@@ -2736,11 +2821,14 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     resetPointers();
     zoomable = target;
     overview = false;
+    redoStack = [];
+    undoSteps = zoomable ? Math.min(MAX_UNDO, strokes.length) : 0;
     if (!zoomable) {
       resize();
     } else {
       render();
     }
+    syncButtons();
   }
 
   function toggleFit() {
@@ -2788,7 +2876,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     });
     restore();
   }
-  return {clear, undo, setZoomable, toggleFit, getView: () => ({scale, panX, panY, overview, zoomable})};
+  return {clear, undo, redo, setZoomable, toggleFit, getView: () => ({scale, panX, panY, overview, zoomable})};
 }
 
 // Touch browsers can suppress a click immediately after a handwriting gesture.
@@ -2807,6 +2895,7 @@ function start() {
   const el = id => document.getElementById(id);
   const trash = el('trash');
   const undo = el('undo');
+  const redo = el('redo');
   const eraserWidth = el('eraserWidth');
   const paperMode = el('paperMode');
   const toolDock = el('toolDock');
@@ -2924,9 +3013,10 @@ function start() {
     warn(failed) { el('saveWarning').hidden = !failed; }
   };
 
-  const paper = setupPaper(el('paper'), (hasInk, canUndo) => {
+  const paper = setupPaper(el('paper'), (hasInk, canUndo, canRedo = false) => {
     trash.disabled = !hasInk;
     undo.disabled = !canUndo;
+    redo.disabled = !canRedo;
   }, visible => {
     if (!zoomable) el('eraser').hidden = !visible;
   }, () => Number(eraserWidth.value), inkStore, {
@@ -2939,6 +3029,7 @@ function start() {
   function applyZoomable(next) {
     zoomable = next;
     toolDock.hidden = !zoomable;
+    redo.hidden = !zoomable;
     closePopover();
     if (!zoomable) el('eraser').hidden = true;
     else syncToolUI();
@@ -2948,6 +3039,7 @@ function start() {
   }
 
   toolDock.hidden = !zoomable;
+  redo.hidden = !zoomable;
   syncHomeIcon(zoomable);
   syncToolUI();
 
@@ -3020,6 +3112,15 @@ function start() {
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !eraserPopover.hidden) closePopover();
+    if (!zoomable || event.altKey || el('guideBox')?.open) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      if (event.shiftKey) paper.redo();
+      else paper.undo();
+    } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'y') {
+      event.preventDefault();
+      paper.redo();
+    }
   });
 
   onPress(zoomFit, () => {
@@ -3029,6 +3130,7 @@ function start() {
 
   onPress(trash, paper.clear);
   onPress(undo, paper.undo);
+  onPress(redo, paper.redo);
 
   const language = el('language');
   const key = 'webNotePaper.language';
@@ -3068,6 +3170,7 @@ function start() {
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     trash.title = t.discard;
     undo.title = t.undo;
+    redo.title = t.redo;
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     paperMode.options[0].textContent = t.paperFixed;
