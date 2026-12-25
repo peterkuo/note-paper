@@ -6,10 +6,14 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#fff4bd">
   <meta name="description" content="One sheet of paper and a blue pen. Write with your finger. Reopen your sheet in the same browser, or tap the bin to clear it.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Notepad – Handwritten notes on a single sheet">
+  <meta property="og:description" content="One sheet of paper and a blue pen. Write with your finger. Reopen your sheet in the same browser, or tap the bin to clear it.">
   <title>Notepad – Handwritten notes on a single sheet</title>
   <meta name="apple-mobile-web-app-title" content="Notepad">
   <meta name="application-name" content="Notepad">
   <!-- web:head -->
+  <meta property="og:image" content="https://peterkuo.github.io/note-paper/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/note-paper/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/note-paper/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/note-paper/?lang=en">
@@ -97,6 +101,10 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button data-label="close">×</button>
     </form>
+    <button type="button" id="shareApp" class="share-app-btn" data-label="shareAppLabel" aria-label="Share Notepad link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4m0-11-6.8 4"/></svg>
+      <span data-text="shareApp">Share this app</span>
+    </button>
     <label>
       <span data-text="language">Language</span>
       <select id="language"></select>
@@ -190,6 +198,14 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       <p class="more-apps"><a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" data-label="moreAppsLabel"></a></p>
     </footer>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
   </dialog>
+  <div id="errorBanner" role="alert" hidden>
+    <p data-text="errorNotice">Something went wrong. Your saved note has not been cleared.</p>
+    <div class="error-actions">
+      <button type="button" id="errorReload" data-text="reloadApp">Reload</button>
+      <button type="button" id="errorReset" data-text="resetSettings">Reset settings</button>
+    </div>
+  </div>
 </body>
 </html>

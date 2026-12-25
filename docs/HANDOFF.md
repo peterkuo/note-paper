@@ -1,6 +1,26 @@
 # note-paper 接手紀錄
 
-## 當前階段收尾（2026-12-24 · v025 已發布）
+## 當前階段收尾（2026-12-25 · v026 R2 規範升級與發布）
+
+- **現在做到哪**：`v026` 完成最新 `webapp-kit` 規範（`d6540e5`）全面升級、R053 分享按鈕、UI 質感打磨、Bug 修復與 GitHub Actions CI；`v025`（`4c050eb`）已封存於 `history/v025.html` 並登錄 `history/index.json`。
+  - **四層 `docs/KNOWLEDGE.md`**：重整為 ⚠️／🎯／💡／⭐／📥 四層結構（≤ 150 行），保留全部原有憲法、關鍵決策與踩坑解法。
+  - **防禦性前端與零 CDN**：所有儲存讀寫經安全 `try/catch` wrapper 處理且嚴守 `history.mjs` 隔離規則；新增 `webNotePaper.meta.v1`（`schemaVersion: 1`）與 `decodeSheet` 損毀 JSON 安全降級（不白屏不崩潰）；新增全域 `window.error` / `unhandledrejection` 逃生出口 `#errorBanner`（含「重新載入」與「重設設定」，不誤刪手寫筆跡）。
+  - **R053 分享按鈕與微互動**：依純個人即時工具歸類於「？」說明頁頂端顯眼處（維持主頁 80/20 極簡），點擊優先呼叫 `navigator.share`，不支援時降級複製乾淨正式網址 `https://peterkuo.github.io/note-paper/` 並顯示約 1.8 秒自動淡出、不擠動版面的 `#toast`（補齊 18 語系文案）；補齊 `?` 鍵開說明（`Esc` 關 popover／說明、`Ctrl/⌘+S` 下載離線單檔）。
+  - **系列一致性與 UI 打磨**：對齊共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`，橫線間距改名 `--rule-gap`）；`#version .byline` 調深為 `#6f6647` 達 WCAG AA 對比度（~5.1:1）；補齊 `:focus-visible`、`@media (prefers-reduced-motion: reduce)`、Open Graph（`og:type`、`og:title`、`og:description`、`og:image`）；打磨 `#guideBox` 陰影層次、`<select>` 圓角內距、`#offline` 按鈕卡片樣式與 `#toolDock` `backdrop-filter`；確保所有觸控目標 ≥ 44×44px。
+  - **Bug 修復與 CI**：修復 `tools/preview.mjs` 漏放行 `icons/canvas-\d+.png`（導致本機預覽切換可伸縮畫布時圖示 404），並匯出 `isAllowedPreviewFile` 供新增的 `tools/smoke.mjs` 共用；補齊 `.github/workflows/verify.yml`。
+- **怎麼測試**：
+  - 靜態／單元測試：`node --test tools/verify.mjs`（66/66 通過）
+  - 本機預覽：`node tools/preview.mjs 4324`
+  - CI 煙霧測試（需 Playwright）：`node tools/smoke.mjs`
+  - 離線檔與圖示重建：`node tools/icons.mjs`、`node tools/offline.mjs`
+- **已知限制與待實機項目**：
+  - 本輪已完成無頭 Edge（桌面 `1280x800`、手機 `390x844`）與離線單檔 `file://` 煙霧驗證；iPhone/iPad Safari 雙指縮放平移手感、長按橡皮擦寬度、Undo/Redo、系統分享選單與加入多份不同圖示仍待手機實機確認。
+- **下一步**：
+  1. 線上 GitHub Actions CI 首跑結果確認與 GitHub Pages 部署查證。
+  2. 由協調者批次同步 `webApps` 公開清單至 `v026`（本專案不自行修改 `webApps`）。
+  3. 手機實機試用 `v025`/`v026` 後再依回饋微調。
+
+## v025 階段紀錄（2026-12-24 · 已封存於 history/v025.html）
 
 - **現在做到哪**：`v025`（`32247b3`）已推送 `origin/main` 並完成 GitHub Pages 部署（`status: "built"`，`https://peterkuo.github.io/note-paper/`）；`v023` 與 `v024` 皆已封存於 `history/`。本次完成「可伸縮畫布」模式（預設關閉維持極簡一頁）、四色純線稿工具列（藍／黑／紅／橡皮擦）、長按橡皮擦快速寬度（1～30 mm）、1 實體像素縮小下限與橫線淡出、一鍵全覽 ↔ 100%、20 步 Undo / Redo（沿用左上角 `↩` 並新增同風格 `↪`）、伸縮畫布專屬圖示與 `#paper=zoomable` 參數、18 語系與 R042（`by TaiOne` 與公開清單連結）。
 - **怎麼測試**：

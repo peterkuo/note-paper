@@ -1,6 +1,9 @@
 'use strict';
 
 const INK = '#183fa7';
+const SCHEMA_VERSION = 1;
+const META_KEY = 'webNotePaper.meta.v1';
+const SHARE_URL = 'https://peterkuo.github.io/note-paper/';
 const PEN_COLORS = { blue: INK, black: '#1f2421', red: '#b82e24' };
 const COLOR_CODE = { blue: 0, black: -1, red: -2 };
 const CODE_COLOR = { 0: INK, '-1': '#1f2421', '-2': '#b82e24' };
@@ -69,8 +72,33 @@ function encodeStroke(stroke) {
   return stroke.encoded;
 }
 
+function safeStorageGet(k) {
+  try { return localStorage.getItem(k); } catch { return null; }
+}
+function safeStorageSet(k, v) {
+  try { localStorage.setItem(k, v); return true; } catch { return false; }
+}
+function safeStorageRemove(k) {
+  try { localStorage.removeItem(k); return true; } catch { return false; }
+}
+function readJsonSafe(k, fallback) {
+  const raw = safeStorageGet(k);
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function decodeSheet(raw) {
-  const data = JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+  const data = Array.isArray(parsed)
+    ? parsed
+    : (parsed && typeof parsed === 'object' && parsed.schemaVersion === SCHEMA_VERSION && Array.isArray(parsed.sheet)
+      ? parsed.sheet
+      : null);
   if (!Array.isArray(data)) throw Error('Invalid sheet');
   const [right, bottom, ...rows] = data;
   if (![right, bottom].every(n => Number.isFinite(n) && n >= 0)) throw Error('Invalid bounds');
@@ -205,6 +233,13 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       syncButtons();
       store.warn(false);
     } catch {
+      forget();
+      strokes = [];
+      right = bottom = 0;
+      undoSteps = 0;
+      redoStack = [];
+      resize();
+      syncButtons();
       store.warn(true);
     }
   }
@@ -785,18 +820,20 @@ function start() {
   const zoomKey = 'webNotePaper.zoomable';
   const penKey = 'webNotePaper.penColor';
 
+  const meta = readJsonSafe(META_KEY, null);
+  if (!meta || meta.schemaVersion !== SCHEMA_VERSION) {
+    safeStorageSet(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION }));
+  }
+
   for (const n of ERASER_OPTIONS) eraserWidth.add(new Option(n + ' mm', n));
   eraserWidth.value = DEFAULT_ERASER;
-  try {
-    const saved = Number(localStorage.getItem(eraserKey));
-    if (Number.isInteger(saved) && saved >= 1 && saved <= MAX_ERASER) {
-      if (!ERASER_OPTIONS.includes(saved)) eraserWidth.add(new Option(saved + ' mm', saved));
-      eraserWidth.value = String(saved);
-    }
-  } catch {}
+  const saved = Number(safeStorageGet(eraserKey));
+  if (Number.isInteger(saved) && saved >= 1 && saved <= MAX_ERASER) {
+    if (!ERASER_OPTIONS.includes(saved)) eraserWidth.add(new Option(saved + ' mm', saved));
+    eraserWidth.value = String(saved);
+  }
 
-  let zoomable = false;
-  try { zoomable = localStorage.getItem(zoomKey) === '1'; } catch {}
+  let zoomable = safeStorageGet(zoomKey) === '1';
   const hashPaper = new URLSearchParams(location.hash.replace(/^#/, '')).get('paper');
   if (hashPaper === 'zoomable') zoomable = true;
   else if (hashPaper === 'fixed') zoomable = false;
@@ -813,10 +850,8 @@ function start() {
   }
 
   let lastPen = 'blue';
-  try {
-    const savedPen = localStorage.getItem(penKey);
-    if (savedPen === 'blue' || savedPen === 'black' || savedPen === 'red') lastPen = savedPen;
-  } catch {}
+  const savedPen = safeStorageGet(penKey);
+  if (savedPen === 'blue' || savedPen === 'black' || savedPen === 'red') lastPen = savedPen;
   let currentTool = lastPen; // Never start in eraser mode on page open.
 
   function syncEraserUI() {
@@ -833,7 +868,7 @@ function start() {
     if (!Number.isInteger(n) || n < 1 || n > MAX_ERASER) return;
     eraserWidth.value = String(n);
     syncEraserUI();
-    try { localStorage.setItem(eraserKey, String(n)); } catch {}
+    safeStorageSet(eraserKey, String(n));
   }
 
   function syncToolUI() {
@@ -847,7 +882,7 @@ function start() {
     currentTool = tool;
     if (tool !== 'eraser') {
       lastPen = tool;
-      try { localStorage.setItem(penKey, tool); } catch {}
+      safeStorageSet(penKey, tool);
     }
     syncToolUI();
   }
@@ -863,7 +898,8 @@ function start() {
       main.style.removeProperty('--rule-alpha');
       return;
     }
-    const baseLine = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--line')) || 44;
+    const rootStyle = getComputedStyle(document.documentElement);
+    const baseLine = parseFloat(rootStyle.getPropertyValue('--rule-gap')) || parseFloat(rootStyle.getPropertyValue('--line')) || 44;
     const step = Math.max(baseLine * viewScale, 4);
     const alpha = viewScale >= 0.5 ? 0.1686 : viewScale <= 0.3 ? 0 : 0.1686 * (viewScale - 0.3) / 0.2;
     const mod = ((48 + viewY) % step + step) % step;
@@ -912,7 +948,7 @@ function start() {
     else syncToolUI();
     syncHomeIcon(zoomable);
     paper.setZoomable(zoomable);
-    try { localStorage.setItem(zoomKey, zoomable ? '1' : '0'); } catch {}
+    safeStorageSet(zoomKey, zoomable ? '1' : '0');
   }
 
   toolDock.hidden = !zoomable;
@@ -1012,7 +1048,7 @@ function start() {
   const language = el('language');
   const key = 'webNotePaper.language';
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-  try { choice ||= matchLanguage(localStorage.getItem(key)); } catch {}
+  choice ||= matchLanguage(safeStorageGet(key));
   el('release').textContent = RELEASE;
   language.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
@@ -1059,10 +1095,8 @@ function start() {
   }
   language.onchange = () => {
     choice = matchLanguage(language.value);
-    try {
-      if (choice) localStorage.setItem(key, choice);
-      else localStorage.removeItem(key);
-    } catch {}
+    if (choice) safeStorageSet(key, choice);
+    else safeStorageRemove(key);
     if (location.protocol !== 'file:') {
       const url = new URL(location.href);
       url.searchParams.delete('lang');
@@ -1073,6 +1107,61 @@ function start() {
   window.addEventListener('languagechange', () => { if (!choice) translate(); });
   const help = el('help');
   const guide = el('guideBox');
+  const toast = el('toast');
+  let toastTimer = null;
+  let toastHideTimer = null;
+  function showToast(text) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    toast.textContent = text;
+    toast.hidden = false;
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      toastHideTimer = setTimeout(() => { toast.hidden = true; }, 220);
+    }, 1800);
+  }
+  function fallbackCopy(text) {
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.cssText = 'position:fixed;opacity:0;pointer-events:none;left:-9999px;top:0';
+      (guide.open ? guide : document.body).append(area);
+      area.select();
+      const ok = document.execCommand?.('copy');
+      area.remove();
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  }
+  const shareApp = el('shareApp');
+  if (shareApp) {
+    shareApp.onclick = async () => {
+      const lang = document.documentElement.lang;
+      const t = messages[lang] || messages.en;
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: document.title, url: SHARE_URL });
+          return;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
+        }
+      }
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(SHARE_URL);
+          showToast(t.shareCopied);
+          return;
+        }
+      } catch { /* Fallback copy below. */ }
+      if (fallbackCopy(SHARE_URL)) showToast(t.shareCopied);
+      else showToast(t.shareCopyFailed + ' ' + SHARE_URL);
+    };
+  }
   function openHelp() {
     closePopover();
     if (!guide.open) {
@@ -1081,8 +1170,35 @@ function start() {
     }
   }
   onPress(help, openHelp);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === '?' && !guide.open) {
+      const tag = event.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      event.preventDefault();
+      openHelp();
+    }
+  });
+
+  // Global error escape hatch: surface a calm recovery bar without wiping ink.
+  const errorBanner = el('errorBanner');
+  function showRecovery(reason) {
+    if (!errorBanner) return;
+    const msg = String(reason?.message || reason || '');
+    if (/ResizeObserver loop|AbortError/i.test(msg)) return;
+    errorBanner.hidden = false;
+  }
+  window.addEventListener('error', event => showRecovery(event.error || event.message));
+  window.addEventListener('unhandledrejection', event => showRecovery(event.reason));
+  const errorReload = el('errorReload');
+  const errorReset = el('errorReset');
+  if (errorReload) onPress(errorReload, () => location.reload());
+  if (errorReset) onPress(errorReset, () => {
+    for (const k of [META_KEY, eraserKey, zoomKey, penKey, key]) safeStorageRemove(k);
+    location.reload();
+  });
   translate();
 }
 
-if (typeof module !== 'undefined') module.exports = { setupPaper, MM, INK, PEN_COLORS };
+if (typeof module !== 'undefined') module.exports = { setupPaper, decodeSheet, MM, INK, PEN_COLORS };
 else start();

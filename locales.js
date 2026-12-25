@@ -1621,3 +1621,169 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+// R053 share action and defensive error recovery UI labels.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "shareApp": "Share this app",
+    "shareAppLabel": "Share Notepad link",
+    "shareCopied": "Link copied. Ready to share.",
+    "shareCopyFailed": "Could not copy automatically. Copy this link:",
+    "errorNotice": "Something went wrong. Your saved note has not been cleared.",
+    "reloadApp": "Reload",
+    "resetSettings": "Reset settings"
+  },
+  "zh-TW": {
+    "shareApp": "分享這個工具",
+    "shareAppLabel": "分享便條紙連結",
+    "shareCopied": "已複製網址，貼上即可分享。",
+    "shareCopyFailed": "無法自動複製，請手動複製網址：",
+    "errorNotice": "發生預期外錯誤，你的便條內容未受清除。",
+    "reloadApp": "重新載入",
+    "resetSettings": "重設設定"
+  },
+  "zh-CN": {
+    "shareApp": "分享这个工具",
+    "shareAppLabel": "分享便条纸链接",
+    "shareCopied": "已复制网址，粘贴即可分享。",
+    "shareCopyFailed": "无法自动复制，请手动复制网址：",
+    "errorNotice": "发生意外错误，你的便条内容未被清除。",
+    "reloadApp": "重新加载",
+    "resetSettings": "重置设置"
+  },
+  "ja": {
+    "shareApp": "このアプリを共有",
+    "shareAppLabel": "手書きメモのリンクを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareCopyFailed": "自動コピーできません。次のリンクをコピーしてください：",
+    "errorNotice": "予期しないエラーが発生しました。保存されたメモは消えていません。",
+    "reloadApp": "再読み込み",
+    "resetSettings": "設定をリセット"
+  },
+  "ko": {
+    "shareApp": "이 앱 공유",
+    "shareAppLabel": "메모장 링크 공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareCopyFailed": "자동 복사할 수 없습니다. 아래 링크를 복사하세요:",
+    "errorNotice": "예기치 않은 오류가 발생했습니다. 저장된 메모는 지워지지 않았습니다.",
+    "reloadApp": "새로고침",
+    "resetSettings": "설정 초기화"
+  },
+  "es": {
+    "shareApp": "Compartir esta app",
+    "shareAppLabel": "Compartir enlace de Notepad",
+    "shareCopied": "Enlace copiado. Listo para compartir.",
+    "shareCopyFailed": "No se pudo copiar automáticamente. Copia este enlace:",
+    "errorNotice": "Ocurrió un error. Tu nota guardada no se ha borrado.",
+    "reloadApp": "Recargar",
+    "resetSettings": "Restablecer ajustes"
+  },
+  "pt": {
+    "shareApp": "Compartilhar este app",
+    "shareAppLabel": "Compartilhar link do Bloco de Notas",
+    "shareCopied": "Link copiado. Pronto para compartilhar.",
+    "shareCopyFailed": "Não foi possível copiar automaticamente. Copie este link:",
+    "errorNotice": "Ocorreu um erro inesperado. Sua nota salva não foi apagada.",
+    "reloadApp": "Recarregar",
+    "resetSettings": "Redefinir ajustes"
+  },
+  "fr": {
+    "shareApp": "Partager cette app",
+    "shareAppLabel": "Partager le lien du Bloc-notes",
+    "shareCopied": "Lien copié. Prêt à partager.",
+    "shareCopyFailed": "Copie automatique impossible. Copiez ce lien :",
+    "errorNotice": "Une erreur est survenue. Votre note enregistrée n’a pas été effacée.",
+    "reloadApp": "Recharger",
+    "resetSettings": "Réinitialiser les réglages"
+  },
+  "de": {
+    "shareApp": "Diese App teilen",
+    "shareAppLabel": "Link zu Notepad teilen",
+    "shareCopied": "Link kopiert. Bereit zum Teilen.",
+    "shareCopyFailed": "Automatisches Kopieren nicht möglich. Bitte Link kopieren:",
+    "errorNotice": "Ein Fehler ist aufgetreten. Deine gespeicherte Notiz wurde nicht gelöscht.",
+    "reloadApp": "Neu laden",
+    "resetSettings": "Einstellungen zurücksetzen"
+  },
+  "it": {
+    "shareApp": "Condividi questa app",
+    "shareAppLabel": "Condividi il link di Blocco note",
+    "shareCopied": "Link copiato. Pronto per la condivisione.",
+    "shareCopyFailed": "Impossibile copiare automaticamente. Copia questo link:",
+    "errorNotice": "Si è verificato un errore. La tua nota salvata non è stata cancellata.",
+    "reloadApp": "Ricarica",
+    "resetSettings": "Ripristina impostazioni"
+  },
+  "ru": {
+    "shareApp": "Поделиться приложением",
+    "shareAppLabel": "Поделиться ссылкой на Блокнот",
+    "shareCopied": "Ссылка скопирована.",
+    "shareCopyFailed": "Не удалось скопировать автоматически. Скопируйте ссылку:",
+    "errorNotice": "Произошла ошибка. Сохранённая заметка не удалена.",
+    "reloadApp": "Перезагрузить",
+    "resetSettings": "Сбросить настройки"
+  },
+  "tr": {
+    "shareApp": "Bu uygulamayı paylaş",
+    "shareAppLabel": "Not defteri bağlantısını paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareCopyFailed": "Otomatik kopyalanamadı. Bu bağlantıyı kopyalayın:",
+    "errorNotice": "Beklenmeyen bir hata oluştu. Kayıtlı notunuz silinmedi.",
+    "reloadApp": "Yeniden yükle",
+    "resetSettings": "Ayarları sıfırla"
+  },
+  "ar": {
+    "shareApp": "مشاركة هذا التطبيق",
+    "shareAppLabel": "مشاركة رابط المفكرة",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareCopyFailed": "تعذر النسخ تلقائيًا. انسخ هذا الرابط:",
+    "errorNotice": "حدث خطأ غير متوقع. لم تُحذف ملاحظتك المحفوظة.",
+    "reloadApp": "إعادة التحميل",
+    "resetSettings": "إعادة ضبط الإعدادات"
+  },
+  "hi": {
+    "shareApp": "यह ऐप शेयर करें",
+    "shareAppLabel": "नोटपैड लिंक शेयर करें",
+    "shareCopied": "लिंक कॉपी हो गया।",
+    "shareCopyFailed": "अपने-आप कॉपी नहीं हो सका। यह लिंक कॉपी करें:",
+    "errorNotice": "कोई त्रुटि हुई। आपका सहेजा गया नोट मिटाया नहीं गया है।",
+    "reloadApp": "फिर से लोड करें",
+    "resetSettings": "सेटिंग रीसेट करें"
+  },
+  "bn": {
+    "shareApp": "এই অ্যাপটি শেয়ার করুন",
+    "shareAppLabel": "নোটপ্যাড লিংক শেয়ার করুন",
+    "shareCopied": "লিংক কপি হয়েছে।",
+    "shareCopyFailed": "স্বয়ংক্রিয়ভাবে কপি করা যায়নি। এই লিংকটি কপি করুন:",
+    "errorNotice": "একটি ত্রুটি ঘটেছে। আপনার সংরক্ষিত নোট মুছে যায়নি।",
+    "reloadApp": "পুনরায় লোড করুন",
+    "resetSettings": "সেটিংস রিসেট করুন"
+  },
+  "id": {
+    "shareApp": "Bagikan aplikasi ini",
+    "shareAppLabel": "Bagikan tautan Catatan",
+    "shareCopied": "Tautan disalin. Siap dibagikan.",
+    "shareCopyFailed": "Tidak dapat menyalin otomatis. Salin tautan ini:",
+    "errorNotice": "Terjadi kesalahan. Catatan tersimpan Anda tidak dihapus.",
+    "reloadApp": "Muat ulang",
+    "resetSettings": "Atur ulang setelan"
+  },
+  "vi": {
+    "shareApp": "Chia sẻ ứng dụng này",
+    "shareAppLabel": "Chia sẻ liên kết Giấy ghi chú",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareCopyFailed": "Không thể tự sao chép. Hãy sao chép liên kết này:",
+    "errorNotice": "Đã xảy ra lỗi. Ghi chú đã lưu của bạn chưa bị xóa.",
+    "reloadApp": "Tải lại",
+    "resetSettings": "Đặt lại cài đặt"
+  },
+  "th": {
+    "shareApp": "แชร์แอปนี้",
+    "shareAppLabel": "แชร์ลิงก์กระดาษโน้ต",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareCopyFailed": "คัดลอกอัตโนมัติไม่ได้ โปรดคัดลอกลิงก์นี้:",
+    "errorNotice": "เกิดข้อผิดพลาด โน้ตที่บันทึกไว้ยังไม่ถูกลบ",
+    "reloadApp": "โหลดใหม่",
+    "resetSettings": "รีเซ็ตการตั้งค่า"
+  }
+})) Object.assign(messages[code], labels);

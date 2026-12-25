@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#fff4bd">
   <meta name="description" content="One sheet of paper and a blue pen. Write with your finger. Reopen your sheet in the same browser, or tap the bin to clear it.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Notepad – Handwritten notes on a single sheet">
+  <meta property="og:description" content="One sheet of paper and a blue pen. Write with your finger. Reopen your sheet in the same browser, or tap the bin to clear it.">
   <title>Notepad – Handwritten notes on a single sheet</title>
   <meta name="apple-mobile-web-app-title" content="Notepad">
   <meta name="application-name" content="Notepad">
@@ -21,12 +24,20 @@
 * { box-sizing: border-box }
 :root {
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #33382f;
+  --bg: #fff4bd;
+  --surface: #fcfbf6;
+  --ink: #33382f;
+  --accent: #183fa7;
+  --line: rgba(127, 121, 100, 0.1686);
+  --rule: rgba(51, 56, 47, 0.14);
+  --radius: 18px;
+  --tap-min: 44px;
+  color: var(--ink);
   --paper: #fff4bd;
-  background: var(--paper);
+  background: var(--bg);
   --toolbar: 48px;
-  --line: 44px;
-  --rule-step: var(--line);
+  --rule-gap: 44px;
+  --rule-step: var(--rule-gap);
   --rule-offset: calc(var(--top) + var(--toolbar));
   --rule-alpha: 0.1686;
   --top: var(--clear-top);
@@ -35,7 +46,7 @@
   --bottom: env(safe-area-inset-bottom, 0px);
 }
 @media (min-width: 700px) and (min-height: 600px) {
-  :root { --line: 56px }
+  :root { --rule-gap: 56px }
 }
 body {
   margin: 0;
@@ -80,8 +91,8 @@ button, select {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
   border: none;
   background: none;
   padding: 0;
@@ -109,17 +120,21 @@ button, select {
   white-space: nowrap;
 }
 #version .byline {
-  color: #8c825f;
+  color: #6f6647;
 }
-#help { right: var(--right); width: 48px }
-#trash { left: var(--left); width: 48px; color: #574d33 }
-#undo { left: calc(var(--left) + 48px); width: 48px; color: #183fa7 }
-#redo { left: calc(var(--left) + 96px); width: 48px; color: #183fa7 }
-#trash:disabled, #undo:disabled, #redo:disabled { color: #999684; cursor: default }
+#help { right: var(--right); width: 48px; border-radius: 50%; transition: background-color .15s ease }
+#trash { left: var(--left); width: 48px; color: #574d33; border-radius: 50%; transition: background-color .15s ease, color .15s ease }
+#undo { left: calc(var(--left) + 48px); width: 48px; color: var(--accent); border-radius: 50%; transition: background-color .15s ease }
+#redo { left: calc(var(--left) + 96px); width: 48px; color: var(--accent); border-radius: 50%; transition: background-color .15s ease }
+@media (hover: hover) {
+  #help:hover, #trash:enabled:hover, #undo:enabled:hover, #redo:enabled:hover { background: rgba(51, 56, 47, 0.08) }
+}
+#help:active, #trash:enabled:active, #undo:enabled:active, #redo:enabled:active { background: rgba(51, 56, 47, 0.14) }
+#trash:disabled, #undo:disabled, #redo:disabled { color: #8c8976; cursor: default }
 #trash svg, #undo svg, #redo svg { width: 24px; height: 24px }
 #undo svg, #redo svg { stroke-width: 2.2; stroke-linejoin: round }
 #trash:enabled:active { color: #9b3024 }
-#undo:enabled, #redo:enabled { background: #ffffff80; border-radius: 50% }
+#undo:enabled, #redo:enabled { background: rgba(255, 255, 255, 0.56); border-radius: 50% }
 svg {
   width: 21px;
   height: 21px;
@@ -128,12 +143,13 @@ svg {
   stroke-width: 1.7;
   stroke-linecap: round;
 }
-:focus-visible { outline: 2px solid #2148a2; outline-offset: 1px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 dialog {
-  color: inherit;
-  background: #fcfbf6;
-  border: none;
-  border-radius: 18px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid rgba(51, 56, 47, 0.08);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 48px rgba(51, 56, 47, 0.22);
   width: min(92vw, 460px);
   max-height: 86dvh;
   padding: 20px;
@@ -147,16 +163,50 @@ form, label { display: flex; align-items: center; justify-content: space-between
 h2, h3 { margin: 0; font-size: 20px }
 h3 { font-size: 16px }
 h3+p { margin-top: 4px }
-#guideBox form button { font-size: 26px }
-label { margin-block: 16px; border-block: 1px solid #0002; padding-block: 8px }
-select { max-width: 65% }
+#guideBox form button { font-size: 26px; border-radius: 50%; transition: background-color .15s ease }
+@media (hover: hover) {
+  #guideBox form button:hover { background: rgba(51, 56, 47, 0.08) }
+}
+#guideBox form button:active { background: rgba(51, 56, 47, 0.14) }
+.share-app-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--tap-min);
+  margin: 12px 0 4px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #e4eaf6;
+  color: #183f86;
+  font-weight: 600;
+  transition: background-color .15s ease, transform .1s ease;
+}
+@media (hover: hover) {
+  .share-app-btn:hover { background: #d6e0f3 }
+}
+.share-app-btn:active { background: #c8d5ee; transform: scale(0.99) }
+.share-app-btn svg { width: 18px; height: 18px; flex: none }
+label { margin-block: 16px; border-block: 1px solid var(--rule); padding-block: 8px }
+select {
+  max-width: 65%;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: rgba(51, 56, 47, 0.05);
+  transition: background-color .15s ease;
+}
+@media (hover: hover) {
+  select:hover { background: rgba(51, 56, 47, 0.09) }
+}
 a { color: #324d42 }
-footer { font-size: 14px; border-top: 1px solid #0002 }
-.more-apps { margin: 12px 0 0 }
+footer { font-size: 14px; border-top: 1px solid var(--rule) }
+footer > a { display: inline-flex; align-items: center; min-height: var(--tap-min) }
+.more-apps { margin: 4px 0 0 }
 #moreApps {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--tap-min);
   font-weight: 500;
 }
 pre { white-space: pre-wrap }
@@ -173,8 +223,10 @@ pre { white-space: pre-wrap }
   gap: 2px;
   padding: 4px 6px;
   border-radius: 999px;
-  background: rgba(252, 251, 246, 0.88);
-  box-shadow: 0 2px 10px rgba(51, 56, 47, 0.14);
+  background: rgba(252, 251, 246, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 12px rgba(51, 56, 47, 0.14);
   border: 1px solid rgba(117, 106, 68, 0.22);
   max-width: calc(100% - var(--left) - var(--right) - 16px);
 }
@@ -293,10 +345,41 @@ pre { white-space: pre-wrap }
   overflow-wrap: anywhere;
 }
 
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { display:block; margin-top:10px; overflow-wrap:anywhere }
+#update {
+  min-height: var(--tap-min);
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e5e5dc;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  transition: background-color .15s ease;
+}
+@media (hover: hover) {
+  #update:enabled:hover { background: #d9d9cf }
+}
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: var(--tap-min);
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color .15s ease;
+}
+@media (hover: hover) {
+  #offline:hover { background: color-mix(in srgb, var(--ink) 12%, transparent) }
+}
+#offline small { font-weight: 500; font-size: 12px; color: #5f5b4e; white-space: nowrap }
 label + label { margin-top: -16px; border-top: none }
 #eraser:not([hidden]) {
   position: absolute;
@@ -353,8 +436,70 @@ label + label { margin-top: -16px; border-top: none }
 #pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
 #allVersions { width:100%; margin-top:4px; cursor:pointer }
 #versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#versions :focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
+
+#toast:not([hidden]) {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(var(--bottom) + 20px);
+  transform: translateX(-50%) translateY(6px);
+  max-width: min(90vw, 360px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #2f332c;
+  color: #fcfbf6;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease, transform .18s ease;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#errorBanner:not([hidden]) {
+  position: fixed;
+  z-index: 30;
+  left: calc(var(--left) + 12px);
+  right: calc(var(--right) + 12px);
+  bottom: calc(var(--bottom) + 14px);
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fffaf2;
+  color: #6b2214;
+  border: 1px solid rgba(135, 45, 27, 0.28);
+  box-shadow: 0 8px 24px rgba(51, 56, 47, 0.18);
+  font-size: 14px;
+}
+#errorBanner p { margin: 0 0 8px }
+#errorBanner .error-actions { display: flex; gap: 8px; flex-wrap: wrap }
+#errorBanner button {
+  flex: 1 1 auto;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(135, 45, 27, 0.1);
+  color: #6b2214;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -411,6 +556,10 @@ label + label { margin-top: -16px; border-top: none }
       <h2 id="guide" data-text="help">Help</h2>
       <button data-label="close">×</button>
     </form>
+    <button type="button" id="shareApp" class="share-app-btn" data-label="shareAppLabel" aria-label="Share Notepad link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4m0-11-6.8 4"/></svg>
+      <span data-text="shareApp">Share this app</span>
+    </button>
     <label>
       <span data-text="language">Language</span>
       <select id="language"></select>
@@ -456,9 +605,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
       <p class="more-apps"><a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" data-label="moreAppsLabel"></a></p>
     </footer>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
   </dialog>
+  <div id="errorBanner" role="alert" hidden>
+    <p data-text="errorNotice">Something went wrong. Your saved note has not been cleared.</p>
+    <div class="error-actions">
+      <button type="button" id="errorReload" data-text="reloadApp">Reload</button>
+      <button type="button" id="errorReset" data-text="resetSettings">Reset settings</button>
+    </div>
+  </div>
 <script>
-const RELEASE = 'v025';
+const RELEASE = 'v026';
 </script>
 <script>
 'use strict';
@@ -2084,6 +2241,172 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+// R053 share action and defensive error recovery UI labels.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "shareApp": "Share this app",
+    "shareAppLabel": "Share Notepad link",
+    "shareCopied": "Link copied. Ready to share.",
+    "shareCopyFailed": "Could not copy automatically. Copy this link:",
+    "errorNotice": "Something went wrong. Your saved note has not been cleared.",
+    "reloadApp": "Reload",
+    "resetSettings": "Reset settings"
+  },
+  "zh-TW": {
+    "shareApp": "分享這個工具",
+    "shareAppLabel": "分享便條紙連結",
+    "shareCopied": "已複製網址，貼上即可分享。",
+    "shareCopyFailed": "無法自動複製，請手動複製網址：",
+    "errorNotice": "發生預期外錯誤，你的便條內容未受清除。",
+    "reloadApp": "重新載入",
+    "resetSettings": "重設設定"
+  },
+  "zh-CN": {
+    "shareApp": "分享这个工具",
+    "shareAppLabel": "分享便条纸链接",
+    "shareCopied": "已复制网址，粘贴即可分享。",
+    "shareCopyFailed": "无法自动复制，请手动复制网址：",
+    "errorNotice": "发生意外错误，你的便条内容未被清除。",
+    "reloadApp": "重新加载",
+    "resetSettings": "重置设置"
+  },
+  "ja": {
+    "shareApp": "このアプリを共有",
+    "shareAppLabel": "手書きメモのリンクを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareCopyFailed": "自動コピーできません。次のリンクをコピーしてください：",
+    "errorNotice": "予期しないエラーが発生しました。保存されたメモは消えていません。",
+    "reloadApp": "再読み込み",
+    "resetSettings": "設定をリセット"
+  },
+  "ko": {
+    "shareApp": "이 앱 공유",
+    "shareAppLabel": "메모장 링크 공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareCopyFailed": "자동 복사할 수 없습니다. 아래 링크를 복사하세요:",
+    "errorNotice": "예기치 않은 오류가 발생했습니다. 저장된 메모는 지워지지 않았습니다.",
+    "reloadApp": "새로고침",
+    "resetSettings": "설정 초기화"
+  },
+  "es": {
+    "shareApp": "Compartir esta app",
+    "shareAppLabel": "Compartir enlace de Notepad",
+    "shareCopied": "Enlace copiado. Listo para compartir.",
+    "shareCopyFailed": "No se pudo copiar automáticamente. Copia este enlace:",
+    "errorNotice": "Ocurrió un error. Tu nota guardada no se ha borrado.",
+    "reloadApp": "Recargar",
+    "resetSettings": "Restablecer ajustes"
+  },
+  "pt": {
+    "shareApp": "Compartilhar este app",
+    "shareAppLabel": "Compartilhar link do Bloco de Notas",
+    "shareCopied": "Link copiado. Pronto para compartilhar.",
+    "shareCopyFailed": "Não foi possível copiar automaticamente. Copie este link:",
+    "errorNotice": "Ocorreu um erro inesperado. Sua nota salva não foi apagada.",
+    "reloadApp": "Recarregar",
+    "resetSettings": "Redefinir ajustes"
+  },
+  "fr": {
+    "shareApp": "Partager cette app",
+    "shareAppLabel": "Partager le lien du Bloc-notes",
+    "shareCopied": "Lien copié. Prêt à partager.",
+    "shareCopyFailed": "Copie automatique impossible. Copiez ce lien :",
+    "errorNotice": "Une erreur est survenue. Votre note enregistrée n’a pas été effacée.",
+    "reloadApp": "Recharger",
+    "resetSettings": "Réinitialiser les réglages"
+  },
+  "de": {
+    "shareApp": "Diese App teilen",
+    "shareAppLabel": "Link zu Notepad teilen",
+    "shareCopied": "Link kopiert. Bereit zum Teilen.",
+    "shareCopyFailed": "Automatisches Kopieren nicht möglich. Bitte Link kopieren:",
+    "errorNotice": "Ein Fehler ist aufgetreten. Deine gespeicherte Notiz wurde nicht gelöscht.",
+    "reloadApp": "Neu laden",
+    "resetSettings": "Einstellungen zurücksetzen"
+  },
+  "it": {
+    "shareApp": "Condividi questa app",
+    "shareAppLabel": "Condividi il link di Blocco note",
+    "shareCopied": "Link copiato. Pronto per la condivisione.",
+    "shareCopyFailed": "Impossibile copiare automaticamente. Copia questo link:",
+    "errorNotice": "Si è verificato un errore. La tua nota salvata non è stata cancellata.",
+    "reloadApp": "Ricarica",
+    "resetSettings": "Ripristina impostazioni"
+  },
+  "ru": {
+    "shareApp": "Поделиться приложением",
+    "shareAppLabel": "Поделиться ссылкой на Блокнот",
+    "shareCopied": "Ссылка скопирована.",
+    "shareCopyFailed": "Не удалось скопировать автоматически. Скопируйте ссылку:",
+    "errorNotice": "Произошла ошибка. Сохранённая заметка не удалена.",
+    "reloadApp": "Перезагрузить",
+    "resetSettings": "Сбросить настройки"
+  },
+  "tr": {
+    "shareApp": "Bu uygulamayı paylaş",
+    "shareAppLabel": "Not defteri bağlantısını paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareCopyFailed": "Otomatik kopyalanamadı. Bu bağlantıyı kopyalayın:",
+    "errorNotice": "Beklenmeyen bir hata oluştu. Kayıtlı notunuz silinmedi.",
+    "reloadApp": "Yeniden yükle",
+    "resetSettings": "Ayarları sıfırla"
+  },
+  "ar": {
+    "shareApp": "مشاركة هذا التطبيق",
+    "shareAppLabel": "مشاركة رابط المفكرة",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareCopyFailed": "تعذر النسخ تلقائيًا. انسخ هذا الرابط:",
+    "errorNotice": "حدث خطأ غير متوقع. لم تُحذف ملاحظتك المحفوظة.",
+    "reloadApp": "إعادة التحميل",
+    "resetSettings": "إعادة ضبط الإعدادات"
+  },
+  "hi": {
+    "shareApp": "यह ऐप शेयर करें",
+    "shareAppLabel": "नोटपैड लिंक शेयर करें",
+    "shareCopied": "लिंक कॉपी हो गया।",
+    "shareCopyFailed": "अपने-आप कॉपी नहीं हो सका। यह लिंक कॉपी करें:",
+    "errorNotice": "कोई त्रुटि हुई। आपका सहेजा गया नोट मिटाया नहीं गया है।",
+    "reloadApp": "फिर से लोड करें",
+    "resetSettings": "सेटिंग रीसेट करें"
+  },
+  "bn": {
+    "shareApp": "এই অ্যাপটি শেয়ার করুন",
+    "shareAppLabel": "নোটপ্যাড লিংক শেয়ার করুন",
+    "shareCopied": "লিংক কপি হয়েছে।",
+    "shareCopyFailed": "স্বয়ংক্রিয়ভাবে কপি করা যায়নি। এই লিংকটি কপি করুন:",
+    "errorNotice": "একটি ত্রুটি ঘটেছে। আপনার সংরক্ষিত নোট মুছে যায়নি।",
+    "reloadApp": "পুনরায় লোড করুন",
+    "resetSettings": "সেটিংস রিসেট করুন"
+  },
+  "id": {
+    "shareApp": "Bagikan aplikasi ini",
+    "shareAppLabel": "Bagikan tautan Catatan",
+    "shareCopied": "Tautan disalin. Siap dibagikan.",
+    "shareCopyFailed": "Tidak dapat menyalin otomatis. Salin tautan ini:",
+    "errorNotice": "Terjadi kesalahan. Catatan tersimpan Anda tidak dihapus.",
+    "reloadApp": "Muat ulang",
+    "resetSettings": "Atur ulang setelan"
+  },
+  "vi": {
+    "shareApp": "Chia sẻ ứng dụng này",
+    "shareAppLabel": "Chia sẻ liên kết Giấy ghi chú",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareCopyFailed": "Không thể tự sao chép. Hãy sao chép liên kết này:",
+    "errorNotice": "Đã xảy ra lỗi. Ghi chú đã lưu của bạn chưa bị xóa.",
+    "reloadApp": "Tải lại",
+    "resetSettings": "Đặt lại cài đặt"
+  },
+  "th": {
+    "shareApp": "แชร์แอปนี้",
+    "shareAppLabel": "แชร์ลิงก์กระดาษโน้ต",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareCopyFailed": "คัดลอกอัตโนมัติไม่ได้ โปรดคัดลอกลิงก์นี้:",
+    "errorNotice": "เกิดข้อผิดพลาด โน้ตที่บันทึกไว้ยังไม่ถูกลบ",
+    "reloadApp": "โหลดใหม่",
+    "resetSettings": "รีเซ็ตการตั้งค่า"
+  }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -2124,6 +2447,9 @@ function updateInstallName(code) {
 'use strict';
 
 const INK = '#183fa7';
+const SCHEMA_VERSION = 1;
+const META_KEY = 'webNotePaper.meta.v1';
+const SHARE_URL = 'https://peterkuo.github.io/note-paper/';
 const PEN_COLORS = { blue: INK, black: '#1f2421', red: '#b82e24' };
 const COLOR_CODE = { blue: 0, black: -1, red: -2 };
 const CODE_COLOR = { 0: INK, '-1': '#1f2421', '-2': '#b82e24' };
@@ -2192,8 +2518,33 @@ function encodeStroke(stroke) {
   return stroke.encoded;
 }
 
+function safeStorageGet(k) {
+  try { return localStorage.getItem(k); } catch { return null; }
+}
+function safeStorageSet(k, v) {
+  try { localStorage.setItem(k, v); return true; } catch { return false; }
+}
+function safeStorageRemove(k) {
+  try { localStorage.removeItem(k); return true; } catch { return false; }
+}
+function readJsonSafe(k, fallback) {
+  const raw = safeStorageGet(k);
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function decodeSheet(raw) {
-  const data = JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+  const data = Array.isArray(parsed)
+    ? parsed
+    : (parsed && typeof parsed === 'object' && parsed.schemaVersion === SCHEMA_VERSION && Array.isArray(parsed.sheet)
+      ? parsed.sheet
+      : null);
   if (!Array.isArray(data)) throw Error('Invalid sheet');
   const [right, bottom, ...rows] = data;
   if (![right, bottom].every(n => Number.isFinite(n) && n >= 0)) throw Error('Invalid bounds');
@@ -2328,6 +2679,13 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       syncButtons();
       store.warn(false);
     } catch {
+      forget();
+      strokes = [];
+      right = bottom = 0;
+      undoSteps = 0;
+      redoStack = [];
+      resize();
+      syncButtons();
       store.warn(true);
     }
   }
@@ -2908,18 +3266,20 @@ function start() {
   const zoomKey = 'webNotePaper.zoomable';
   const penKey = 'webNotePaper.penColor';
 
+  const meta = readJsonSafe(META_KEY, null);
+  if (!meta || meta.schemaVersion !== SCHEMA_VERSION) {
+    safeStorageSet(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION }));
+  }
+
   for (const n of ERASER_OPTIONS) eraserWidth.add(new Option(n + ' mm', n));
   eraserWidth.value = DEFAULT_ERASER;
-  try {
-    const saved = Number(localStorage.getItem(eraserKey));
-    if (Number.isInteger(saved) && saved >= 1 && saved <= MAX_ERASER) {
-      if (!ERASER_OPTIONS.includes(saved)) eraserWidth.add(new Option(saved + ' mm', saved));
-      eraserWidth.value = String(saved);
-    }
-  } catch {}
+  const saved = Number(safeStorageGet(eraserKey));
+  if (Number.isInteger(saved) && saved >= 1 && saved <= MAX_ERASER) {
+    if (!ERASER_OPTIONS.includes(saved)) eraserWidth.add(new Option(saved + ' mm', saved));
+    eraserWidth.value = String(saved);
+  }
 
-  let zoomable = false;
-  try { zoomable = localStorage.getItem(zoomKey) === '1'; } catch {}
+  let zoomable = safeStorageGet(zoomKey) === '1';
   const hashPaper = new URLSearchParams(location.hash.replace(/^#/, '')).get('paper');
   if (hashPaper === 'zoomable') zoomable = true;
   else if (hashPaper === 'fixed') zoomable = false;
@@ -2936,10 +3296,8 @@ function start() {
   }
 
   let lastPen = 'blue';
-  try {
-    const savedPen = localStorage.getItem(penKey);
-    if (savedPen === 'blue' || savedPen === 'black' || savedPen === 'red') lastPen = savedPen;
-  } catch {}
+  const savedPen = safeStorageGet(penKey);
+  if (savedPen === 'blue' || savedPen === 'black' || savedPen === 'red') lastPen = savedPen;
   let currentTool = lastPen; // Never start in eraser mode on page open.
 
   function syncEraserUI() {
@@ -2956,7 +3314,7 @@ function start() {
     if (!Number.isInteger(n) || n < 1 || n > MAX_ERASER) return;
     eraserWidth.value = String(n);
     syncEraserUI();
-    try { localStorage.setItem(eraserKey, String(n)); } catch {}
+    safeStorageSet(eraserKey, String(n));
   }
 
   function syncToolUI() {
@@ -2970,7 +3328,7 @@ function start() {
     currentTool = tool;
     if (tool !== 'eraser') {
       lastPen = tool;
-      try { localStorage.setItem(penKey, tool); } catch {}
+      safeStorageSet(penKey, tool);
     }
     syncToolUI();
   }
@@ -2986,7 +3344,8 @@ function start() {
       main.style.removeProperty('--rule-alpha');
       return;
     }
-    const baseLine = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--line')) || 44;
+    const rootStyle = getComputedStyle(document.documentElement);
+    const baseLine = parseFloat(rootStyle.getPropertyValue('--rule-gap')) || parseFloat(rootStyle.getPropertyValue('--line')) || 44;
     const step = Math.max(baseLine * viewScale, 4);
     const alpha = viewScale >= 0.5 ? 0.1686 : viewScale <= 0.3 ? 0 : 0.1686 * (viewScale - 0.3) / 0.2;
     const mod = ((48 + viewY) % step + step) % step;
@@ -3035,7 +3394,7 @@ function start() {
     else syncToolUI();
     syncHomeIcon(zoomable);
     paper.setZoomable(zoomable);
-    try { localStorage.setItem(zoomKey, zoomable ? '1' : '0'); } catch {}
+    safeStorageSet(zoomKey, zoomable ? '1' : '0');
   }
 
   toolDock.hidden = !zoomable;
@@ -3135,7 +3494,7 @@ function start() {
   const language = el('language');
   const key = 'webNotePaper.language';
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-  try { choice ||= matchLanguage(localStorage.getItem(key)); } catch {}
+  choice ||= matchLanguage(safeStorageGet(key));
   el('release').textContent = RELEASE;
   language.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
@@ -3182,10 +3541,8 @@ function start() {
   }
   language.onchange = () => {
     choice = matchLanguage(language.value);
-    try {
-      if (choice) localStorage.setItem(key, choice);
-      else localStorage.removeItem(key);
-    } catch {}
+    if (choice) safeStorageSet(key, choice);
+    else safeStorageRemove(key);
     if (location.protocol !== 'file:') {
       const url = new URL(location.href);
       url.searchParams.delete('lang');
@@ -3196,6 +3553,61 @@ function start() {
   window.addEventListener('languagechange', () => { if (!choice) translate(); });
   const help = el('help');
   const guide = el('guideBox');
+  const toast = el('toast');
+  let toastTimer = null;
+  let toastHideTimer = null;
+  function showToast(text) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    toast.textContent = text;
+    toast.hidden = false;
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      toastHideTimer = setTimeout(() => { toast.hidden = true; }, 220);
+    }, 1800);
+  }
+  function fallbackCopy(text) {
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.cssText = 'position:fixed;opacity:0;pointer-events:none;left:-9999px;top:0';
+      (guide.open ? guide : document.body).append(area);
+      area.select();
+      const ok = document.execCommand?.('copy');
+      area.remove();
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  }
+  const shareApp = el('shareApp');
+  if (shareApp) {
+    shareApp.onclick = async () => {
+      const lang = document.documentElement.lang;
+      const t = messages[lang] || messages.en;
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: document.title, url: SHARE_URL });
+          return;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
+        }
+      }
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(SHARE_URL);
+          showToast(t.shareCopied);
+          return;
+        }
+      } catch { /* Fallback copy below. */ }
+      if (fallbackCopy(SHARE_URL)) showToast(t.shareCopied);
+      else showToast(t.shareCopyFailed + ' ' + SHARE_URL);
+    };
+  }
   function openHelp() {
     closePopover();
     if (!guide.open) {
@@ -3204,10 +3616,37 @@ function start() {
     }
   }
   onPress(help, openHelp);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === '?' && !guide.open) {
+      const tag = event.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      event.preventDefault();
+      openHelp();
+    }
+  });
+
+  // Global error escape hatch: surface a calm recovery bar without wiping ink.
+  const errorBanner = el('errorBanner');
+  function showRecovery(reason) {
+    if (!errorBanner) return;
+    const msg = String(reason?.message || reason || '');
+    if (/ResizeObserver loop|AbortError/i.test(msg)) return;
+    errorBanner.hidden = false;
+  }
+  window.addEventListener('error', event => showRecovery(event.error || event.message));
+  window.addEventListener('unhandledrejection', event => showRecovery(event.reason));
+  const errorReload = el('errorReload');
+  const errorReset = el('errorReset');
+  if (errorReload) onPress(errorReload, () => location.reload());
+  if (errorReset) onPress(errorReset, () => {
+    for (const k of [META_KEY, eraserKey, zoomKey, penKey, key]) safeStorageRemove(k);
+    location.reload();
+  });
   translate();
 }
 
-if (typeof module !== 'undefined') module.exports = { setupPaper, MM, INK, PEN_COLORS };
+if (typeof module !== 'undefined') module.exports = { setupPaper, decodeSheet, MM, INK, PEN_COLORS };
 else start();
 </script>
 </body>

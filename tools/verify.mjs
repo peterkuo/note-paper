@@ -431,7 +431,10 @@ test('Help distinguishes installed and browser updates from fixed offline files'
   assert.match(page, /id="update".*data-text="checkUpdate"/);
   assert.match(page, /id="update"[\s\S]*?data-text="browserUpdates"[\s\S]*?id="offline"[\s\S]*?data-text="downloadHelp"/);
   assert.match(file, /data-text="fixedVersion"/);
-  assert.doesNotMatch(file, /data-text="updates"|serviceWorker|location\.reload|id="offline"|id="update"|\bfetch\(/);
+  const withoutErrorHatch = file
+    .replace("if (errorReload) onPress(errorReload, () => location.reload());", '')
+    .replace(/if \(errorReset\) onPress\(errorReset, \(\) => \{[\s\S]*?location\.reload\(\);\s*\}\);/, '');
+  assert.doesNotMatch(withoutErrorHatch, /data-text="updates"|serviceWorker|location\.reload|id="offline"|id="update"|\bfetch\(/);
   for (const t of Object.values(messages)) {
     for (const key of ['checking','latest','updated','updateFailed','checkUpdate']) assert.ok(t[key]?.trim());
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
@@ -1256,4 +1259,71 @@ test('zoomable mode supports up to 20-step undo/redo while preserving 3-second d
   s.setZoomable(false);
   s.undo();
   assert.equal(JSON.parse(store.raw).slice(2).length, 6);
+});
+
+test('R2 spec: design tokens, reduced motion, Open Graph, R053 share, error hatch and safe storage', () => {
+  const html = read('index.html');
+  const offline = read('offline.html');
+  const css = read('style.css');
+  const js = read('app.js');
+  const knowledge = read('docs/KNOWLEDGE.md');
+
+  // Open Graph metadata on web entry; offline keeps zero external URLs in head.
+  assert.match(html, /<meta property="og:type" content="website">/);
+  assert.match(html, /<meta property="og:title" content="[^"]+">/);
+  assert.match(html, /<meta property="og:description" content="[^"]+">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/peterkuo\.github\.io\/note-paper\/icons\/app-512\.png">/);
+  assert.doesNotMatch(offline, /property="og:image"/);
+
+  // R053 share button placed inside Help dialog top (keeping main sheet minimal), plus Toast & error hatch.
+  for (const doc of [html, offline]) {
+    assert.match(doc, /<dialog id="guideBox"[\s\S]*?id="shareApp"[\s\S]*?id="instructions"/);
+    assert.match(doc, /id="toast"[^>]*role="status"/);
+    assert.match(doc, /id="errorBanner"[^>]*role="alert"/);
+  }
+  assert.doesNotMatch(html.split('<dialog')[0], /id="shareApp"/);
+
+  // Shared CSS Design Tokens & reduced motion & WCAG AA byline contrast.
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), 'Missing token ' + token);
+  }
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /#version \.byline[\s\S]*?#6f6647/);
+
+  // Storage helpers wrap all calls cleanly without bare references, plus global error handlers.
+  const withoutAllowed = js.replace(/\blocalStorage\.(getItem|setItem|removeItem)\(/g, '');
+  assert.doesNotMatch(withoutAllowed, /\blocalStorage\b/);
+  assert.match(js, /window\.addEventListener\('error'/);
+  assert.match(js, /window\.addEventListener\('unhandledrejection'/);
+  assert.match(js, /SCHEMA_VERSION = 1/);
+  assert.match(js, /event\.key === '\?'/);
+
+  // Four-layer KNOWLEDGE.md structure and line budget.
+  for (const heading of ['## ⚠️', '## 🎯', '## 💡', '## ⭐', '## 📥']) {
+    assert.ok(knowledge.includes(heading), 'Missing layer ' + heading);
+  }
+  assert.ok(knowledge.split('\n').length <= 150, 'KNOWLEDGE.md exceeds 150 lines');
+
+  // decodeSheet handles both legacy array and schemaVersion-wrapped object, rejects corrupt data safely.
+  const { decodeSheet } = createRequire(import.meta.url)('../app.js');
+  const legacy = decodeSheet('[100,200,[0,4,10,20,30,40]]');
+  assert.equal(legacy.strokes.length, 1);
+  const wrapped = decodeSheet(JSON.stringify({ schemaVersion: 1, sheet: [100, 200, [0, 4, 10, 20, 30, 40]] }));
+  assert.equal(wrapped.strokes.length, 1);
+  assert.throws(() => decodeSheet('{not json'));
+});
+
+test('preview server allows zoomable canvas icons and exports isAllowedPreviewFile', async () => {
+  const { isAllowedPreviewFile } = await import('./preview.mjs');
+  assert.equal(isAllowedPreviewFile('icons/app-180.png'), true);
+  assert.equal(isAllowedPreviewFile('icons/canvas-180.png'), true);
+  assert.equal(isAllowedPreviewFile('icons/canvas-192.png'), true);
+  assert.equal(isAllowedPreviewFile('docs/HANDOFF.md'), false);
+});
+
+test('GitHub Actions CI workflow and smoke script exist', () => {
+  assert.ok(existsSync('.github/workflows/verify.yml'));
+  assert.ok(existsSync('tools/smoke.mjs'));
+  assert.match(read('.github/workflows/verify.yml'), /node --test tools\/verify\.mjs/);
+  assert.match(read('.github/workflows/verify.yml'), /node tools\/smoke\.mjs/);
 });

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { networkInterfaces } from 'node:os';
 import { BlockList } from 'node:net';
+import { pathToFileURL } from 'node:url';
 
 const types = {
   '.json': 'application/json; charset=utf-8',
@@ -31,7 +32,11 @@ if (lan) {
   hosts.push(lan);
 }
 
-const allowed = /^(index\.html|versions\.js|history\/(?:index\.json|v\d{3,}\.html)|offline\.html|LICENSE|download\.js|style\.css|app\.js|version\.js|locales\.js|site\.js|sitemap\.xml|sw\.js|home-names\.js|manifest(?:-[a-z]{2}(?:-[A-Z]{2})?)?\.webmanifest|icons\/app-\d+\.png|tools\/note-paper\.shortcut)$/;
+const allowed = /^(index\.html|versions\.js|history\/(?:index\.json|v\d{3,}\.html)|offline\.html|LICENSE|download\.js|style\.css|app\.js|version\.js|locales\.js|site\.js|sitemap\.xml|sw\.js|home-names\.js|manifest(?:-[a-z]{2}(?:-[A-Z]{2})?)?\.webmanifest|icons\/(?:app|canvas)-\d+\.png|tools\/note-paper\.shortcut)$/;
+export function isAllowedPreviewFile(file) {
+  return allowed.test(file);
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 for (const host of hosts) {
   const server = createServer(async (req, res) => {
     if (host === lan && (!clients.check(req.socket.remoteAddress) ||
@@ -58,4 +63,5 @@ for (const host of hosts) {
     }
   });
   server.listen(port, host, () => console.log('http://' + host + ':' + server.address().port + '/'));
+}
 }
