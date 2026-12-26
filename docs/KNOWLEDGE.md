@@ -57,3 +57,4 @@
 > 日常討論拍板、解坑、換題、收尾或點名記錄時自動追加於此；滿 10 則、超過 180 行、滿 30 天或里程碑完成時壓縮上移並清空。
 
 - `2026-12-25`｜`v026` 已完成 R2 規範升級、R053 分享按鈕、防禦性儲存與錯誤逃生出口、UI 打磨（WCAG AA／Tokens／Toast／下載按鈕質感）、`preview.mjs` 圖示放行修正與 GitHub Actions CI，待手機實機續驗 `v025`／`v026` 互動手感。
+- `2026-12-26`｜`v027` 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕：預設模式補齊桌機滑鼠右鍵橡皮擦與 20 步單筆復原（無可復原時隱藏 `#undo`）、`#trash` 與 `#undo` 拉開 28px 安全間距、`#toast` 升級 R098 `popover="manual"` Top Layer、`#paperModeSwitch` 雙段切換與情境化說明、`#eraserWidth` 收斂為 2/5/10/20/30 mm、新增離屏合成純淨 PNG 下載與空白頁極淡手勢引導；`verify.mjs` 67/67、`stability-lint` 0 error/0 warn、`stability-smoke` 5/5 全過。

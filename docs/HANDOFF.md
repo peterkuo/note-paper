@@ -1,6 +1,19 @@
 # note-paper 接手紀錄
 
-## 當前階段收尾（2026-12-25 · v026 R2 規範升級與發布）
+## 當前階段收尾（2026-12-26 · v027 依 REVIEW.md Top 3 與關鍵 Bug 修繕）
+
+- **現在做到哪**：`v027` 依 `docs/REVIEW.md`（原評分 78）完成全部 Top 3 高槓桿修繕與 R098/R099/R100 校準，並重建 `offline.html`：
+  - **預設模式補齊桌機右鍵橡皮擦與單筆復原**：一頁模式新增滑鼠右鍵拖曳橡皮擦（拖曳顯示頂部橡皮擦寬度提示、空紙不誤觸）與最多 20 步逐筆復原（支援 `Ctrl/⌘+Z`），點垃圾桶後 3 秒內仍優先還原整張便條；無可復原時隱藏 `#undo`，消除「永遠灰顯假按鈕」感。
+  - **分離 `#trash` 與 `#undo` 防誤觸距離 ＋ R099 回饋**：`#trash`（`left + 4px`）與 `#undo`（`left + 80px`）拉開 `28px` 安全間距（320px 窄屏仍不與版號重疊），清空後透過 R098 原生 Top Layer `popover="manual"` `#toast` 提示 3 秒內可復原。
+  - **「？」設定情境化與文件同步**：紙張模式升級為醒目的雙段切換鈕 `#paperModeSwitch`（一頁／可伸縮畫布）；`#eraserWidth` 收斂為與底部膠囊一致的 `2/5/10/20/30 mm`（向下相容既有 1–30 mm 偏好）；依模式動態隱藏不適用的說明段與切換 `#paper` `aria-label`；同步更新 `README.md` 與 `AGENTS.md`。
+  - **純本機另存便條 PNG ＋ 空白頁 1 行極淡引導**：新增 `#savePng` 離屏合成淡黃紙底、橫線與透明墨跡層（不含任何 UI 按鈕，零上傳），並於紙面完全空白時顯示 1 行極淡手勢引導 `#emptyHint`（一落筆立即隱藏）。同步補齊 18 語系文案並消除 `stability-lint` 全部 2 則 WARN（`decodeSheet` 安全解析與 `inkStore` 安全寫入）。
+- **怎麼測試**：
+  - 單元／靜態測試：`node --test tools/verify.mjs`（67/67 通過）
+  - 穩定度靜態檢查：`node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs note-paper`（0 error, 0 warn）
+  - 瀏覽器煙霧測試：`node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs note-paper`（5/5 gates 通過）
+- **下一步**：由協調者批次同步 `webApps` 公開清單至 `v027`。
+
+## 歷史階段（2026-12-25 · v026 R2 規範升級與發布）
 
 - **現在做到哪**：`v026` 完成最新 `webapp-kit` 規範（`d6540e5`）全面升級、R053 分享按鈕、UI 質感打磨、Bug 修復與 GitHub Actions CI；`v025`（`4c050eb`）已封存於 `history/v025.html` 並登錄 `history/index.json`。
   - **四層 `docs/KNOWLEDGE.md`**：重整為 ⚠️／🎯／💡／⭐／📥 四層結構（≤ 150 行），保留全部原有憲法、關鍵決策與踩坑解法。

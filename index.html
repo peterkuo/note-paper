@@ -59,7 +59,7 @@
         <path d="m8.5 9.5.5 9m3-9v9m3.5-9-.5 9" stroke-width="1.5"/>
       </svg>
     </button>
-    <button id="undo" data-label="undo" aria-label="Undo discard" disabled>
+    <button id="undo" data-label="undo" aria-label="Undo discard" disabled hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2"/>
       </svg>
@@ -72,6 +72,7 @@
     <span id="eraser" role="status" hidden>
       <span data-text="eraser"></span> <bdi id="eraserSize" dir="ltr"></bdi>
     </span>
+    <p id="emptyHint" aria-hidden="true" hidden></p>
     <p id="saveWarning" data-text="saveWarning" role="alert" hidden></p>
     <small id="version" dir="ltr"><span id="release"></span> <span class="byline">by TaiOne</span></small>
     <button id="help" data-label="help" aria-label="Help" aria-haspopup="dialog">
@@ -101,21 +102,30 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button data-label="close">×</button>
     </form>
-    <button type="button" id="shareApp" class="share-app-btn" data-label="shareAppLabel" aria-label="Share Notepad link">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4m0-11-6.8 4"/></svg>
-      <span data-text="shareApp">Share this app</span>
-    </button>
+    <div class="guide-actions">
+      <button type="button" id="shareApp" class="share-app-btn" data-label="shareAppLabel" aria-label="Share Notepad link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4m0-11-6.8 4"/></svg>
+        <span data-text="shareApp">Share this app</span>
+      </button>
+      <button type="button" id="savePng" class="save-png-btn" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5-6 6-3-3-4 4"/></svg>
+        <span data-text="savePng">Save note as PNG</span>
+      </button>
+    </div>
     <label>
       <span data-text="language">Language</span>
       <select id="language"></select>
     </label>
+    <div class="setting-row">
+      <span data-text="paperMode">Paper size</span>
+      <div id="paperModeSwitch" class="mode-switch" role="group" data-label="paperMode" aria-label="Paper size">
+        <button type="button" data-mode="fixed" data-text="paperFixed" aria-pressed="true">Single page</button>
+        <button type="button" data-mode="zoomable" data-text="paperZoomable" aria-pressed="false">Zoomable canvas</button>
+      </div>
+    </div>
     <label>
       <span data-text="eraserWidth">Eraser width</span>
       <select id="eraserWidth" dir="ltr"></select>
-    </label>
-    <label>
-      <span data-text="paperMode">Paper size</span>
-      <select id="paperMode"></select>
     </label>
     <!-- web:launch -->
     <details id="launch" hidden>
@@ -172,8 +182,8 @@
       <p><span data-text="guide"></span><br><span data-text="autoSave"></span></p>
       <p><span data-text="backupStart"></span><strong data-text="screenshot"></strong><span data-text="backupEnd"></span></p>
       <p data-text="clearGuide"></p>
-      <p><strong data-text="eraser"></strong><br><span data-text="eraseGuide"></span></p>
-      <p><strong data-text="zoomablePaper"></strong><br><span data-text="zoomGuide"></span></p>
+      <p data-mode="fixed"><strong data-text="eraser"></strong><br><span data-text="eraseGuide"></span></p>
+      <p data-mode="zoomable"><strong data-text="zoomablePaper"></strong><br><span data-text="zoomGuide"></span></p>
     </div>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
@@ -198,8 +208,8 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       <p class="more-apps"><a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" data-label="moreAppsLabel"></a></p>
     </footer>
-    <div id="toast" role="status" aria-live="polite" hidden></div>
   </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite" hidden></div>
   <div id="errorBanner" role="alert" hidden>
     <p data-text="errorNotice">Something went wrong. Your saved note has not been cleared.</p>
     <div class="error-actions">

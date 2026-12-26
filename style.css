@@ -90,7 +90,7 @@ button, select {
   place-items: center;
   color: #756a44;
 }
-#redo[hidden] { display: none }
+#undo[hidden], #redo[hidden] { display: none }
 #version {
   right: calc(var(--right) + 48px);
   font-size: 11px;
@@ -107,9 +107,9 @@ button, select {
   color: #6f6647;
 }
 #help { right: var(--right); width: 48px; border-radius: 50%; transition: background-color .15s ease }
-#trash { left: var(--left); width: 48px; color: #574d33; border-radius: 50%; transition: background-color .15s ease, color .15s ease }
-#undo { left: calc(var(--left) + 48px); width: 48px; color: var(--accent); border-radius: 50%; transition: background-color .15s ease }
-#redo { left: calc(var(--left) + 96px); width: 48px; color: var(--accent); border-radius: 50%; transition: background-color .15s ease }
+#trash { left: calc(var(--left) + 4px); width: 48px; color: #574d33; border-radius: 50%; transition: background-color .15s ease, color .15s ease }
+#undo { left: calc(var(--left) + 80px); width: 48px; color: var(--accent); border-radius: 50%; transition: background-color .15s ease }
+#redo { left: calc(var(--left) + 128px); width: 48px; color: var(--accent); border-radius: 50%; transition: background-color .15s ease }
 @media (hover: hover) {
   #help:hover, #trash:enabled:hover, #undo:enabled:hover, #redo:enabled:hover { background: rgba(51, 56, 47, 0.08) }
 }
@@ -117,8 +117,22 @@ button, select {
 #trash:disabled, #undo:disabled, #redo:disabled { color: #8c8976; cursor: default }
 #trash svg, #undo svg, #redo svg { width: 24px; height: 24px }
 #undo svg, #redo svg { stroke-width: 2.2; stroke-linejoin: round }
+#trash:enabled:hover { color: #9b3024 }
 #trash:enabled:active { color: #9b3024 }
 #undo:enabled, #redo:enabled { background: rgba(255, 255, 255, 0.56); border-radius: 50% }
+#emptyHint:not([hidden]) {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--top) + var(--toolbar) + 18px);
+  left: calc(var(--left) + 20px);
+  right: calc(var(--right) + 20px);
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(111, 102, 71, 0.58);
+  pointer-events: none;
+}
 svg {
   width: 21px;
   height: 21px;
@@ -152,27 +166,75 @@ h3+p { margin-top: 4px }
   #guideBox form button:hover { background: rgba(51, 56, 47, 0.08) }
 }
 #guideBox form button:active { background: rgba(51, 56, 47, 0.14) }
-.share-app-btn {
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.share-app-btn, .save-png-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
+  flex: 1 1 160px;
   min-height: var(--tap-min);
-  margin: 12px 0 4px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: #e4eaf6;
-  color: #183f86;
   font-weight: 600;
   transition: background-color .15s ease, transform .1s ease;
 }
+.share-app-btn {
+  background: #e4eaf6;
+  color: #183f86;
+}
+.save-png-btn {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
 @media (hover: hover) {
   .share-app-btn:hover { background: #d6e0f3 }
+  .save-png-btn:enabled:hover { background: color-mix(in srgb, var(--ink) 14%, transparent) }
 }
 .share-app-btn:active { background: #c8d5ee; transform: scale(0.99) }
-.share-app-btn svg { width: 18px; height: 18px; flex: none }
-label { margin-block: 16px; border-block: 1px solid var(--rule); padding-block: 8px }
+.save-png-btn:enabled:active { background: color-mix(in srgb, var(--ink) 18%, transparent); transform: scale(0.99) }
+.save-png-btn:disabled { opacity: .45; cursor: default }
+.share-app-btn svg, .save-png-btn svg { width: 18px; height: 18px; flex: none }
+label, .setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block: 16px;
+  border-block: 1px solid var(--rule);
+  padding-block: 8px;
+}
+.setting-row { flex-wrap: wrap }
+.mode-switch {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(51, 56, 47, 0.06);
+  max-width: 100%;
+}
+.mode-switch button {
+  flex: 1 1 auto;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #575244;
+  transition: background-color .15s ease, color .15s ease;
+}
+.mode-switch button[aria-pressed="true"] {
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(51, 56, 47, 0.14);
+}
+label + .setting-row, .setting-row + label, label + label { margin-top: -16px; border-top: none }
+#instructions p[hidden] { display: none }
 select {
   max-width: 65%;
   padding: 0 10px;
@@ -425,9 +487,10 @@ label + label { margin-top: -16px; border-top: none }
 
 #toast:not([hidden]) {
   position: fixed;
-  z-index: 20;
-  left: 50%;
-  bottom: calc(var(--bottom) + 20px);
+  z-index: 40;
+  inset: auto auto calc(var(--bottom) + 20px) 50%;
+  margin: 0;
+  border: none;
   transform: translateX(-50%) translateY(6px);
   max-width: min(90vw, 360px);
   padding: 10px 16px;

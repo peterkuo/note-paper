@@ -351,7 +351,7 @@ function discardedSheet() {
   s.send('up', 25, 40);
   s.send('down', 45, 65);
   s.send('up', 45, 65);
-  assert.deepEqual(s.changes, [[true, false]]);
+  assert.deepEqual(s.changes.at(-1), [true, true]);
   s.clear();
   assert.deepEqual(s.changes.at(-1), [false, true]);
   s.calls.length = 0;
@@ -365,41 +365,47 @@ test('one stray tap can be replaced with the whole sheet before 3 seconds', () =
   assert.deepEqual(changes.at(-1), [true, true]);
   advance(2999);
   undo();
-  assert.deepEqual(changes.at(-1), [true, false]);
+  assert.deepEqual(changes.at(-1), [true, true]);
   calls.length = 0;
   resize();
   assert.deepEqual(calls.filter(c => c[0] === 'arc').map(c => c.slice(1,3)), [[15,35],[45,65]]);
   advance(1);
-  assert.deepEqual(changes.at(-1), [true, false]);
+  assert.deepEqual(changes.at(-1), [true, true]);
 });
 
-test('3 seconds expires even with delayed timers and never erases a new dot', () => {
+test('3 seconds expires even with delayed timers and never restores the discarded sheet', () => {
   for (const fire of [true, false]) {
     const {send, calls, undo, changes, advance, resize} = discardedSheet();
     send('down', 33, 44);
     send('up', 33, 44);
     advance(3000, fire);
-    if (fire) assert.deepEqual(changes.at(-1), [true, false]);
-    undo();
-    assert.deepEqual(changes.at(-1), [true, false]);
+    if (fire) assert.deepEqual(changes.at(-1), [true, true]);
+    undo(); // After expiry, undo removes the new stroke instead of restoring the old 2-stroke sheet.
+    assert.deepEqual(changes.at(-1), [false, false]);
     calls.length = 0;
     resize();
-    assert.deepEqual(calls.filter(c => c[0] === 'arc').map(c => c.slice(1,3)), [[33,44]]);
+    assert.deepEqual(calls.filter(c => c[0] === 'arc'), []);
   }
 });
 
-test('a 12 px movement or a second stroke ends undo immediately', () => {
+test('a 12 px movement or a second stroke ends discard undo immediately', () => {
   for (const second of [true, false]) {
-    const {send, changes, undo, calls} = discardedSheet();
+    const {send, changes, undo, calls, resize} = discardedSheet();
     send('down', 33, 44);
     if (second) {
       send('up', 33, 44);
       send('down', 34, 44);
-    } else send('move', 45, 44);
-    assert.deepEqual(changes.at(-1), [true, false]);
-    const count = calls.length;
-    undo();
-    assert.equal(calls.length, count);
+      send('up', 34, 44);
+    } else {
+      send('move', 45, 44);
+      send('up', 45, 44);
+    }
+    assert.deepEqual(changes.at(-1), [true, true]);
+    undo(); // Undoes the new stroke, never restoring the old discarded sheet.
+    calls.length = 0;
+    resize();
+    const arcs = calls.filter(c => c[0] === 'arc').map(c => c.slice(1, 3));
+    assert.deepEqual(arcs, second ? [[33, 44]] : []);
   }
 });
 
@@ -656,7 +662,7 @@ test('two-finger resting contact on blank paper keeps discard undo available', (
   assert.equal(calls.length,0);
   assert.deepEqual(changes.at(-1),[false,true]);
   undo();
-  assert.deepEqual(changes.at(-1),[true,false]);
+  assert.deepEqual(changes.at(-1),[true,true]);
 });
 
 function savedSheet(raw = null) {
@@ -811,7 +817,7 @@ test('switching to erase during incidental movement preserves a cleared sheet fo
   s.send('up',66,82,finger(1));
   assert.deepEqual(s.changes.at(-1),[false,true]);
   s.undo();
-  assert.deepEqual(s.changes.at(-1),[true,false]);
+  assert.deepEqual(s.changes.at(-1),[true,true]);
 });
 
 test('iPhone status bar has full-width solid paper behind the writable canvas', () => {
@@ -984,7 +990,7 @@ test('a slow drift does not steal erasing in the centre or take away discard und
   s.send('up',125,160,finger(1));
   assert.deepEqual(s.changes.at(-1),[false,true]);
   s.undo();
-  assert.deepEqual(s.changes.at(-1),[true,false]);
+  assert.deepEqual(s.changes.at(-1),[true,true]);
 });
 
 test('a centre twitch cannot take over and a known support allows short passes near the edge', () => {
@@ -1255,10 +1261,51 @@ test('zoomable mode supports up to 20-step undo/redo while preserving 3-second d
   assert.equal(store.raw, null);
   s.undo();
   assert.equal(JSON.parse(store.raw).slice(2).length, 6);
-  // Fixed mode still disables stroke-level undo.
+  // Fixed mode also supports stroke-level undo (up to 20 steps).
   s.setZoomable(false);
   s.undo();
-  assert.equal(JSON.parse(store.raw).slice(2).length, 6);
+  assert.equal(JSON.parse(store.raw).slice(2).length, 5);
+});
+
+test('v027: default mode supports desktop right-click eraser, single-stroke undo, separated trash/undo, Top Layer toast and PNG export', () => {
+  const {store} = savedSheet();
+  const s = sheet(() => 10, store);
+  // Right-click on blank paper does not start erasing or show hint.
+  s.send('down', 40, 40, {button: 2, pointerType: 'mouse'});
+  s.send('up', 60, 40, {button: 2, pointerType: 'mouse'});
+  assert.equal(store.raw, null);
+  assert.deepEqual(s.modes, []);
+
+  // Draw two strokes, then erase with right-click drag.
+  s.send('down', 20, 60, {button: 0, pointerType: 'mouse'});
+  s.send('up', 120, 60, {button: 0, pointerType: 'mouse'});
+  s.send('down', 20, 120, {button: 0, pointerType: 'mouse'});
+  s.send('up', 120, 120, {button: 0, pointerType: 'mouse'});
+  s.send('down', 50, 60, {button: 2, pointerType: 'mouse'});
+  assert.equal(s.modes.at(-1), true);
+  s.send('move', 90, 60, {button: 2, pointerType: 'mouse'});
+  s.send('up', 90, 60, {button: 2, pointerType: 'mouse'});
+  assert.equal(s.modes.at(-1), false);
+  assert.equal(s.ctx.globalCompositeOperation, 'destination-out');
+  assert.deepEqual(JSON.parse(store.raw).slice(2).map(r => r[0]), [0, 0, 10]);
+
+  // Single-stroke undo in default mode undoes the right-click erase, then the second stroke.
+  s.undo();
+  assert.deepEqual(JSON.parse(store.raw).slice(2).map(r => r[0]), [0, 0]);
+  s.undo();
+  assert.deepEqual(JSON.parse(store.raw).slice(2).map(r => r[0]), [0]);
+
+  // Trash and Undo have >= 24px separation, Toast uses popover="manual", and UI controls exist in web + offline.
+  const css = read('style.css');
+  assert.match(css, /#trash\s*\{\s*left:\s*calc\(var\(--left\)\s*\+\s*4px\)/);
+  assert.match(css, /#undo\s*\{\s*left:\s*calc\(var\(--left\)\s*\+\s*80px\)/);
+  for (const file of ['index.html', 'offline.html']) {
+    const html = read(file);
+    assert.match(html, /id="toast"[^>]*popover="manual"/);
+    assert.match(html, /id="paperModeSwitch"/);
+    assert.match(html, /id="savePng"/);
+    assert.match(html, /id="emptyHint"/);
+  }
 });
 
 test('R2 spec: design tokens, reduced motion, Open Graph, R053 share, error hatch and safe storage', () => {

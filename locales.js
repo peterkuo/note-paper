@@ -1787,3 +1787,151 @@ for (const [code, labels] of Object.entries({
     "resetSettings": "รีเซ็ตการตั้งค่า"
   }
 })) Object.assign(messages[code], labels);
+
+// v027 UX polish: PNG export, contextual empty hint, stroke undo and clear toast.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "savePng": "Save note as PNG",
+    "pngSaved": "Saved note as PNG.",
+    "emptyHintFixed": "Write with one finger · Two fingers or right-click to erase",
+    "emptyHintZoom": "Write with one finger · Pinch to zoom and pan",
+    "clearedToast": "Sheet cleared. Tap undo within 3 seconds to restore.",
+    "undoStroke": "Undo last stroke"
+  },
+  "zh-TW": {
+    "savePng": "另存便條圖片 (PNG)",
+    "pngSaved": "已下載便條圖片。",
+    "emptyHintFixed": "單指書寫 · 兩指或右鍵擦除",
+    "emptyHintZoom": "單指書寫 · 兩指縮放平移",
+    "clearedToast": "已清空便條，3 秒內可按左上角復原。",
+    "undoStroke": "復原上一筆"
+  },
+  "zh-CN": {
+    "savePng": "另存便条图片 (PNG)",
+    "pngSaved": "已下载便条图片。",
+    "emptyHintFixed": "单指书写 · 双指或右键擦除",
+    "emptyHintZoom": "单指书写 · 双指缩放平移",
+    "clearedToast": "已清空便条，3 秒内可点左上角撤销。",
+    "undoStroke": "撤销上一笔"
+  },
+  "ja": {
+    "savePng": "メモを PNG で保存",
+    "pngSaved": "メモ画像を保存しました。",
+    "emptyHintFixed": "1本指で書く · 2本指または右ドラッグで消す",
+    "emptyHintZoom": "1本指で書く · 2本指で拡大・移動",
+    "clearedToast": "消去しました。3秒以内に左上の矢印で戻せます。",
+    "undoStroke": "1画戻す"
+  },
+  "ko": {
+    "savePng": "PNG 이미지로 저장",
+    "pngSaved": "메모 이미지를 저장했습니다.",
+    "emptyHintFixed": "한 손가락으로 쓰기 · 두 손가락 또는 우클릭으로 지우기",
+    "emptyHintZoom": "한 손가락으로 쓰기 · 두 손가락으로 확대·이동",
+    "clearedToast": "메모를 지웠습니다. 3초 안에 왼쪽 위 버튼으로 복원하세요.",
+    "undoStroke": "이전 획 실행 취소"
+  },
+  "es": {
+    "savePng": "Guardar nota como PNG",
+    "pngSaved": "Nota guardada como PNG.",
+    "emptyHintFixed": "Escribe con un dedo · Dos dedos o clic derecho para borrar",
+    "emptyHintZoom": "Escribe con un dedo · Pellizca para acercar y mover",
+    "clearedToast": "Hoja borrada. Toca deshacer en 3 segundos para restaurar.",
+    "undoStroke": "Deshacer último trazo"
+  },
+  "pt": {
+    "savePng": "Salvar nota como PNG",
+    "pngSaved": "Nota salva como PNG.",
+    "emptyHintFixed": "Escreva com um dedo · Dois dedos ou botão direito para apagar",
+    "emptyHintZoom": "Escreva com um dedo · Pinça para zoom e mover",
+    "clearedToast": "Folha limpa. Toque em desfazer em 3 segundos para restaurar.",
+    "undoStroke": "Desfazer último traço"
+  },
+  "fr": {
+    "savePng": "Enregistrer en PNG",
+    "pngSaved": "Note enregistrée en PNG.",
+    "emptyHintFixed": "Écrire à un doigt · Deux doigts ou clic droit pour effacer",
+    "emptyHintZoom": "Écrire à un doigt · Pincer pour zoomer et déplacer",
+    "clearedToast": "Feuille effacée. Touchez annuler sous 3 secondes pour restaurer.",
+    "undoStroke": "Annuler le dernier trait"
+  },
+  "de": {
+    "savePng": "Notiz als PNG speichern",
+    "pngSaved": "Notiz als PNG gespeichert.",
+    "emptyHintFixed": "Mit einem Finger schreiben · Zwei Finger oder Rechtsklick zum Radieren",
+    "emptyHintZoom": "Mit einem Finger schreiben · Mit zwei Fingern zoomen & verschieben",
+    "clearedToast": "Blatt geleert. Innerhalb von 3 Sekunden rückgängig machen.",
+    "undoStroke": "Letzten Strich rückgängig machen"
+  },
+  "it": {
+    "savePng": "Salva nota come PNG",
+    "pngSaved": "Nota salvata come PNG.",
+    "emptyHintFixed": "Scrivi con un dito · Due dita o tasto destro per cancellare",
+    "emptyHintZoom": "Scrivi con un dito · Pizzica per zoomare e spostare",
+    "clearedToast": "Foglio svuotato. Tocca annulla entro 3 secondi per ripristinare.",
+    "undoStroke": "Annulla ultimo tratto"
+  },
+  "ru": {
+    "savePng": "Сохранить заметку в PNG",
+    "pngSaved": "Заметка сохранена в PNG.",
+    "emptyHintFixed": "Пишите одним пальцем · Два пальца или правая кнопка — ластик",
+    "emptyHintZoom": "Пишите одним пальцем · Два пальца — масштаб и сдвиг",
+    "clearedToast": "Лист очищен. Нажмите отмену в течение 3 секунд, чтобы вернуть.",
+    "undoStroke": "Отменить последний штрих"
+  },
+  "tr": {
+    "savePng": "Notu PNG olarak kaydet",
+    "pngSaved": "Not PNG olarak kaydedildi.",
+    "emptyHintFixed": "Tek parmakla yaz · Silmek için iki parmak veya sağ tık",
+    "emptyHintZoom": "Tek parmakla yaz · Yakınlaştırmak ve kaydırmak için iki parmak",
+    "clearedToast": "Sayfa temizlendi. Geri almak için 3 saniye içinde dokunun.",
+    "undoStroke": "Son çizgiyi geri al"
+  },
+  "ar": {
+    "savePng": "حفظ الملاحظة كصورة PNG",
+    "pngSaved": "تم حفظ الملاحظة كصورة PNG.",
+    "emptyHintFixed": "اكتب بإصبع واحد · إصبعان أو الزر الأيمن للمسح",
+    "emptyHintZoom": "اكتب بإصبع واحد · إصبعان للتكبير والتحريك",
+    "clearedToast": "تم مسح الورقة. اضغط تراجع خلال 3 ثوانٍ للاستعادة.",
+    "undoStroke": "تراجع عن آخر خط"
+  },
+  "hi": {
+    "savePng": "नोट PNG के रूप में सहेजें",
+    "pngSaved": "नोट PNG के रूप में सहेजा गया।",
+    "emptyHintFixed": "एक उंगली से लिखें · मिटाने के लिए दो उंगलियाँ या राइट-क्लिक",
+    "emptyHintZoom": "एक उंगली से लिखें · ज़ूम और पैन के लिए दो उंगलियाँ",
+    "clearedToast": "पन्ना साफ़ हुआ। 3 सेकंड में पहले जैसा करने के लिए अनडू दबाएँ।",
+    "undoStroke": "आखिरी रेखा वापस लें"
+  },
+  "bn": {
+    "savePng": "PNG হিসেবে নোট সংরক্ষণ করুন",
+    "pngSaved": "নোট PNG হিসেবে সংরক্ষিত হয়েছে।",
+    "emptyHintFixed": "এক আঙুলে লিখুন · মুছতে দুই আঙুল বা রাইট-ক্লিক",
+    "emptyHintZoom": "এক আঙুলে লিখুন · জুম ও সরাতে দুই আঙুল",
+    "clearedToast": "পাতা মুছে ফেলা হয়েছে। ৩ সেকেন্ডের মধ্যে পূর্বাবস্থায় ফেরান।",
+    "undoStroke": "শেষ দাগ বাতিল করুন"
+  },
+  "id": {
+    "savePng": "Simpan catatan sebagai PNG",
+    "pngSaved": "Catatan disimpan sebagai PNG.",
+    "emptyHintFixed": "Tulis dengan satu jari · Dua jari atau klik kanan untuk menghapus",
+    "emptyHintZoom": "Tulis dengan satu jari · Cubit untuk perbesar & geser",
+    "clearedToast": "Halaman dibersihkan. Ketuk urungkan dalam 3 detik untuk memulihkan.",
+    "undoStroke": "Urungkan goresan terakhir"
+  },
+  "vi": {
+    "savePng": "Lưu ghi chú dạng PNG",
+    "pngSaved": "Đã lưu ghi chú dạng PNG.",
+    "emptyHintFixed": "Viết bằng một ngón · Hai ngón hoặc chuột phải để tẩy",
+    "emptyHintZoom": "Viết bằng một ngón · Chụm hai ngón để thu phóng và kéo",
+    "clearedToast": "Đã xóa trang. Nhấn hoàn tác trong 3 giây để khôi phục.",
+    "undoStroke": "Hoàn tác nét vừa vẽ"
+  },
+  "th": {
+    "savePng": "บันทึกโน้ตเป็น PNG",
+    "pngSaved": "บันทึกโน้ตเป็น PNG แล้ว",
+    "emptyHintFixed": "เขียนด้วยนิ้วเดียว · สองนิ้วหรือคลิกขวาเพื่อลบ",
+    "emptyHintZoom": "เขียนด้วยนิ้วเดียว · ใช้สองนิ้วย่อขยายและเลื่อน",
+    "clearedToast": "ล้างกระดาษแล้ว แตะเลิกทำภายใน 3 วินาทีเพื่อกู้คืน",
+    "undoStroke": "เลิกทำเส้นล่าสุด"
+  }
+})) Object.assign(messages[code], labels);
