@@ -2,7 +2,7 @@
 
 const INK = '#183fa7';
 const SCHEMA_VERSION = 1;
-const META_KEY = 'webNotePaper.meta.v1';
+const META_KEY = 'note-paper.meta.v1';
 const SHARE_URL = 'https://peterkuo.github.io/note-paper/';
 const PEN_COLORS = { blue: INK, black: '#1f2421', red: '#b82e24' };
 const COLOR_CODE = { blue: 0, black: -1, red: -2 };
@@ -903,9 +903,9 @@ function start() {
   const paperEl = el('paper');
   const main = document.querySelector('main');
 
-  const eraserKey = 'webNotePaper.eraserWidth';
-  const zoomKey = 'webNotePaper.zoomable';
-  const penKey = 'webNotePaper.penColor';
+  const eraserKey = 'note-paper.eraserWidth';
+  const zoomKey = 'note-paper.zoomable';
+  const penKey = 'note-paper.penColor';
 
   const meta = readJsonSafe(META_KEY, null);
   if (!meta || meta.schemaVersion !== SCHEMA_VERSION) {
@@ -1007,7 +1007,7 @@ function start() {
     setEraserValue(eraserWidth.value);
   };
 
-  const inkKey = 'webNotePaper.ink.v1' + (location.protocol === 'file:' ? ':' + location.pathname : '');
+  const inkKey = 'note-paper.ink.v1' + (location.protocol === 'file:' ? ':' + location.pathname : '');
   const inkStore = {
     key: inkKey,
     read: () => safeStorageGet(inkKey),
@@ -1182,7 +1182,7 @@ function start() {
   onPress(redo, paper.redo);
 
   const language = el('language');
-  const key = 'webNotePaper.language';
+  const key = 'note-paper.language';
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
   choice ||= matchLanguage(safeStorageGet(key));
   el('release').textContent = RELEASE;

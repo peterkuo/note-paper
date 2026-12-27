@@ -95,10 +95,10 @@ async function runBrowserSmoke() {
       await page.mouse.move(220, 260, { steps: 6 });
       await page.mouse.up();
       await page.waitForTimeout(50);
-      const savedBefore = await page.evaluate(() => localStorage.getItem('webNotePaper.ink.v1'));
+      const savedBefore = await page.evaluate(() => localStorage.getItem('note-paper.ink.v1'));
       if (!savedBefore) failures.push(`[${vp.name}] stroke not persisted`);
       await page.reload({ waitUntil: 'networkidle' });
-      const savedAfter = await page.evaluate(() => localStorage.getItem('webNotePaper.ink.v1'));
+      const savedAfter = await page.evaluate(() => localStorage.getItem('note-paper.ink.v1'));
       if (savedAfter !== savedBefore) failures.push(`[${vp.name}] stroke lost after reload`);
 
       await page.click('#help');

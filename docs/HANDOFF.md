@@ -1,5 +1,12 @@
 # note-paper 接手紀錄
 
+## v028 Wave 3 `R114` 儲存鍵遷移與基準 Lint 修繕（2026-12-27）
+
+- **前版基準**：`v027`（`5a6b7bc`）。
+- **本版內容**：
+  - **`R114` 儲存鍵遷移**：`app.js` 與 `tools/smoke.mjs` 由舊 `webNotePaper.*` 全面遷至 `note-paper.meta.v1`、`note-paper.eraserWidth`、`note-paper.zoomable`、`note-paper.penColor`、`note-paper.ink.v1`、`note-paper.language`（保留資料夾／Repo／Pages 網址不搬站）；`tools/history.mjs` 未來封存下載檔名與前綴改為 `note-paper-vXXX.html` 與 `archive:note-paper:<ver>:`（既有 `history/*.html` 唯讀不動，`tools/history.test.mjs` 相容舊／新前綴）。
+  - **`R105`/`R143` 基準修正**：`style.css` 新增 `[hidden] { display: none !important; }`；`version.js` 升為 `v028` 並重建 `offline.html`。
+
 ## 當前階段收尾（2026-12-26 · v027 依 REVIEW.md Top 3 與關鍵 Bug 修繕）
 
 - **現在做到哪**：`v027` 依 `docs/REVIEW.md`（原評分 78）完成全部 Top 3 高槓桿修繕與 R098/R099/R100 校準，並重建 `offline.html`：

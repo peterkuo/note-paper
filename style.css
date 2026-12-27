@@ -6,6 +6,7 @@
   :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 5.5svh, 52px)) }
 }
 * { box-sizing: border-box }
+[hidden] { display: none !important; }
 :root {
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   --bg: #fff4bd;
