@@ -64,11 +64,6 @@
         <path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2"/>
       </svg>
     </button>
-    <button id="redo" data-label="redo" aria-label="Redo" disabled hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m15 4 6 6-6 6M20 10H10a7 7 0 0 0-7 7v2"/>
-      </svg>
-    </button>
     <span id="eraser" role="status" hidden>
       <span data-text="eraser"></span> <bdi id="eraserSize" dir="ltr"></bdi>
     </span>
@@ -78,24 +73,6 @@
     <button id="help" data-label="help" aria-label="Help" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.6Q12 12.4 12 14m0 3h.01"/></svg>
     </button>
-    <div id="toolDock" role="toolbar" data-label="tools" aria-label="Drawing tools" hidden>
-      <div id="eraserPopover" role="group" data-label="eraserWidth" aria-label="Eraser width" hidden>
-        <button type="button" data-width="2">2</button>
-        <button type="button" data-width="5">5</button>
-        <button type="button" data-width="10">10</button>
-        <button type="button" data-width="20">20</button>
-        <button type="button" data-width="30">30</button>
-      </div>
-      <button type="button" id="penBlue" class="pen-btn" data-tool="blue" data-label="penBlue" aria-label="Blue pen" aria-pressed="true"><span class="swatch swatch-blue" aria-hidden="true"></span></button>
-      <button type="button" id="penBlack" class="pen-btn" data-tool="black" data-label="penBlack" aria-label="Black pen" aria-pressed="false"><span class="swatch swatch-black" aria-hidden="true"></span></button>
-      <button type="button" id="penRed" class="pen-btn" data-tool="red" data-label="penRed" aria-label="Red pen" aria-pressed="false"><span class="swatch swatch-red" aria-hidden="true"></span></button>
-      <button type="button" id="penEraser" class="pen-btn" data-tool="eraser" data-label="eraserTool" aria-label="Eraser (hold for width)" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21 10-10a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0L3 13a2.4 2.4 0 0 0 0 3.4L6.6 20A1.5 1.5 0 0 0 7.7 20.5H19"/><path d="m8.5 7.5 8 8"/></svg>
-        <span id="dockEraserSize" dir="ltr"></span>
-      </button>
-      <span class="dock-sep" aria-hidden="true"></span>
-      <button type="button" id="zoomFit" dir="ltr" data-label="zoomFit" aria-label="Fit drawing or reset zoom">100%</button>
-    </div>
   </main>
   <dialog id="guideBox" aria-labelledby="guide">
     <form method="dialog">
@@ -116,13 +93,6 @@
       <span data-text="language">Language</span>
       <select id="language"></select>
     </label>
-    <div class="setting-row">
-      <span data-text="paperMode">Paper size</span>
-      <div id="paperModeSwitch" class="mode-switch" role="group" data-label="paperMode" aria-label="Paper size">
-        <button type="button" data-mode="fixed" data-text="paperFixed" aria-pressed="true">Single page</button>
-        <button type="button" data-mode="zoomable" data-text="paperZoomable" aria-pressed="false">Zoomable canvas</button>
-      </div>
-    </div>
     <label>
       <span data-text="eraserWidth">Eraser width</span>
       <select id="eraserWidth" dir="ltr"></select>
@@ -134,8 +104,6 @@
       <div id="appleLaunch" hidden>
         <p data-text="installApple"></p>
         <p><strong data-text="useIcon"></strong></p>
-        <h3 data-text="multiTitle"></h3>
-        <p data-text="multiApple"></p>
         <h3 data-text="siriTitle"></h3>
         <p id="siriIntro"></p>
         <ol id="siriSteps">
@@ -172,8 +140,6 @@
         <button class="launchAction" type="button" id="installApp" data-text="installApp" hidden></button>
         <p data-text="installAndroid"></p>
         <p><strong data-text="useIcon"></strong></p>
-        <h3 data-text="multiTitle"></h3>
-        <p data-text="multiAndroid"></p>
         <p data-text="useGemini"></p>
       </div>
     </details>
@@ -182,8 +148,7 @@
       <p><span data-text="guide"></span><br><span data-text="autoSave"></span></p>
       <p><span data-text="backupStart"></span><strong data-text="screenshot"></strong><span data-text="backupEnd"></span></p>
       <p data-text="clearGuide"></p>
-      <p data-mode="fixed"><strong data-text="eraser"></strong><br><span data-text="eraseGuide"></span></p>
-      <p data-mode="zoomable"><strong data-text="zoomablePaper"></strong><br><span data-text="zoomGuide"></span></p>
+      <p><strong data-text="eraser"></strong><br><span data-text="eraseGuide"></span></p>
     </div>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>

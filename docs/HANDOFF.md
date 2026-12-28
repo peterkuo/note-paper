@@ -1,5 +1,9 @@
 # note-paper 接手紀錄
 
+## v029 回歸純粹極簡一頁便條紙（可伸縮畫布拆出為獨立 App `scratch-paper`）
+
+- 依使用者於 2026-12-28 的產品定調（「主要是當初我把兩種模式，靠選項做在一起。我後悔了。」→ 拆出獨立 App `scratch-paper`「草稿紙」，`note-paper` 瘦身回純粹一頁版），從 `v028`（`02601b2`）精準移除可伸縮模式 UI 與手勢（`#paperModeSwitch`、`#toolDock`、`#eraserPopover`、`#redo`、`canvas-*.png`、`#paper=zoomable`），保留全部 `v026`–`v028` 升級成果（`R114` `note-paper.*` 儲存鍵、`R105`、`R098` `#toast`、`R053` `#shareApp`、`R042`、`#savePng`、`#emptyHint`、桌機右鍵橡皮擦、20 步單筆復原、28px `#trash`/`#undo` 安全間距、`#errorBanner`），並維持 `decodeSheet`／`resize()` 對舊黑紅線與負座標筆跡的向後相容讀取。
+
 ## v028 Wave 3 `R114` 儲存鍵遷移與基準 Lint 修繕（2026-12-27）
 
 - **前版基準**：`v027`（`5a6b7bc`）。

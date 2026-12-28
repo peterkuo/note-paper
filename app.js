@@ -134,17 +134,11 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   let released = [];
   let eraserVisible = false;
   let mouseErasing = false;
-  let zoomable = Boolean(opts.zoomable);
-  let pinch = null;
-  let dragPan = null;
-  let spaceHeld = false;
   let scale = 1;
   let panX = 0, panY = 0;
-  let overview = false;
   let right = 0, bottom = 0;
   let discarded = null;
   let undoSteps = 0;
-  let redoStack = [];
   let timeout;
   let lastSaved = null;
   let unsaved = false;
@@ -153,12 +147,8 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     return Boolean(discarded) || (undoSteps > 0 && strokes.length > 0);
   }
 
-  function canRedo() {
-    return zoomable && redoStack.length > 0;
-  }
-
   function syncButtons() {
-    update(strokes.length > 0, canUndo(), canRedo(), Boolean(discarded));
+    update(strokes.length > 0, canUndo(), false, Boolean(discarded));
   }
 
   function recalcBounds() {
@@ -177,10 +167,6 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     if (visible === eraserVisible) return;
     eraserVisible = visible;
     showEraser(visible);
-  }
-
-  function notifyView() {
-    opts.onView?.(scale, overview, panY, zoomable);
   }
 
   function contentBounds() {
@@ -225,7 +211,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
 
   function restore() {
     checkExpiry();
-    if (!store || active !== null || touches.size || dragPan || unsaved) return;
+    if (!store || active !== null || touches.size || unsaved) return;
     try {
       const raw = store.read();
       if (raw === lastSaved) return;
@@ -233,7 +219,6 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       forget();
       ({strokes, right, bottom} = sheet);
       undoSteps = 0;
-      redoStack = [];
       lastSaved = raw;
       resize();
       syncButtons();
@@ -243,7 +228,6 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       strokes = [];
       right = bottom = 0;
       undoSteps = 0;
-      redoStack = [];
       resize();
       syncButtons();
       store.warn(true);
@@ -285,11 +269,6 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     touches.clear();
     released = [];
     multi = false;
-    pinch = null;
-    if (dragPan) {
-      dragPan = null;
-      canvas.classList?.remove('panning-active');
-    }
     setEraserHint(false);
   }
 
@@ -300,24 +279,15 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     const densityY = canvas.height / cssH;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const sx = densityX * scale;
-    const sy = densityY * scale;
-    ctx.setTransform(sx, 0, 0, sy, densityX * panX, densityY * panY);
+    ctx.setTransform(densityX * scale, 0, 0, densityY * scale, densityX * panX, densityY * panY);
     ctx.lineWidth = MM / scale;
     ctx.lineCap = 'round';
     ctx.strokeStyle = ctx.fillStyle = INK;
-    const minInkWorld = 1 / sx; // Floor at 1 device pixel when zoomed out.
-    for (const {points, eraseMM, lineWidth} of strokes) {
-      if (zoomable) {
-        const w = eraseMM > 0 ? lineWidth : Math.max(lineWidth, minInkWorld);
-        setTool(eraseMM, w);
-      } else {
-        setTool(eraseMM);
-      }
+    for (const {points, eraseMM} of strokes) {
+      setTool(eraseMM);
       for (let i = 0; i < points.length; i++) drawSample(ctx, points[i - 1], points[i]);
       if (points.length > 1) drawSample(ctx, points.at(-1), null);
     }
-    notifyView();
   }
 
   function resize() {
@@ -327,22 +297,20 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     const density = Math.min(window.devicePixelRatio || 1, Math.sqrt(12000000 / (cssW * cssH)));
     canvas.width = Math.round(cssW * density);
     canvas.height = Math.round(cssH * density);
-    if (!zoomable) {
-      const bounds = contentBounds();
-      if (bounds && (bounds.minX < 0 || bounds.minY < 0)) {
-        const pad = MM / 2;
-        const bw = Math.max(bounds.maxX - bounds.minX, 1);
-        const bh = Math.max(bounds.maxY - bounds.minY, 1);
-        scale = Math.min(1, Math.max(cssW - pad * 2, 1) / bw, Math.max(cssH - pad * 2, 1) / bh);
-        panX = (cssW - bw * scale) / 2 - bounds.minX * scale;
-        panY = (cssH - bh * scale) / 2 - bounds.minY * scale;
-      } else {
-        panX = 0;
-        panY = 0;
-        // On a smaller viewport keep all handwriting in view without stretching it.
-        scale = Math.min(1, Math.max(cssW - MM / 2, 1) / (right || 1),
-          Math.max(cssH - MM / 2, 1) / (bottom || 1));
-      }
+    const bounds = contentBounds();
+    if (bounds && (bounds.minX < 0 || bounds.minY < 0)) {
+      const pad = MM / 2;
+      const bw = Math.max(bounds.maxX - bounds.minX, 1);
+      const bh = Math.max(bounds.maxY - bounds.minY, 1);
+      scale = Math.min(1, Math.max(cssW - pad * 2, 1) / bw, Math.max(cssH - pad * 2, 1) / bh);
+      panX = (cssW - bw * scale) / 2 - bounds.minX * scale;
+      panY = (cssH - bh * scale) / 2 - bounds.minY * scale;
+    } else {
+      panX = 0;
+      panY = 0;
+      // On a smaller viewport keep all handwriting in view without stretching it.
+      scale = Math.min(1, Math.max(cssW - MM / 2, 1) / (right || 1),
+        Math.max(cssH - MM / 2, 1) / (bottom || 1));
     }
     render();
   }
@@ -363,33 +331,18 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       drawSample(ctx, last, p);
       points.push(p);
       if (stroke.eraseMM > 0) return;
-      if (zoomable) {
-        right = Math.max(right, x);
-        bottom = Math.max(bottom, y);
-      } else {
-        right = Math.max(right, Math.min(x, (rect.width - panX) / scale));
-        bottom = Math.max(bottom, Math.min(y, (rect.height - panY) / scale));
-      }
+      right = Math.max(right, Math.min(x, (rect.width - panX) / scale));
+      bottom = Math.max(bottom, Math.min(y, (rect.height - panY) / scale));
     };
     for (const e of event.getCoalescedEvents?.() || []) append(e);
     append(event);
   }
 
   function begin(event, erase) {
-    let eraseMM;
-    if (zoomable) {
-      const tool = opts.getTool ? opts.getTool() : 'blue';
-      const isEraser = erase || tool === 'eraser';
-      if (isEraser && !strokes.length) return;
-      eraseMM = isEraser ? width() : (COLOR_CODE[tool] ?? 0);
-    } else {
-      if (erase && !strokes.length) return;
-      eraseMM = erase ? width() : 0;
-    }
-    opts.onDrawStart?.();
+    if (erase && !strokes.length) return;
+    const eraseMM = erase ? width() : 0;
     active = event.pointerId;
     checkExpiry();
-    redoStack = [];
     if (strokes.length) expire();
     else update(true, !!discarded, false, !!discarded);
     const strokeWidth = (eraseMM > 0 ? eraseMM : 1) * MM / scale;
@@ -415,38 +368,9 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     return {start:event, last:event, pending:[], edge, down, ready:down, bounce, anchor:false, rim};
   }
 
-  function startPinch() {
-    const [a, b] = [...touches.values()];
-    const rect = canvas.getBoundingClientRect();
-    const ax = a.last.clientX - rect.left, ay = a.last.clientY - rect.top;
-    const bx = b.last.clientX - rect.left, by = b.last.clientY - rect.top;
-    const midX = (ax + bx) / 2, midY = (ay + by) / 2;
-    const dist = Math.max(Math.hypot(bx - ax, by - ay), 1);
-    pinch = {
-      dist, scale,
-      wx: (midX - panX) / scale,
-      wy: (midY - panY) / scale
-    };
-  }
-
-  function updatePinch() {
-    if (!pinch || touches.size < 2) return;
-    const [a, b] = [...touches.values()];
-    const rect = canvas.getBoundingClientRect();
-    const ax = a.last.clientX - rect.left, ay = a.last.clientY - rect.top;
-    const bx = b.last.clientX - rect.left, by = b.last.clientY - rect.top;
-    const midX = (ax + bx) / 2, midY = (ay + by) / 2;
-    const dist = Math.max(Math.hypot(bx - ax, by - ay), 1);
-    scale = clamp(pinch.scale * (dist / pinch.dist), MIN_ZOOM, MAX_ZOOM);
-    panX = midX - pinch.wx * scale;
-    panY = midY - pinch.wy * scale;
-    overview = false;
-    render();
-  }
-
   canvas.onpointerdown = event => {
     const finger = event.pointerType === 'touch';
-    if (!zoomable && !finger && event.button === 2 && !touches.size && active === null && !dragPan) {
+    if (!finger && event.button === 2 && !touches.size && active === null) {
       event.preventDefault();
       if (!strokes.length) return;
       canvas.setPointerCapture(event.pointerId);
@@ -454,17 +378,8 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       setEraserHint(true);
       return begin(event, true);
     }
-    if (zoomable && !finger && !touches.size && active === null &&
-        (event.button === 1 || event.button === 2 || (event.button === 0 && spaceHeld))) {
-      event.preventDefault();
-      opts.onDrawStart?.();
-      canvas.setPointerCapture(event.pointerId);
-      dragPan = {pointerId:event.pointerId, startX:event.clientX, startY:event.clientY, panX, panY};
-      canvas.classList?.add('panning-active');
-      return;
-    }
     if (event.button !== 0 || (!event.isPrimary && !touches.size) ||
-        (!finger && touches.size) || (active !== null && !touches.size) || dragPan) return;
+        (!finger && touches.size) || (active !== null && !touches.size)) return;
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
     if (!finger) return begin(event, false);
@@ -480,12 +395,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
         touch.ready = Date.now();
         touch.pending.length = 0;
       }
-      if (zoomable) {
-        opts.onDrawStart?.();
-        startPinch();
-      } else {
-        setEraserHint(true);
-      }
+      setEraserHint(true);
     }
   };
 
@@ -538,21 +448,8 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   }
 
   function move(event, ending = false) {
-    if (dragPan) {
-      if (event.pointerId === dragPan.pointerId) {
-        panX = dragPan.panX + (event.clientX - dragPan.startX);
-        panY = dragPan.panY + (event.clientY - dragPan.startY);
-        overview = false;
-        render();
-      }
-      return;
-    }
     const touch = touches.get(event.pointerId);
     if (touch) touch.last = event;
-    if (zoomable && multi) {
-      if (!ending && touches.size >= 2) updatePinch();
-      return;
-    }
     if (active !== null) {
       if (active === event.pointerId) sample(event);
       else if (touch) touch.start = event;
@@ -602,39 +499,27 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   }
   canvas.onpointermove = event => move(event);
   function lift(event) {
-    if (dragPan && event.pointerId === dragPan.pointerId) {
-      dragPan = null;
-      canvas.classList?.remove('panning-active');
-      return;
-    }
     if (active === event.pointerId) finish();
     const touch = touches.get(event.pointerId);
     if (!touch) return;
     touches.delete(event.pointerId);
     if (multi) {
-      if (zoomable) {
-        if (touches.size < 2) pinch = null;
-      } else {
-        const {clientX, clientY} = touch.last;
-        const now = Date.now();
-        released = released.filter(p => now < p.until);
-        released.push({clientX, clientY,
-          until:now + (touch.anchor ? ANCHOR_RETURN_MS : BOUNCE_MS),
-          radius:touch.anchor ? REST_RADIUS : BOUNCE_RADIUS,
-          ignore:touch.anchor ? REST_RADIUS : PEN_START});
-        if (touches.size < 2) {
-          finish();
-          // End the path, not the hint, between passes. Before the first
-          // qualifying movement either finger may still be the support.
-          const remaining = touches.values().next().value;
-          if (!remaining || (touch.anchor && !remaining.anchor)) setEraserHint(false);
-        }
+      const {clientX, clientY} = touch.last;
+      const now = Date.now();
+      released = released.filter(p => now < p.until);
+      released.push({clientX, clientY,
+        until:now + (touch.anchor ? ANCHOR_RETURN_MS : BOUNCE_MS),
+        radius:touch.anchor ? REST_RADIUS : BOUNCE_RADIUS,
+        ignore:touch.anchor ? REST_RADIUS : PEN_START});
+      if (touches.size < 2) {
+        finish();
+        // End the path, not the hint, between passes. Before the first
+        // qualifying movement either finger may still be the support.
+        const remaining = touches.values().next().value;
+        if (!remaining || (touch.anchor && !remaining.anchor)) setEraserHint(false);
       }
     }
-    if (!touches.size) {
-      multi = false;
-      pinch = null;
-    }
+    if (!touches.size) multi = false;
   }
   canvas.onpointerup = event => {
     move(event, true);
@@ -643,45 +528,12 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
   canvas.onpointercancel = canvas.onlostpointercapture = lift;
   canvas.oncontextmenu = event => event.preventDefault();
   canvas.addEventListener('wheel', event => {
-    if (zoomable) {
-      event.preventDefault();
-      opts.onDrawStart?.();
-      const rect = canvas.getBoundingClientRect();
-      const sx = event.clientX - rect.left;
-      const sy = event.clientY - rect.top;
-      const wx = (sx - panX) / scale;
-      const wy = (sy - panY) / scale;
-      const factor = Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0015));
-      scale = clamp(scale * factor, MIN_ZOOM, MAX_ZOOM);
-      panX = sx - wx * scale;
-      panY = sy - wy * scale;
-      overview = false;
-      render();
-    } else if (event.ctrlKey) {
-      event.preventDefault();
-    }
+    if (event.ctrlKey) event.preventDefault();
   }, {passive:false});
   for (const name of ['gesturestart','gesturechange']) {
     canvas.addEventListener(name, event => event.preventDefault(), {passive:false});
   }
-  window.addEventListener('keydown', event => {
-    if (!zoomable || event.code !== 'Space' || event.repeat) return;
-    const tag = event.target?.tagName;
-    if (tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || event.target?.closest?.('dialog')) return;
-    event.preventDefault();
-    spaceHeld = true;
-    canvas.classList?.add('panning');
-  });
-  window.addEventListener('keyup', event => {
-    if (event.code !== 'Space') return;
-    spaceHeld = false;
-    canvas.classList?.remove('panning');
-  });
-  window.addEventListener('blur', () => {
-    spaceHeld = false;
-    canvas.classList?.remove('panning');
-    resetPointers();
-  });
+  window.addEventListener('blur', resetPointers);
   new ResizeObserver(resize).observe(canvas);
   resize();
 
@@ -696,13 +548,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     }
     strokes = [];
     undoSteps = 0;
-    redoStack = [];
     right = bottom = 0;
-    if (zoomable) {
-      scale = 1;
-      panX = panY = 0;
-      overview = false;
-    }
     save();
     resize();
     syncButtons();
@@ -716,7 +562,6 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       active = null;
       ({strokes, right, bottom} = discarded);
       forget();
-      redoStack = [];
       undoSteps = Math.min(MAX_UNDO, strokes.length);
       save();
       resize();
@@ -724,42 +569,11 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
       return;
     }
     if (undoSteps <= 0 || !strokes.length || active !== null) return;
-    const popped = strokes.pop();
-    redoStack.push(popped);
-    if (redoStack.length > MAX_UNDO) redoStack.shift();
+    strokes.pop();
     undoSteps--;
     recalcBounds();
     save();
     render();
-    syncButtons();
-  }
-
-  function redo() {
-    checkExpiry();
-    if (!zoomable || !redoStack.length || active !== null) return;
-    if (discarded) expire();
-    const stroke = redoStack.pop();
-    strokes.push(stroke);
-    undoSteps = Math.min(MAX_UNDO, undoSteps + 1);
-    recalcBounds();
-    save();
-    render();
-    syncButtons();
-  }
-
-  function setZoomable(next) {
-    const target = Boolean(next);
-    if (target === zoomable) return;
-    resetPointers();
-    zoomable = target;
-    overview = false;
-    redoStack = [];
-    undoSteps = Math.min(MAX_UNDO, strokes.length);
-    if (!zoomable) {
-      resize();
-    } else {
-      render();
-    }
     syncButtons();
   }
 
@@ -768,40 +582,25 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     const {width: cssW, height: cssH} = canvas.getBoundingClientRect();
     const rootStyle = typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement) : null;
     const ruleGap = parseFloat(rootStyle?.getPropertyValue('--rule-gap')) || 44;
-    let outW, outH, drawScale, ox, oy;
-    if (zoomable) {
-      const bounds = contentBounds();
-      const pad = 36;
-      const bw = bounds ? Math.max(bounds.maxX - bounds.minX + pad * 2, cssW || 600) : (cssW || 600);
-      const bh = bounds ? Math.max(bounds.maxY - bounds.minY + pad * 2, cssH || 400) : (cssH || 400);
-      const maxDim = 2400;
-      const density = Math.min(2, maxDim / Math.max(bw, bh, 1));
-      outW = Math.max(1, Math.round(bw * density));
-      outH = Math.max(1, Math.round(bh * density));
-      drawScale = density;
-      ox = bounds ? (bw - (bounds.maxX - bounds.minX)) / 2 - bounds.minX : 0;
-      oy = bounds ? (bh - (bounds.maxY - bounds.minY)) / 2 - bounds.minY : 0;
-    } else {
-      const w = Math.max(cssW || 360, 1);
-      const h = Math.max(cssH || 640, 1);
-      const density = Math.min(2, 2400 / Math.max(w, h));
-      outW = Math.round(w * density);
-      outH = Math.round(h * density);
-      drawScale = density * scale;
-      ox = panX / scale;
-      oy = panY / scale;
-    }
+    const w = Math.max(cssW || 360, 1);
+    const h = Math.max(cssH || 640, 1);
+    const density = Math.min(2, 2400 / Math.max(w, h));
+    const outW = Math.round(w * density);
+    const outH = Math.round(h * density);
+    const drawScale = density * scale;
+    const ox = panX / scale;
+    const oy = panY / scale;
     const out = document.createElement('canvas');
     out.width = outW;
     out.height = outH;
     const octx = out.getContext('2d');
     octx.fillStyle = '#fff4bd';
     octx.fillRect(0, 0, outW, outH);
-    const step = ruleGap * (zoomable ? drawScale : (outW / Math.max(cssW || 360, 1)));
+    const step = ruleGap * (outW / w);
     if (step >= 12) {
       octx.fillStyle = 'rgba(127, 121, 100, 0.1686)';
       for (let y = step; y < outH; y += step) {
-        octx.fillRect(0, Math.round(y), outW, Math.max(1, Math.round(outW / Math.max(cssW || 360, 1))));
+        octx.fillRect(0, Math.round(y), outW, Math.max(1, Math.round(outW / w)));
       }
     }
     const inkLayer = document.createElement('canvas');
@@ -810,53 +609,20 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     const ictx = inkLayer.getContext('2d');
     ictx.setTransform(drawScale, 0, 0, drawScale, ox * drawScale, oy * drawScale);
     ictx.lineCap = 'round';
-    const minInkWorld = 1 / drawScale;
-    for (const {points, eraseMM, lineWidth} of strokes) {
+    for (const {points, eraseMM} of strokes) {
       if (eraseMM > 0) {
         ictx.globalCompositeOperation = 'destination-out';
-        ictx.lineWidth = zoomable ? lineWidth : (eraseMM * MM / scale);
+        ictx.lineWidth = eraseMM * MM / scale;
       } else {
         ictx.globalCompositeOperation = 'source-over';
         ictx.strokeStyle = ictx.fillStyle = CODE_COLOR[eraseMM] || INK;
-        ictx.lineWidth = zoomable ? Math.max(lineWidth, minInkWorld) : (MM / scale);
+        ictx.lineWidth = MM / scale;
       }
       for (let i = 0; i < points.length; i++) drawSample(ictx, points[i - 1], points[i]);
       if (points.length > 1) drawSample(ictx, points.at(-1), null);
     }
     octx.drawImage(inkLayer, 0, 0);
     return out;
-  }
-
-  function toggleFit() {
-    if (!zoomable) return;
-    const {width: cssW, height: cssH} = canvas.getBoundingClientRect();
-    if (!cssW || !cssH) return;
-    const bounds = contentBounds();
-    if (overview || !bounds) {
-      scale = 1;
-      if (bounds) {
-        const cx = (bounds.minX + bounds.maxX) / 2;
-        const cy = (bounds.minY + bounds.maxY) / 2;
-        panX = cssW / 2 - cx;
-        panY = cssH / 2 - cy;
-      } else {
-        panX = panY = 0;
-      }
-      overview = false;
-    } else {
-      const padX = 24, padTop = 52, padBottom = 74;
-      const availW = Math.max(cssW - padX * 2, 40);
-      const availH = Math.max(cssH - padTop - padBottom, 40);
-      const bw = Math.max(bounds.maxX - bounds.minX, MM * 4);
-      const bh = Math.max(bounds.maxY - bounds.minY, MM * 4);
-      scale = clamp(Math.min(1, availW / bw, availH / bh), MIN_ZOOM, 1);
-      const cx = (bounds.minX + bounds.maxX) / 2;
-      const cy = (bounds.minY + bounds.maxY) / 2;
-      panX = cssW / 2 - cx * scale;
-      panY = padTop + availH / 2 - cy * scale;
-      overview = true;
-    }
-    render();
   }
 
   window.addEventListener('pagehide', resetPointers);
@@ -872,7 +638,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     });
     restore();
   }
-  return {clear, undo, redo, setZoomable, toggleFit, exportPNG, getView: () => ({scale, panX, panY, overview, zoomable})};
+  return {clear, undo, exportPNG};
 }
 
 // Touch browsers can suppress a click immediately after a handwriting gesture.
@@ -891,21 +657,12 @@ function start() {
   const el = id => document.getElementById(id);
   const trash = el('trash');
   const undo = el('undo');
-  const redo = el('redo');
   const eraserWidth = el('eraserWidth');
-  const paperModeSwitch = el('paperModeSwitch');
-  const toolDock = el('toolDock');
-  const eraserPopover = el('eraserPopover');
-  const dockEraserSize = el('dockEraserSize');
-  const zoomFit = el('zoomFit');
   const emptyHint = el('emptyHint');
   const savePng = el('savePng');
   const paperEl = el('paper');
-  const main = document.querySelector('main');
 
   const eraserKey = 'note-paper.eraserWidth';
-  const zoomKey = 'note-paper.zoomable';
-  const penKey = 'note-paper.penColor';
 
   const meta = readJsonSafe(META_KEY, null);
   if (!meta || meta.schemaVersion !== SCHEMA_VERSION) {
@@ -920,91 +677,16 @@ function start() {
     eraserWidth.value = String(saved);
   }
 
-  let zoomable = safeStorageGet(zoomKey) === '1';
-  const hashPaper = new URLSearchParams(location.hash.replace(/^#/, '')).get('paper');
-  if (hashPaper === 'zoomable') zoomable = true;
-  else if (hashPaper === 'fixed') zoomable = false;
-
-  function syncModeSwitchUI() {
-    if (!paperModeSwitch) return;
-    for (const btn of paperModeSwitch.querySelectorAll('button[data-mode]')) {
-      btn.setAttribute('aria-pressed', String((btn.dataset.mode === 'zoomable') === zoomable));
-    }
-  }
-  syncModeSwitchUI();
-
-  function syncHomeIcon(isZoomable) {
-    if (location.protocol === 'file:') return;
-    document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href',
-      isZoomable ? './icons/canvas-180.png' : './icons/app-180.png');
-    document.querySelector('link[rel="icon"]')?.setAttribute('href',
-      isZoomable ? './icons/canvas-192.png' : './icons/app-192.png');
-  }
-
-  let lastPen = 'blue';
-  const savedPen = safeStorageGet(penKey);
-  if (savedPen === 'blue' || savedPen === 'black' || savedPen === 'red') lastPen = savedPen;
-  let currentTool = lastPen; // Never start in eraser mode on page open.
-
   function syncEraserUI() {
-    const val = eraserWidth.value;
-    el('eraserSize').textContent = val + ' mm';
-    dockEraserSize.textContent = val;
-    for (const btn of eraserPopover.querySelectorAll('button[data-width]')) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.width === val));
-    }
-  }
-
-  function setEraserValue(val) {
-    const n = Number(val);
-    if (!Number.isInteger(n) || n < 1 || n > MAX_ERASER) return;
-    eraserWidth.value = String(n);
-    syncEraserUI();
-    safeStorageSet(eraserKey, String(n));
-  }
-
-  function syncToolUI() {
-    for (const btn of toolDock.querySelectorAll('.pen-btn')) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.tool === currentTool));
-    }
-    el('eraser').hidden = !(zoomable && currentTool === 'eraser');
-  }
-
-  function selectTool(tool) {
-    currentTool = tool;
-    if (tool !== 'eraser') {
-      lastPen = tool;
-      safeStorageSet(penKey, tool);
-    }
-    syncToolUI();
-  }
-
-  function closePopover() {
-    eraserPopover.hidden = true;
-  }
-
-  function updateRules(viewScale, isOverview, viewY, isZoomable) {
-    if (!isZoomable) {
-      main.style.removeProperty('--rule-step');
-      main.style.removeProperty('--rule-offset');
-      main.style.removeProperty('--rule-alpha');
-      return;
-    }
-    const rootStyle = getComputedStyle(document.documentElement);
-    const baseLine = parseFloat(rootStyle.getPropertyValue('--rule-gap')) || parseFloat(rootStyle.getPropertyValue('--line')) || 44;
-    const step = Math.max(baseLine * viewScale, 4);
-    const alpha = viewScale >= 0.5 ? 0.1686 : viewScale <= 0.3 ? 0 : 0.1686 * (viewScale - 0.3) / 0.2;
-    const mod = ((48 + viewY) % step + step) % step;
-    main.style.setProperty('--rule-step', step.toFixed(2) + 'px');
-    main.style.setProperty('--rule-offset', `calc(var(--top) + ${mod.toFixed(2)}px)`);
-    main.style.setProperty('--rule-alpha', alpha.toFixed(4));
-    zoomFit.textContent = Math.round(viewScale * 100) + '%';
-    zoomFit.setAttribute('aria-pressed', String(isOverview));
+    el('eraserSize').textContent = eraserWidth.value + ' mm';
   }
 
   syncEraserUI();
   eraserWidth.onchange = () => {
-    setEraserValue(eraserWidth.value);
+    const n = Number(eraserWidth.value);
+    if (!Number.isInteger(n) || n < 1 || n > MAX_ERASER) return;
+    syncEraserUI();
+    safeStorageSet(eraserKey, String(n));
   };
 
   const inkKey = 'note-paper.ink.v1' + (location.protocol === 'file:' ? ':' + location.pathname : '');
@@ -1024,7 +706,7 @@ function start() {
 
   function syncUndoVisibility() {
     undo.disabled = !lastCanUndo;
-    undo.hidden = !zoomable && !lastCanUndo;
+    undo.hidden = !lastCanUndo;
     const t = messages[document.documentElement.lang] || messages.en;
     const label = lastDiscardUndo ? t.undo : t.undoStroke;
     undo.title = label;
@@ -1035,151 +717,28 @@ function start() {
 
   let notifyCleared = () => {};
 
-  const paper = setupPaper(paperEl, (hasInk, canUndo, canRedo = false, isDiscardUndo = false) => {
+  const paper = setupPaper(paperEl, (hasInk, canUndo, _canRedo = false, isDiscardUndo = false) => {
     lastHasInk = hasInk;
     lastCanUndo = canUndo;
     lastDiscardUndo = isDiscardUndo;
     trash.disabled = !hasInk;
-    redo.disabled = !canRedo;
     syncUndoVisibility();
   }, visible => {
-    if (!zoomable) el('eraser').hidden = !visible;
+    el('eraser').hidden = !visible;
   }, () => Number(eraserWidth.value), inkStore, {
-    zoomable,
-    getTool: () => currentTool,
-    onDrawStart: closePopover,
-    onView: updateRules,
     onClear: () => notifyCleared()
   });
 
-  function syncModeInstructions() {
-    const t = messages[document.documentElement.lang] || messages.en;
-    for (const p of document.querySelectorAll('#instructions [data-mode]')) {
-      p.hidden = (p.dataset.mode === 'zoomable') !== zoomable;
-    }
-    if (paperEl) {
-      paperEl.setAttribute('aria-label', zoomable ? `${t.guide} ${t.autoSave} ${t.zoomGuide}` : t.paperGuide);
-    }
-    if (emptyHint) {
-      emptyHint.textContent = zoomable ? t.emptyHintZoom : t.emptyHintFixed;
-    }
-  }
-
-  function applyZoomable(next) {
-    zoomable = next;
-    toolDock.hidden = !zoomable;
-    redo.hidden = !zoomable;
-    syncModeSwitchUI();
-    closePopover();
-    if (!zoomable) el('eraser').hidden = true;
-    else syncToolUI();
-    syncHomeIcon(zoomable);
-    paper.setZoomable(zoomable);
-    syncUndoVisibility();
-    syncModeInstructions();
-    safeStorageSet(zoomKey, zoomable ? '1' : '0');
-  }
-
-  toolDock.hidden = !zoomable;
-  redo.hidden = !zoomable;
-  syncHomeIcon(zoomable);
-  syncToolUI();
-
-  if (paperModeSwitch) {
-    for (const btn of paperModeSwitch.querySelectorAll('button[data-mode]')) {
-      btn.onclick = () => applyZoomable(btn.dataset.mode === 'zoomable');
-    }
-  }
-
-  for (const id of ['penBlue', 'penBlack', 'penRed']) {
-    const btn = el(id);
-    onPress(btn, () => {
-      closePopover();
-      selectTool(btn.dataset.tool);
-    });
-  }
-
-  // Eraser button: short tap toggles eraser, long press (or right-click) opens width picker.
-  const penEraser = el('penEraser');
-  let holdTimer = null;
-  let longPressed = false;
-  function clearHold() {
-    clearTimeout(holdTimer);
-    holdTimer = null;
-  }
-  penEraser.onpointerdown = event => {
-    if (event.button !== 0) return;
-    longPressed = false;
-    clearHold();
-    holdTimer = setTimeout(() => {
-      longPressed = true;
-      selectTool('eraser');
-      eraserPopover.hidden = false;
-    }, LONG_PRESS_MS);
-  };
-  penEraser.onpointerup = event => {
-    clearHold();
-    if (longPressed) {
-      longPressed = false;
-      return;
-    }
-    if (event.pointerType === 'touch' && event.isPrimary &&
-        penEraser.contains(document.elementFromPoint(event.clientX, event.clientY))) {
-      closePopover();
-      selectTool(currentTool === 'eraser' ? lastPen : 'eraser');
-    }
-  };
-  penEraser.onpointercancel = penEraser.onpointerleave = clearHold;
-  penEraser.onclick = event => {
-    if (event.pointerType === 'touch') return;
-    if (longPressed) { longPressed = false; return; }
-    closePopover();
-    selectTool(currentTool === 'eraser' ? lastPen : 'eraser');
-  };
-  penEraser.oncontextmenu = event => {
-    event.preventDefault();
-    clearHold();
-    selectTool('eraser');
-    eraserPopover.hidden = !eraserPopover.hidden;
-  };
-
-  for (const btn of eraserPopover.querySelectorAll('button[data-width]')) {
-    onPress(btn, () => {
-      setEraserValue(btn.dataset.width);
-      selectTool('eraser');
-      closePopover();
-    });
-  }
-
-  document.addEventListener('pointerdown', event => {
-    if (!eraserPopover.hidden && !eraserPopover.contains(event.target) && !penEraser.contains(event.target)) {
-      closePopover();
-    }
-  });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !eraserPopover.hidden) closePopover();
     if (event.altKey || el('guideBox')?.open) return;
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'z') {
       event.preventDefault();
-      if (event.shiftKey) {
-        if (zoomable) paper.redo();
-      } else {
-        paper.undo();
-      }
-    } else if (zoomable && (event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'y') {
-      event.preventDefault();
-      paper.redo();
+      paper.undo();
     }
-  });
-
-  onPress(zoomFit, () => {
-    closePopover();
-    paper.toggleFit();
   });
 
   onPress(trash, paper.clear);
   onPress(undo, paper.undo);
-  onPress(redo, paper.redo);
 
   const language = el('language');
   const key = 'note-paper.language';
@@ -1218,15 +777,15 @@ function start() {
     }
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     trash.title = t.discard;
-    redo.title = t.redo;
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const node of document.querySelectorAll('[data-label]')) {
       node.setAttribute('aria-label', t[node.dataset.label]);
     }
     for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+    if (paperEl) paperEl.setAttribute('aria-label', t.paperGuide);
+    if (emptyHint) emptyHint.textContent = t.emptyHintFixed;
     syncUndoVisibility();
-    syncModeInstructions();
   }
   language.onchange = () => {
     choice = matchLanguage(language.value);
@@ -1312,7 +871,7 @@ function start() {
       area.style.cssText = 'position:fixed;opacity:0;pointer-events:none;left:-9999px;top:0';
       (guide.open ? guide : document.body).append(area);
       area.select();
-      const ok = document.execCommand?.('copy');
+      const ok = document.execCommand('copy');
       area.remove();
       return Boolean(ok);
     } catch {
@@ -1344,7 +903,6 @@ function start() {
     };
   }
   function openHelp() {
-    closePopover();
     if (!guide.open) {
       guide.showModal();
       guide.scrollTop = 0;
@@ -1375,7 +933,7 @@ function start() {
   const errorReset = el('errorReset');
   if (errorReload) onPress(errorReload, () => location.reload());
   if (errorReset) onPress(errorReset, () => {
-    for (const k of [META_KEY, eraserKey, zoomKey, penKey, key]) safeStorageRemove(k);
+    for (const k of [META_KEY, eraserKey, key]) safeStorageRemove(k);
     location.reload();
   });
   translate();

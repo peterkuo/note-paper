@@ -24,14 +24,13 @@ test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
-test('Help and the canvas share the same five instructions in every language', () => {
+test('Help and the canvas share the same four instructions in every language', () => {
   for (const file of ['index.html', 'offline.html']) {
     const page = read(file);
     const guide = page.split('<div id="instructions">')[1].split('</div>')[0];
-    assert.equal(guide.split('</p>').length - 1, 5);
+    assert.equal(guide.split('</p>').length - 1, 4);
     assert.ok(guide.includes('<strong data-text="screenshot"></strong>'));
     assert.ok(guide.includes('<strong data-text="eraser"></strong>'));
-    assert.ok(guide.includes('<strong data-text="zoomablePaper"></strong>'));
     assert.ok(page.includes('data-label="paperGuide"'));
     for (const t of Object.values(messages)) {
       const text = guide.split('</p>').map(p => p.split('<br>').map(line =>
@@ -1163,108 +1162,14 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
   assert.equal(simulate(entry,true,true).length,0);
 });
 
-test('zoomable mode pinches and pans with two fingers without erasing or leaving ink', () => {
-  const {store} = savedSheet();
-  let tool = 'blue';
-  const views = [];
-  const s = sheet(() => 20, store, {
-    zoomable: true,
-    getTool: () => tool,
-    onView: (scale, overview, panY, z) => views.push({scale, overview, panY, z})
-  });
-  s.send('down', 40, 80); s.send('move', 140, 80); s.send('up', 140, 80);
-  const savedBefore = store.raw;
-  s.modes.length = 0;
-  s.send('down', 100, 200, finger(1));
-  s.send('down', 200, 200, finger(2));
-  s.send('move', 50, 200, finger(1));
-  s.send('move', 250, 200, finger(2));
-  s.send('up', 50, 200, finger(1));
-  s.send('up', 250, 200, finger(2));
-  assert.equal(s.modes.length, 0);
-  assert.equal(store.raw, savedBefore);
-  assert.ok(s.getView().scale > 1.9 && s.getView().scale < 2.1);
-});
-
-test('zoomable mode supports blue, black, red pens, wide erasers up to 30 mm, 1-device-pixel floor, and fit toggle', () => {
-  const {store} = savedSheet();
-  let tool = 'blue';
-  let eraserW = 30;
-  const s = sheet(() => eraserW, store, { zoomable: true, getTool: () => tool });
-  // Draw across a wide area including negative world coords via wheel/pan.
-  s.send('down', 50, 100); s.send('up', 120, 100);
-  tool = 'black';
-  s.send('down', 50, 150); s.send('up', 120, 150);
-  tool = 'red';
-  s.send('down', 50, 200); s.send('up', 120, 200);
-  tool = 'eraser';
-  s.send('down', 80, 150); s.send('up', 90, 150);
-  // Pan right so next stroke is at negative X, and zoom out far to test 1-device-pixel floor.
-  tool = 'blue';
-  s.send('down', 100, 100, {button: 1});
-  s.send('move', 600, 100, {button: 1});
-  s.send('up', 600, 100, {button: 1});
-  s.send('down', 10, 100); s.send('up', 30, 100);
-  const rows = JSON.parse(store.raw).slice(2);
-  assert.deepEqual(rows.map(r => r[0]), [0, -1, -2, 30, 0]);
-  assert.ok(rows[4][2] < 0, 'extended into negative X');
-
-  // Toggle fit-all overview and verify it fits everything cleanly, then toggles back to 100%.
-  s.toggleFit();
-  assert.equal(s.getView().overview, true);
-  assert.ok(s.getView().scale < 1);
-  s.toggleFit();
-  assert.equal(s.getView().overview, false);
-  assert.equal(s.getView().scale, 1);
-
-  // Turning off zoomable mode keeps all strokes and fits them into 1 page without throwing.
-  s.setZoomable(false);
-  assert.equal(s.getView().zoomable, false);
-  assert.ok(s.getView().scale < 1);
-
-  // Reopen from storage preserves all 5 strokes including black/red and 30 mm eraser.
-  const reopened = sheet(() => 5, store, { zoomable: true, getTool: () => 'blue' });
-  assert.equal(reopened.calls.filter(c => c[0] === 'arc').length, 5);
-});
-
-test('zoomable mode provides a distinct Home Screen icon and supports #paper=zoomable', () => {
-  assert.ok(existsSync('icons/canvas-180.png'));
-  assert.ok(existsSync('icons/canvas-192.png'));
-  const sw = read('sw.js');
-  assert.ok(sw.includes("'./icons/canvas-180.png'") && sw.includes("'./icons/canvas-192.png'"));
-  const js = read('app.js');
-  assert.match(js, /icons\/canvas-180\.png/);
-  assert.match(js, /location\.hash/);
-});
-
-test('zoomable mode supports up to 20-step undo/redo while preserving 3-second discard restore', () => {
-  const {store} = savedSheet();
-  const s = sheet(() => 5, store, { zoomable: true, getTool: () => 'blue' });
-  for (let i = 0; i < 22; i++) {
-    s.send('down', 10 + i * 5, 40);
-    s.send('up', 10 + i * 5, 60);
+test('v029: pure single-page notepad removes zoomable UI while preserving legacy stroke compatibility', () => {
+  for (const file of ['index.html', 'offline.html']) {
+    const html = read(file);
+    assert.doesNotMatch(html, /id="paperModeSwitch"|id="toolDock"|id="redo"/);
   }
-  assert.equal(JSON.parse(store.raw).slice(2).length, 22);
-  // Undo 21 times — should cap at 20 steps, leaving 2 strokes.
-  for (let i = 0; i < 21; i++) s.undo();
-  assert.equal(JSON.parse(store.raw).slice(2).length, 2);
-  // Redo 3 strokes back -> 5 strokes.
-  for (let i = 0; i < 3; i++) s.redo();
-  assert.equal(JSON.parse(store.raw).slice(2).length, 5);
-  // Drawing a new stroke clears redo stack.
-  s.send('down', 200, 200); s.send('up', 220, 200);
-  assert.equal(JSON.parse(store.raw).slice(2).length, 6);
-  s.redo();
-  assert.equal(JSON.parse(store.raw).slice(2).length, 6);
-  // Discard + undo within 3 seconds restores all 6 strokes.
-  s.clear();
-  assert.equal(store.raw, null);
-  s.undo();
-  assert.equal(JSON.parse(store.raw).slice(2).length, 6);
-  // Fixed mode also supports stroke-level undo (up to 20 steps).
-  s.setZoomable(false);
-  s.undo();
-  assert.equal(JSON.parse(store.raw).slice(2).length, 5);
+  const {store} = savedSheet('[200,200,[-1,3.78,-40,20,120,20],[-2,3.78,10,-30,100,50],[25,94.5,50,50,80,50]]');
+  const s = sheet(() => 5, store);
+  assert.equal(s.calls.filter(c => c[0] === 'arc').length, 3);
 });
 
 test('v027: default mode supports desktop right-click eraser, single-stroke undo, separated trash/undo, Top Layer toast and PNG export', () => {
@@ -1302,7 +1207,6 @@ test('v027: default mode supports desktop right-click eraser, single-stroke undo
   for (const file of ['index.html', 'offline.html']) {
     const html = read(file);
     assert.match(html, /id="toast"[^>]*popover="manual"/);
-    assert.match(html, /id="paperModeSwitch"/);
     assert.match(html, /id="savePng"/);
     assert.match(html, /id="emptyHint"/);
   }

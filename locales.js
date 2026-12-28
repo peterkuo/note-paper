@@ -1399,7 +1399,7 @@ for (const [code, labels] of Object.entries({
 
 for (const t of Object.values(messages)) {
   t.paperGuide = [t.guide, t.autoSave, t.backupStart + t.screenshot + t.backupEnd,
-    t.clearGuide, t.eraser, t.eraseGuide, t.zoomablePaper, t.zoomGuide].join(' ');
+    t.clearGuide, t.eraser, t.eraseGuide].join(' ');
 }
 
 function matchLanguage(tag) {
