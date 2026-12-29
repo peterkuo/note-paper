@@ -1,5 +1,10 @@
 # note-paper 接手紀錄
 
+## v030 · 單頁書寫與清空復原（定案追溯）
+
+沿用已驗預覽版號，經使用者核准發布。復原、開始新筆或期限結束時撤除清空提示，重清誤點不延長備份，不干擾其他訊息。見 [知識庫第一層](KNOWLEDGE.md) 的 `keep-note-paper` 與 [驗收範圍](../tools/test-profile.json)。相關修改先對照原例、邊界和恢復步驟。裝置能力另驗，索引不代表實機通過。
+
+
 ## v029 回歸純粹極簡一頁便條紙（可伸縮畫布拆出為獨立 App `scratch-paper`）
 
 - 依使用者於 2026-12-28 的產品定調（「主要是當初我把兩種模式，靠選項做在一起。我後悔了。」→ 拆出獨立 App `scratch-paper`「草稿紙」，`note-paper` 瘦身回純粹一頁版），從 `v028`（`02601b2`）精準移除可伸縮模式 UI 與手勢（`#paperModeSwitch`、`#toolDock`、`#eraserPopover`、`#redo`、`canvas-*.png`、`#paper=zoomable`），保留全部 `v026`–`v028` 升級成果（`R114` `note-paper.*` 儲存鍵、`R105`、`R098` `#toast`、`R053` `#shareApp`、`R042`、`#savePng`、`#emptyHint`、桌機右鍵橡皮擦、20 步單筆復原、28px `#trash`/`#undo` 安全間距、`#errorBanner`），並維持 `decodeSheet`／`resize()` 對舊黑紅線與負座標筆跡的向後相容讀取。

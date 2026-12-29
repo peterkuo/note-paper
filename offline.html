@@ -658,7 +658,7 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 <script>
-const RELEASE = 'v029';
+const RELEASE = 'v030';
 </script>
 <script>
 'use strict';
@@ -2873,6 +2873,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
 
   function forget() {
     clearTimeout(timeout);
+    if (discarded) opts.onDiscardEnd?.();
     discarded = null;
   }
 
@@ -3179,7 +3180,8 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     checkExpiry();
     finish();
     // Clearing the stray dot must not overwrite or extend the original backup.
-    if (!discarded) {
+    const newBackup = !discarded;
+    if (newBackup) {
       discarded = {strokes, right, bottom, until: Date.now() + UNDO_MS};
       timeout = setTimeout(expire, UNDO_MS);
     }
@@ -3189,7 +3191,7 @@ function setupPaper(canvas, update = () => {}, showEraser = () => {},
     save();
     resize();
     syncButtons();
-    opts.onClear?.();
+    if (newBackup) opts.onClear?.();
   }
 
   function undo() {
@@ -3363,7 +3365,8 @@ function start() {
   }, visible => {
     el('eraser').hidden = !visible;
   }, () => Number(eraserWidth.value), inkStore, {
-    onClear: () => notifyCleared()
+    onClear: () => notifyCleared(),
+    onDiscardEnd: () => { if (clearNotice) hideToast(); }
   });
 
   document.addEventListener('keydown', event => {
@@ -3441,7 +3444,21 @@ function start() {
   const toast = el('toast');
   let toastTimer = null;
   let toastHideTimer = null;
-  function showToast(text) {
+  let clearNotice = false;
+  function hideToast() {
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    clearNotice = false;
+    if (!toast) return;
+    toast.classList.remove('show');
+    try {
+      if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) toast.hidePopover();
+    } catch { /* Already closed. */ }
+    toast.hidden = true;
+    toast.textContent = '';
+  }
+  function showToast(text, cleared = false) {
+    clearNotice = cleared;
     if (!toast) return;
     clearTimeout(toastTimer);
     clearTimeout(toastHideTimer);
@@ -3456,19 +3473,12 @@ function start() {
     toast.classList.add('show');
     toastTimer = setTimeout(() => {
       toast.classList.remove('show');
-      toastHideTimer = setTimeout(() => {
-        try {
-          if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
-            toast.hidePopover();
-          }
-        } catch { /* Ignore */ }
-        toast.hidden = true;
-      }, 220);
+      toastHideTimer = setTimeout(hideToast, 220);
     }, 1800);
   }
   notifyCleared = () => {
     const t = messages[document.documentElement.lang] || messages.en;
-    showToast(t.clearedToast);
+    showToast(t.clearedToast, true);
   };
   if (savePng) {
     savePng.onclick = () => {

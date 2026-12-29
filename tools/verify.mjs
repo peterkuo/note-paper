@@ -1278,3 +1278,5 @@ test('GitHub Actions CI workflow and smoke script exist', () => {
   assert.match(read('.github/workflows/verify.yml'), /node --test tools\/verify\.mjs/);
   assert.match(read('.github/workflows/verify.yml'), /node tools\/smoke\.mjs/);
 });
+
+import '../tests/constitution.test.mjs';
