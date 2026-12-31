@@ -55,7 +55,8 @@ const messages = {
     "updateFailed": "Update failed. Try again when online.",
     "eraser": "Eraser",
     "eraserWidth": "Eraser width",
-    "saveWarning": "Changes couldn’t be saved. Take a screenshot before leaving."
+    "saveWarning": "Changes couldn’t be saved. Take a screenshot before leaving.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -111,7 +112,8 @@ const messages = {
     "updateFailed": "更新失敗，請確認連線後再試。",
     "eraser": "橡皮擦",
     "eraserWidth": "橡皮擦寬度",
-    "saveWarning": "無法儲存變更，離開前請先截圖。"
+    "saveWarning": "無法儲存變更，離開前請先截圖。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -167,7 +169,8 @@ const messages = {
     "updateFailed": "更新失败，请检查网络后重试。",
     "eraser": "橡皮擦",
     "eraserWidth": "橡皮擦宽度",
-    "saveWarning": "无法保存更改，请在离开前截屏。"
+    "saveWarning": "无法保存更改，请在离开前截屏。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -223,7 +226,8 @@ const messages = {
     "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
     "eraser": "消しゴム",
     "eraserWidth": "消しゴムの幅",
-    "saveWarning": "変更を保存できません。閉じる前にスクリーンショットを撮ってください。"
+    "saveWarning": "変更を保存できません。閉じる前にスクリーンショットを撮ってください。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -279,7 +283,8 @@ const messages = {
     "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
     "eraser": "지우개",
     "eraserWidth": "지우개 너비",
-    "saveWarning": "변경 사항을 저장할 수 없습니다. 나가기 전에 화면을 캡처하세요."
+    "saveWarning": "변경 사항을 저장할 수 없습니다. 나가기 전에 화면을 캡처하세요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -335,7 +340,8 @@ const messages = {
     "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
     "eraser": "Borrador",
     "eraserWidth": "Ancho del borrador",
-    "saveWarning": "No se pudieron guardar los cambios. Haz una captura antes de salir."
+    "saveWarning": "No se pudieron guardar los cambios. Haz una captura antes de salir.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -391,7 +397,8 @@ const messages = {
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
     "eraser": "Borracha",
     "eraserWidth": "Largura da borracha",
-    "saveWarning": "Não foi possível salvar as alterações. Faça uma captura de tela antes de sair."
+    "saveWarning": "Não foi possível salvar as alterações. Faça uma captura de tela antes de sair.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -447,7 +454,8 @@ const messages = {
     "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
     "eraser": "Gomme",
     "eraserWidth": "Largeur de la gomme",
-    "saveWarning": "Modifications non enregistrées. Faites une capture d’écran avant de quitter."
+    "saveWarning": "Modifications non enregistrées. Faites une capture d’écran avant de quitter.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -503,7 +511,8 @@ const messages = {
     "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
     "eraser": "Radierer",
     "eraserWidth": "Breite des Radierers",
-    "saveWarning": "Änderungen konnten nicht gespeichert werden. Mache vor dem Schließen einen Screenshot."
+    "saveWarning": "Änderungen konnten nicht gespeichert werden. Mache vor dem Schließen einen Screenshot.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -559,7 +568,8 @@ const messages = {
     "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
     "eraser": "Gomma",
     "eraserWidth": "Larghezza della gomma",
-    "saveWarning": "Impossibile salvare le modifiche. Fai uno screenshot prima di uscire."
+    "saveWarning": "Impossibile salvare le modifiche. Fai uno screenshot prima di uscire.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -615,7 +625,8 @@ const messages = {
     "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
     "eraser": "Ластик",
     "eraserWidth": "Ширина ластика",
-    "saveWarning": "Не удалось сохранить изменения. Перед выходом сделайте снимок экрана."
+    "saveWarning": "Не удалось сохранить изменения. Перед выходом сделайте снимок экрана.",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -671,7 +682,8 @@ const messages = {
     "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
     "eraser": "Silgi",
     "eraserWidth": "Silgi genişliği",
-    "saveWarning": "Değişiklikler kaydedilemedi. Çıkmadan önce ekran görüntüsü alın."
+    "saveWarning": "Değişiklikler kaydedilemedi. Çıkmadan önce ekran görüntüsü alın.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -727,7 +739,8 @@ const messages = {
     "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
     "eraser": "ممحاة",
     "eraserWidth": "عرض الممحاة",
-    "saveWarning": "تعذّر حفظ التغييرات. التقط لقطة شاشة قبل المغادرة."
+    "saveWarning": "تعذّر حفظ التغييرات. التقط لقطة شاشة قبل المغادرة.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -783,7 +796,8 @@ const messages = {
     "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
     "eraser": "रबर",
     "eraserWidth": "रबर की चौड़ाई",
-    "saveWarning": "बदलाव सहेजे नहीं गए। जाने से पहले स्क्रीनशॉट लें।"
+    "saveWarning": "बदलाव सहेजे नहीं गए। जाने से पहले स्क्रीनशॉट लें।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -839,7 +853,8 @@ const messages = {
     "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     "eraser": "রাবার",
     "eraserWidth": "রাবারের প্রস্থ",
-    "saveWarning": "পরিবর্তন সংরক্ষণ করা যায়নি। বের হওয়ার আগে স্ক্রিনশট নিন।"
+    "saveWarning": "পরিবর্তন সংরক্ষণ করা যায়নি। বের হওয়ার আগে স্ক্রিনশট নিন।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -895,7 +910,8 @@ const messages = {
     "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
     "eraser": "Penghapus",
     "eraserWidth": "Lebar penghapus",
-    "saveWarning": "Perubahan tidak tersimpan. Ambil tangkapan layar sebelum keluar."
+    "saveWarning": "Perubahan tidak tersimpan. Ambil tangkapan layar sebelum keluar.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -951,7 +967,8 @@ const messages = {
     "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
     "eraser": "Tẩy",
     "eraserWidth": "Độ rộng của tẩy",
-    "saveWarning": "Không lưu được thay đổi. Hãy chụp màn hình trước khi thoát."
+    "saveWarning": "Không lưu được thay đổi. Hãy chụp màn hình trước khi thoát.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -1007,7 +1024,8 @@ const messages = {
     "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "eraser": "ยางลบ",
     "eraserWidth": "ความกว้างยางลบ",
-    "saveWarning": "บันทึกการเปลี่ยนแปลงไม่ได้ โปรดถ่ายภาพหน้าจอก่อนออก"
+    "saveWarning": "บันทึกการเปลี่ยนแปลงไม่ได้ โปรดถ่ายภาพหน้าจอก่อนออก",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
@@ -1026,7 +1044,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Eraser (hold for width)",
     "zoomFit": "Fit whole drawing or return to 100%",
     "moreApps": "Explore more apps by TaiOne ↗",
-    "moreAppsLabel": "Explore more apps by TaiOne (opens in a new tab)"
+    "moreAppsLabel": "Explore more apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "paperMode": "紙張模式",
@@ -1041,7 +1060,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "橡皮擦（長按調整寬度）",
     "zoomFit": "全覽整張圖或回到 100%",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開新分頁）"
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開新分頁）",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "paperMode": "纸张模式",
@@ -1056,7 +1076,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "橡皮擦（长按调整宽度）",
     "zoomFit": "全览整张图或回到 100%",
     "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）"
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "paperMode": "用紙モード",
@@ -1071,7 +1092,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "消しゴム（長押しで幅変更）",
     "zoomFit": "全体表示または100%に戻す",
     "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開きます）"
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開きます）",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "paperMode": "용지 모드",
@@ -1086,7 +1108,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "지우개(길게 눌러 너비 변경)",
     "zoomFit": "전체 보기 또는 100%로 돌아가기",
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
+    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "paperMode": "Papel",
@@ -1101,7 +1124,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Borrador (mantén pulsado para el ancho)",
     "zoomFit": "Ajustar todo el dibujo o volver al 100%",
     "moreApps": "Ver más aplicaciones de TaiOne ↗",
-    "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)"
+    "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "paperMode": "Papel",
@@ -1116,7 +1140,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Borracha (segure para mudar a largura)",
     "zoomFit": "Enquadrar todo o desenho ou voltar a 100%",
     "moreApps": "Ver outros aplicativos da TaiOne ↗",
-    "moreAppsLabel": "Ver outros aplicativos da TaiOne (abre em uma nova aba)"
+    "moreAppsLabel": "Ver outros aplicativos da TaiOne (abre em uma nova aba)",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "paperMode": "Papier",
@@ -1131,7 +1156,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Gomme (appui long pour la largeur)",
     "zoomFit": "Afficher tout le dessin ou revenir à 100 %",
     "moreApps": "Voir les autres applications de TaiOne ↗",
-    "moreAppsLabel": "Voir les autres applications de TaiOne (ouvre un nouvel onglet)"
+    "moreAppsLabel": "Voir les autres applications de TaiOne (ouvre un nouvel onglet)",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "paperMode": "Papier",
@@ -1146,7 +1172,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Radierer (gedrückt halten für Breite)",
     "zoomFit": "Alles anzeigen oder zurück zu 100 %",
     "moreApps": "Weitere Apps von TaiOne ansehen ↗",
-    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in neuem Tab)"
+    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in neuem Tab)",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "paperMode": "Foglio",
@@ -1161,7 +1188,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Gomma (tieni premuto per la larghezza)",
     "zoomFit": "Adatta tutto il disegno o torna al 100%",
     "moreApps": "Scopri altre app di TaiOne ↗",
-    "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
+    "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "paperMode": "Лист",
@@ -1176,7 +1204,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Ластик (удерживайте для ширины)",
     "zoomFit": "Показать весь рисунок или вернуть 100%",
     "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "paperMode": "Kâğıt",
@@ -1191,7 +1220,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Silgi (genişlik için basılı tutun)",
     "zoomFit": "Tüm çizimi sığdır veya %100’e dön",
     "moreApps": "TaiOne’un diğer uygulamalarına göz atın ↗",
-    "moreAppsLabel": "TaiOne’un diğer uygulamalarına göz atın (yeni sekmede açılır)"
+    "moreAppsLabel": "TaiOne’un diğer uygulamalarına göz atın (yeni sekmede açılır)",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "paperMode": "الورقة",
@@ -1206,7 +1236,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "ممحاة (اضغط مطولاً للعرض)",
     "zoomFit": "عرض الرسم كاملاً أو العودة إلى 100%",
     "moreApps": "استكشف تطبيقات TaiOne الأخرى ↗",
-    "moreAppsLabel": "استكشف تطبيقات TaiOne الأخرى (يفتح في علامة تبويب جديدة)"
+    "moreAppsLabel": "استكشف تطبيقات TaiOne الأخرى (يفتح في علامة تبويب جديدة)",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "paperMode": "कागज़",
@@ -1221,7 +1252,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "इरेज़र (चौड़ाई के लिए दबाए रखें)",
     "zoomFit": "पूरा चित्र फ़िट करें या 100% पर लौटें",
     "moreApps": "TaiOne के अन्य ऐप देखें ↗",
-    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "paperMode": "কাগজ",
@@ -1236,7 +1268,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "রাবার (প্রস্থের জন্য চেপে ধরুন)",
     "zoomFit": "পুরো ছবি দেখুন বা 100%-এ ফিরুন",
     "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
-    "moreAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+    "moreAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "paperMode": "Kertas",
@@ -1251,7 +1284,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Penghapus (tahan untuk lebar)",
     "zoomFit": "Tampilkan seluruh gambar atau kembali ke 100%",
     "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
-    "moreAppsLabel": "Lihat aplikasi TaiOne lainnya (buka di tab baru)"
+    "moreAppsLabel": "Lihat aplikasi TaiOne lainnya (buka di tab baru)",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "paperMode": "Giấy",
@@ -1266,7 +1300,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "Tẩy (nhấn giữ để đổi độ rộng)",
     "zoomFit": "Xem toàn bộ hình hoặc trở về 100%",
     "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
-    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)"
+    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "paperMode": "กระดาษ",
@@ -1281,7 +1316,8 @@ for (const [code, labels] of Object.entries({
     "eraserTool": "ยางลบ (กดค้างเพื่อปรับความกว้าง)",
     "zoomFit": "ดูภาพทั้งหมดหรือกลับเป็น 100%",
     "moreApps": "ดูแอปอื่นของ TaiOne ↗",
-    "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"
+    "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 })) Object.assign(messages[code], labels);
 
@@ -1291,109 +1327,127 @@ for (const [code, labels] of Object.entries({
     "redo": "Redo",
     "multiTitle": "Add multiple copies",
     "multiApple": "You can add Notepad to your Home Screen more than once from Safari—for example, one in Single page mode and another after switching to Zoomable canvas. Each icon keeps its own artwork, settings and separate sheet.",
-    "multiAndroid": "Multiple Chrome shortcuts in the same profile usually share one saved sheet and settings. A shortcut URL ending in #paper=zoomable opens directly in zoomable mode."
+    "multiAndroid": "Multiple Chrome shortcuts in the same profile usually share one saved sheet and settings. A shortcut URL ending in #paper=zoomable opens directly in zoomable mode.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "redo": "重做",
     "multiTitle": "在主畫面加入多份",
     "multiApple": "可在 Safari 重複加入主畫面：先以「一頁」模式加入一份，再切到「可伸縮畫布」加入第二份。兩份會使用不同圖示，且設定與手寫筆跡各自獨立保存。",
-    "multiAndroid": "同一個 Chrome 設定檔的多個捷徑通常共用設定與筆跡；若建立網址結尾為 #paper=zoomable 的捷徑，開啟時會直接進入可伸縮畫布。"
+    "multiAndroid": "同一個 Chrome 設定檔的多個捷徑通常共用設定與筆跡；若建立網址結尾為 #paper=zoomable 的捷徑，開啟時會直接進入可伸縮畫布。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "redo": "重做",
     "multiTitle": "在主屏幕添加多份",
     "multiApple": "可在 Safari 中重复添加到主屏幕：先以“单页”模式添加一份，再切换到“可伸缩画布”添加第二份。两个图标外观不同，设置和手写内容也各自独立保存。",
-    "multiAndroid": "同一个 Chrome 配置文件中的多个快捷方式通常共用设置和笔迹；使用 #paper=zoomable 结尾的链接创建快捷方式可直接以可伸缩画布打开。"
+    "multiAndroid": "同一个 Chrome 配置文件中的多个快捷方式通常共用设置和笔迹；使用 #paper=zoomable 结尾的链接创建快捷方式可直接以可伸缩画布打开。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "redo": "やり直し",
     "multiTitle": "ホーム画面に複数追加",
     "multiApple": "Safari から複数回ホーム画面に追加できます。たとえば「1ページ」で1つ追加し、「拡大縮小できる用紙」に切り替えてもう1つ追加すると、別のアイコンになり設定もメモも別々に保存されます。",
-    "multiAndroid": "同じ Chrome プロファイルの複数ショートカットは通常、設定とメモを共有します。URL の末尾に #paper=zoomable を付けると拡大縮小モードで開けます。"
+    "multiAndroid": "同じ Chrome プロファイルの複数ショートカットは通常、設定とメモを共有します。URL の末尾に #paper=zoomable を付けると拡大縮小モードで開けます。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "redo": "다시 실행",
     "multiTitle": "홈 화면에 여러 개 추가",
     "multiApple": "Safari에서 홈 화면에 여러 번 추가할 수 있어요. ‘한 페이지’로 하나를 추가한 뒤 ‘확대·축소 캔버스’로 바꿔 하나 더 추가하면 아이콘이 다르게 저장되고 설정과 메모도 따로 보관됩니다.",
-    "multiAndroid": "같은 Chrome 프로필의 여러 바로가기는 보통 설정과 메모를 공유합니다. 주소 끝에 #paper=zoomable을 붙인 바로가기는 확대·축소 모드로 열립니다."
+    "multiAndroid": "같은 Chrome 프로필의 여러 바로가기는 보통 설정과 메모를 공유합니다. 주소 끝에 #paper=zoomable을 붙인 바로가기는 확대·축소 모드로 열립니다.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "redo": "Rehacer",
     "multiTitle": "Añadir varias copias",
     "multiApple": "Puedes añadir la app varias veces desde Safari: por ejemplo, una en modo «Una página» y otra tras cambiar a «Lienzo ampliable». Cada icono conserva su propio diseño, ajustes y hoja independiente.",
-    "multiAndroid": "Varios accesos directos en el mismo perfil de Chrome suelen compartir los ajustes y la nota. Un enlace terminado en #paper=zoomable abre directamente el lienzo ampliable."
+    "multiAndroid": "Varios accesos directos en el mismo perfil de Chrome suelen compartir los ajustes y la nota. Un enlace terminado en #paper=zoomable abre directamente el lienzo ampliable.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "redo": "Refazer",
     "multiTitle": "Adicionar várias cópias",
     "multiApple": "Você pode adicionar à Tela de Início mais de uma vez pelo Safari: por exemplo, uma em “Página única” e outra após mudar para “Tela expansível”. Cada ícone mantém visual, ajustes e folha independentes.",
-    "multiAndroid": "Vários atalhos no mesmo perfil do Chrome costumam compartilhar ajustes e anotações. Um atalho com #paper=zoomable no fim do endereço abre direto no modo expansível."
+    "multiAndroid": "Vários atalhos no mesmo perfil do Chrome costumam compartilhar ajustes e anotações. Um atalho com #paper=zoomable no fim do endereço abre direto no modo expansível.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "redo": "Rétablir",
     "multiTitle": "Ajouter plusieurs copies",
     "multiApple": "Vous pouvez ajouter l’app plusieurs fois depuis Safari : une en « Page unique » et une autre après être passé en « Toile extensible ». Chaque icône garde son visuel, ses réglages et sa feuille séparée.",
-    "multiAndroid": "Plusieurs raccourcis dans un même profil Chrome partagent généralement les réglages et la note. Une URL terminée par #paper=zoomable s’ouvre directement en mode extensible."
+    "multiAndroid": "Plusieurs raccourcis dans un même profil Chrome partagent généralement les réglages et la note. Une URL terminée par #paper=zoomable s’ouvre directement en mode extensible.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "redo": "Wiederholen",
     "multiTitle": "Mehrere Kopien hinzufügen",
     "multiApple": "In Safari kannst du die App mehrmals zum Home-Bildschirm hinzufügen – etwa einmal als „Eine Seite“ und einmal nach dem Wechsel zu „Zoombare Fläche“. Jedes Symbol behält sein eigenes Icon, seine Einstellungen und ein eigenes Blatt.",
-    "multiAndroid": "Mehrere Chrome-Verknüpfungen im selben Profil teilen sich meist Einstellungen und Notiz. Eine URL mit #paper=zoomable öffnet direkt im zoombaren Modus."
+    "multiAndroid": "Mehrere Chrome-Verknüpfungen im selben Profil teilen sich meist Einstellungen und Notiz. Eine URL mit #paper=zoomable öffnet direkt im zoombaren Modus.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "redo": "Ripeti",
     "multiTitle": "Aggiungere più copie",
     "multiApple": "Puoi aggiungere l’app più volte da Safari: per esempio una in «Pagina singola» e un’altra dopo aver scelto «Tela espandibile». Ogni icona mantiene grafica, impostazioni e foglio separati.",
-    "multiAndroid": "Più collegamenti nello stesso profilo Chrome di solito condividono impostazioni e nota. Un link che termina con #paper=zoomable si apre direttamente in modalità espandibile."
+    "multiAndroid": "Più collegamenti nello stesso profilo Chrome di solito condividono impostazioni e nota. Un link che termina con #paper=zoomable si apre direttamente in modalità espandibile.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "redo": "Повторить",
     "multiTitle": "Несколько копий на экране",
     "multiApple": "В Safari можно добавить приложение на экран «Домой» несколько раз — например, в режиме «Одна страница», а затем переключиться на «Масштабируемый холст» и добавить ещё раз. У каждого значка будут свой вид, настройки и отдельный лист.",
-    "multiAndroid": "Несколько ярлыков в одном профиле Chrome обычно делят настройки и заметку. Ссылка с #paper=zoomable в конце открывает сразу масштабируемый режим."
+    "multiAndroid": "Несколько ярлыков в одном профиле Chrome обычно делят настройки и заметку. Ссылка с #paper=zoomable в конце открывает сразу масштабируемый режим.",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "redo": "Yinele",
     "multiTitle": "Birden fazla kopya ekleme",
     "multiApple": "Safari’den Ana Ekran’a birden fazla kez ekleyebilirsiniz; örneğin birini “Tek sayfa” modunda, diğerini “Yakınlaştırılabilir tuval”e geçtikten sonra. Her simge kendi görünümünü, ayarlarını ve ayrı sayfasını korur.",
-    "multiAndroid": "Aynı Chrome profilindeki birden fazla kısayol genelde aynı ayarları ve notu paylaşır. Sonu #paper=zoomable ile biten bir kısayol doğrudan yakınlaştırılabilir modda açılır."
+    "multiAndroid": "Aynı Chrome profilindeki birden fazla kısayol genelde aynı ayarları ve notu paylaşır. Sonu #paper=zoomable ile biten bir kısayol doğrudan yakınlaştırılabilir modda açılır.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "redo": "إعادة",
     "multiTitle": "إضافة عدة نسخ",
     "multiApple": "يمكنك الإضافة إلى الشاشة الرئيسية أكثر من مرة من Safari: مثلاً نسخة بوضع «صفحة واحدة» وأخرى بعد التبديل إلى «لوحة قابلة للتكبير». تحتفظ كل أيقونة بشكلها وإعداداتها وورقتها المستقلة.",
-    "multiAndroid": "تشترك الاختصارات المتعددة في ملف Chrome نفسه عادةً في الإعدادات والملاحظة. الرابط المنتهي بـ #paper=zoomable يفتح مباشرة بوضع اللوحة القابلة للتكبير."
+    "multiAndroid": "تشترك الاختصارات المتعددة في ملف Chrome نفسه عادةً في الإعدادات والملاحظة. الرابط المنتهي بـ #paper=zoomable يفتح مباشرة بوضع اللوحة القابلة للتكبير.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "redo": "फिर से करें",
     "multiTitle": "कई कॉपी जोड़ें",
     "multiApple": "आप Safari से होम स्क्रीन पर एक से ज़्यादा बार जोड़ सकते हैं—जैसे एक ‘एक पेज’ में और दूसरी ‘ज़ूम करने योग्य कैनवास’ चुनने के बाद। हर आइकन का अलग चित्र, सेटिंग और अलग शीट रहती है।",
-    "multiAndroid": "एक ही Chrome प्रोफ़ाइल में बने कई शॉर्टकट आम तौर पर सेटिंग और नोट साझा करते हैं। #paper=zoomable पर समाप्त होने वाला लिंक सीधे ज़ूम मोड में खुलता है।"
+    "multiAndroid": "एक ही Chrome प्रोफ़ाइल में बने कई शॉर्टकट आम तौर पर सेटिंग और नोट साझा करते हैं। #paper=zoomable पर समाप्त होने वाला लिंक सीधे ज़ूम मोड में खुलता है।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "redo": "পুনরায় করুন",
     "multiTitle": "একাধিক কপি যোগ করুন",
     "multiApple": "Safari থেকে হোম স্ক্রিনে একাধিকবার যোগ করা যায়—যেমন একবার “এক পাতা” মোডে, আরেকবার “জুমযোগ্য ক্যানভাস” চালু করে। প্রতিটি আইকনের আলাদা ছবি, সেটিং ও আলাদা নোট থাকে।",
-    "multiAndroid": "একই Chrome প্রোফাইলের একাধিক শর্টকাট সাধারণত একই সেটিং ও নোট ভাগ করে। #paper=zoomable যুক্ত লিংক সরাসরি জুম মোডে খোলে।"
+    "multiAndroid": "একই Chrome প্রোফাইলের একাধিক শর্টকাট সাধারণত একই সেটিং ও নোট ভাগ করে। #paper=zoomable যুক্ত লিংক সরাসরি জুম মোডে খোলে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "redo": "Ulangi",
     "multiTitle": "Tambah beberapa salinan",
     "multiApple": "Anda bisa menambahkan ke Layar Utama lebih dari sekali dari Safari—misalnya satu dalam mode “Satu halaman” dan satu lagi setelah beralih ke “Kanvas dapat diperbesar”. Tiap ikon punya tampilan, pengaturan, dan lembar terpisah.",
-    "multiAndroid": "Beberapa pintasan di profil Chrome yang sama biasanya berbagi pengaturan dan catatan. Tautan berakhiran #paper=zoomable langsung membuka mode kanvas dapat diperbesar."
+    "multiAndroid": "Beberapa pintasan di profil Chrome yang sama biasanya berbagi pengaturan dan catatan. Tautan berakhiran #paper=zoomable langsung membuka mode kanvas dapat diperbesar.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "redo": "Làm lại",
     "multiTitle": "Thêm nhiều bản sao",
     "multiApple": "Bạn có thể thêm vào Màn hình chính nhiều lần từ Safari—ví dụ một bản ở chế độ “Một trang” và bản khác sau khi chuyển sang “Khung vẽ thu phóng”. Mỗi biểu tượng có hình riêng, cài đặt riêng và tờ giấy riêng.",
-    "multiAndroid": "Nhiều lối tắt trong cùng hồ sơ Chrome thường dùng chung cài đặt và ghi chú. Liên kết có đuôi #paper=zoomable sẽ mở thẳng ở chế độ khung vẽ thu phóng."
+    "multiAndroid": "Nhiều lối tắt trong cùng hồ sơ Chrome thường dùng chung cài đặt và ghi chú. Liên kết có đuôi #paper=zoomable sẽ mở thẳng ở chế độ khung vẽ thu phóng.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "redo": "ทำซ้ำ",
     "multiTitle": "เพิ่มหลายชุดบนหน้าจอโฮม",
     "multiApple": "คุณสามารถเพิ่มลงหน้าจอโฮมจาก Safari ได้มากกว่าหนึ่งครั้ง เช่น แบบ “หน้าเดียว” หนึ่งไอคอน และสลับเป็น “กระดาษย่อขยายได้” แล้วเพิ่มอีกไอคอน แต่ละไอคอนจะมีภาพ การตั้งค่า และกระดาษแยกจากกัน",
-    "multiAndroid": "ทางลัดหลายอันในโปรไฟล์ Chrome เดียวกันมักใช้การตั้งค่าและโน้ตร่วมกัน ลิงก์ที่ลงท้ายด้วย #paper=zoomable จะเปิดในโหมดกระดาษย่อขยายได้ทันที"
+    "multiAndroid": "ทางลัดหลายอันในโปรไฟล์ Chrome เดียวกันมักใช้การตั้งค่าและโน้ตร่วมกัน ลิงก์ที่ลงท้ายด้วย #paper=zoomable จะเปิดในโหมดกระดาษย่อขยายได้ทันที",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 })) Object.assign(messages[code], labels);
 
@@ -1431,7 +1485,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Show all versions",
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
-    "pastUnavailable": "Connect to the internet and reopen version history to retry."
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "pastTitle": "歷史版本",
@@ -1442,7 +1497,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "顯示全部版本",
     "pastLoading": "載入中…",
     "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。"
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "pastTitle": "历史版本",
@@ -1453,7 +1509,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "显示全部版本",
     "pastLoading": "正在加载…",
     "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。"
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "pastTitle": "バージョン履歴",
@@ -1464,7 +1521,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "すべてのバージョンを表示",
     "pastLoading": "読み込み中…",
     "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。"
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "pastTitle": "버전 기록",
@@ -1475,7 +1533,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "모든 버전 표시",
     "pastLoading": "불러오는 중…",
     "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요."
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "pastTitle": "Historial de versiones",
@@ -1486,7 +1545,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Ver todas las versiones",
     "pastLoading": "Cargando…",
     "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial."
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "pastTitle": "Histórico de versões",
@@ -1497,7 +1557,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Ver todas as versões",
     "pastLoading": "Carregando…",
     "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente."
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "pastTitle": "Historique des versions",
@@ -1508,7 +1569,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Voir toutes les versions",
     "pastLoading": "Chargement…",
     "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique."
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "pastTitle": "Versionsverlauf",
@@ -1519,7 +1581,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Alle Versionen anzeigen",
     "pastLoading": "Wird geladen…",
     "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut."
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "pastTitle": "Cronologia versioni",
@@ -1530,7 +1593,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Mostra tutte le versioni",
     "pastLoading": "Caricamento…",
     "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia."
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "pastTitle": "История версий",
@@ -1541,7 +1605,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Все версии",
     "pastLoading": "Загрузка…",
     "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий."
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "pastTitle": "Sürüm geçmişi",
@@ -1552,7 +1617,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Tüm sürümleri göster",
     "pastLoading": "Yükleniyor…",
     "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın."
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "pastTitle": "سجل الإصدارات",
@@ -1563,7 +1629,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "عرض كل الإصدارات",
     "pastLoading": "جارٍ التحميل…",
     "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا."
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "pastTitle": "संस्करण इतिहास",
@@ -1574,7 +1641,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "सभी संस्करण दिखाएँ",
     "pastLoading": "लोड हो रहा है…",
     "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।"
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "pastTitle": "সংস্করণের ইতিহাস",
@@ -1585,7 +1653,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "সব সংস্করণ দেখুন",
     "pastLoading": "লোড হচ্ছে…",
     "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।"
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "pastTitle": "Riwayat versi",
@@ -1596,7 +1665,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Tampilkan semua versi",
     "pastLoading": "Memuat…",
     "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi."
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "pastTitle": "Lịch sử phiên bản",
@@ -1607,7 +1677,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Hiện tất cả phiên bản",
     "pastLoading": "Đang tải…",
     "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản."
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "pastTitle": "ประวัติเวอร์ชัน",
@@ -1618,7 +1689,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "แสดงทุกเวอร์ชัน",
     "pastLoading": "กำลังโหลด…",
     "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 })) Object.assign(messages[code],labels);
 
@@ -1631,7 +1703,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "Could not copy automatically. Copy this link:",
     "errorNotice": "Something went wrong. Your saved note has not been cleared.",
     "reloadApp": "Reload",
-    "resetSettings": "Reset settings"
+    "resetSettings": "Reset settings",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "shareApp": "分享這個工具",
@@ -1640,7 +1713,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "無法自動複製，請手動複製網址：",
     "errorNotice": "發生預期外錯誤，你的便條內容未受清除。",
     "reloadApp": "重新載入",
-    "resetSettings": "重設設定"
+    "resetSettings": "重設設定",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "shareApp": "分享这个工具",
@@ -1649,7 +1723,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "无法自动复制，请手动复制网址：",
     "errorNotice": "发生意外错误，你的便条内容未被清除。",
     "reloadApp": "重新加载",
-    "resetSettings": "重置设置"
+    "resetSettings": "重置设置",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "shareApp": "このアプリを共有",
@@ -1658,7 +1733,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "自動コピーできません。次のリンクをコピーしてください：",
     "errorNotice": "予期しないエラーが発生しました。保存されたメモは消えていません。",
     "reloadApp": "再読み込み",
-    "resetSettings": "設定をリセット"
+    "resetSettings": "設定をリセット",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "shareApp": "이 앱 공유",
@@ -1667,7 +1743,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "자동 복사할 수 없습니다. 아래 링크를 복사하세요:",
     "errorNotice": "예기치 않은 오류가 발생했습니다. 저장된 메모는 지워지지 않았습니다.",
     "reloadApp": "새로고침",
-    "resetSettings": "설정 초기화"
+    "resetSettings": "설정 초기화",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "shareApp": "Compartir esta app",
@@ -1676,7 +1753,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "No se pudo copiar automáticamente. Copia este enlace:",
     "errorNotice": "Ocurrió un error. Tu nota guardada no se ha borrado.",
     "reloadApp": "Recargar",
-    "resetSettings": "Restablecer ajustes"
+    "resetSettings": "Restablecer ajustes",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "shareApp": "Compartilhar este app",
@@ -1685,7 +1763,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "Não foi possível copiar automaticamente. Copie este link:",
     "errorNotice": "Ocorreu um erro inesperado. Sua nota salva não foi apagada.",
     "reloadApp": "Recarregar",
-    "resetSettings": "Redefinir ajustes"
+    "resetSettings": "Redefinir ajustes",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "shareApp": "Partager cette app",
@@ -1694,7 +1773,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "Copie automatique impossible. Copiez ce lien :",
     "errorNotice": "Une erreur est survenue. Votre note enregistrée n’a pas été effacée.",
     "reloadApp": "Recharger",
-    "resetSettings": "Réinitialiser les réglages"
+    "resetSettings": "Réinitialiser les réglages",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "shareApp": "Diese App teilen",
@@ -1703,7 +1783,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "Automatisches Kopieren nicht möglich. Bitte Link kopieren:",
     "errorNotice": "Ein Fehler ist aufgetreten. Deine gespeicherte Notiz wurde nicht gelöscht.",
     "reloadApp": "Neu laden",
-    "resetSettings": "Einstellungen zurücksetzen"
+    "resetSettings": "Einstellungen zurücksetzen",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "shareApp": "Condividi questa app",
@@ -1712,7 +1793,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "Impossibile copiare automaticamente. Copia questo link:",
     "errorNotice": "Si è verificato un errore. La tua nota salvata non è stata cancellata.",
     "reloadApp": "Ricarica",
-    "resetSettings": "Ripristina impostazioni"
+    "resetSettings": "Ripristina impostazioni",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "shareApp": "Поделиться приложением",
@@ -1721,7 +1803,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "Не удалось скопировать автоматически. Скопируйте ссылку:",
     "errorNotice": "Произошла ошибка. Сохранённая заметка не удалена.",
     "reloadApp": "Перезагрузить",
-    "resetSettings": "Сбросить настройки"
+    "resetSettings": "Сбросить настройки",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "shareApp": "Bu uygulamayı paylaş",
@@ -1730,7 +1813,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "Otomatik kopyalanamadı. Bu bağlantıyı kopyalayın:",
     "errorNotice": "Beklenmeyen bir hata oluştu. Kayıtlı notunuz silinmedi.",
     "reloadApp": "Yeniden yükle",
-    "resetSettings": "Ayarları sıfırla"
+    "resetSettings": "Ayarları sıfırla",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "shareApp": "مشاركة هذا التطبيق",
@@ -1739,7 +1823,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "تعذر النسخ تلقائيًا. انسخ هذا الرابط:",
     "errorNotice": "حدث خطأ غير متوقع. لم تُحذف ملاحظتك المحفوظة.",
     "reloadApp": "إعادة التحميل",
-    "resetSettings": "إعادة ضبط الإعدادات"
+    "resetSettings": "إعادة ضبط الإعدادات",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "shareApp": "यह ऐप शेयर करें",
@@ -1748,7 +1833,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "अपने-आप कॉपी नहीं हो सका। यह लिंक कॉपी करें:",
     "errorNotice": "कोई त्रुटि हुई। आपका सहेजा गया नोट मिटाया नहीं गया है।",
     "reloadApp": "फिर से लोड करें",
-    "resetSettings": "सेटिंग रीसेट करें"
+    "resetSettings": "सेटिंग रीसेट करें",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "shareApp": "এই অ্যাপটি শেয়ার করুন",
@@ -1757,7 +1843,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "স্বয়ংক্রিয়ভাবে কপি করা যায়নি। এই লিংকটি কপি করুন:",
     "errorNotice": "একটি ত্রুটি ঘটেছে। আপনার সংরক্ষিত নোট মুছে যায়নি।",
     "reloadApp": "পুনরায় লোড করুন",
-    "resetSettings": "সেটিংস রিসেট করুন"
+    "resetSettings": "সেটিংস রিসেট করুন",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "shareApp": "Bagikan aplikasi ini",
@@ -1766,7 +1853,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "Tidak dapat menyalin otomatis. Salin tautan ini:",
     "errorNotice": "Terjadi kesalahan. Catatan tersimpan Anda tidak dihapus.",
     "reloadApp": "Muat ulang",
-    "resetSettings": "Atur ulang setelan"
+    "resetSettings": "Atur ulang setelan",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "shareApp": "Chia sẻ ứng dụng này",
@@ -1775,7 +1863,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "Không thể tự sao chép. Hãy sao chép liên kết này:",
     "errorNotice": "Đã xảy ra lỗi. Ghi chú đã lưu của bạn chưa bị xóa.",
     "reloadApp": "Tải lại",
-    "resetSettings": "Đặt lại cài đặt"
+    "resetSettings": "Đặt lại cài đặt",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "shareApp": "แชร์แอปนี้",
@@ -1784,7 +1873,8 @@ for (const [code, labels] of Object.entries({
     "shareCopyFailed": "คัดลอกอัตโนมัติไม่ได้ โปรดคัดลอกลิงก์นี้:",
     "errorNotice": "เกิดข้อผิดพลาด โน้ตที่บันทึกไว้ยังไม่ถูกลบ",
     "reloadApp": "โหลดใหม่",
-    "resetSettings": "รีเซ็ตการตั้งค่า"
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 })) Object.assign(messages[code], labels);
 
@@ -1796,7 +1886,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Write with one finger · Two fingers or right-click to erase",
     "emptyHintZoom": "Write with one finger · Pinch to zoom and pan",
     "clearedToast": "Sheet cleared. Tap undo within 3 seconds to restore.",
-    "undoStroke": "Undo last stroke"
+    "undoStroke": "Undo last stroke",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "savePng": "另存便條圖片 (PNG)",
@@ -1804,7 +1895,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "單指書寫 · 兩指或右鍵擦除",
     "emptyHintZoom": "單指書寫 · 兩指縮放平移",
     "clearedToast": "已清空便條，3 秒內可按左上角復原。",
-    "undoStroke": "復原上一筆"
+    "undoStroke": "復原上一筆",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "savePng": "另存便条图片 (PNG)",
@@ -1812,7 +1904,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "单指书写 · 双指或右键擦除",
     "emptyHintZoom": "单指书写 · 双指缩放平移",
     "clearedToast": "已清空便条，3 秒内可点左上角撤销。",
-    "undoStroke": "撤销上一笔"
+    "undoStroke": "撤销上一笔",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "savePng": "メモを PNG で保存",
@@ -1820,7 +1913,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "1本指で書く · 2本指または右ドラッグで消す",
     "emptyHintZoom": "1本指で書く · 2本指で拡大・移動",
     "clearedToast": "消去しました。3秒以内に左上の矢印で戻せます。",
-    "undoStroke": "1画戻す"
+    "undoStroke": "1画戻す",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "savePng": "PNG 이미지로 저장",
@@ -1828,7 +1922,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "한 손가락으로 쓰기 · 두 손가락 또는 우클릭으로 지우기",
     "emptyHintZoom": "한 손가락으로 쓰기 · 두 손가락으로 확대·이동",
     "clearedToast": "메모를 지웠습니다. 3초 안에 왼쪽 위 버튼으로 복원하세요.",
-    "undoStroke": "이전 획 실행 취소"
+    "undoStroke": "이전 획 실행 취소",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "savePng": "Guardar nota como PNG",
@@ -1836,7 +1931,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Escribe con un dedo · Dos dedos o clic derecho para borrar",
     "emptyHintZoom": "Escribe con un dedo · Pellizca para acercar y mover",
     "clearedToast": "Hoja borrada. Toca deshacer en 3 segundos para restaurar.",
-    "undoStroke": "Deshacer último trazo"
+    "undoStroke": "Deshacer último trazo",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "savePng": "Salvar nota como PNG",
@@ -1844,7 +1940,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Escreva com um dedo · Dois dedos ou botão direito para apagar",
     "emptyHintZoom": "Escreva com um dedo · Pinça para zoom e mover",
     "clearedToast": "Folha limpa. Toque em desfazer em 3 segundos para restaurar.",
-    "undoStroke": "Desfazer último traço"
+    "undoStroke": "Desfazer último traço",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "savePng": "Enregistrer en PNG",
@@ -1852,7 +1949,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Écrire à un doigt · Deux doigts ou clic droit pour effacer",
     "emptyHintZoom": "Écrire à un doigt · Pincer pour zoomer et déplacer",
     "clearedToast": "Feuille effacée. Touchez annuler sous 3 secondes pour restaurer.",
-    "undoStroke": "Annuler le dernier trait"
+    "undoStroke": "Annuler le dernier trait",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "savePng": "Notiz als PNG speichern",
@@ -1860,7 +1958,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Mit einem Finger schreiben · Zwei Finger oder Rechtsklick zum Radieren",
     "emptyHintZoom": "Mit einem Finger schreiben · Mit zwei Fingern zoomen & verschieben",
     "clearedToast": "Blatt geleert. Innerhalb von 3 Sekunden rückgängig machen.",
-    "undoStroke": "Letzten Strich rückgängig machen"
+    "undoStroke": "Letzten Strich rückgängig machen",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "savePng": "Salva nota come PNG",
@@ -1868,7 +1967,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Scrivi con un dito · Due dita o tasto destro per cancellare",
     "emptyHintZoom": "Scrivi con un dito · Pizzica per zoomare e spostare",
     "clearedToast": "Foglio svuotato. Tocca annulla entro 3 secondi per ripristinare.",
-    "undoStroke": "Annulla ultimo tratto"
+    "undoStroke": "Annulla ultimo tratto",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "savePng": "Сохранить заметку в PNG",
@@ -1876,7 +1976,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Пишите одним пальцем · Два пальца или правая кнопка — ластик",
     "emptyHintZoom": "Пишите одним пальцем · Два пальца — масштаб и сдвиг",
     "clearedToast": "Лист очищен. Нажмите отмену в течение 3 секунд, чтобы вернуть.",
-    "undoStroke": "Отменить последний штрих"
+    "undoStroke": "Отменить последний штрих",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "savePng": "Notu PNG olarak kaydet",
@@ -1884,7 +1985,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Tek parmakla yaz · Silmek için iki parmak veya sağ tık",
     "emptyHintZoom": "Tek parmakla yaz · Yakınlaştırmak ve kaydırmak için iki parmak",
     "clearedToast": "Sayfa temizlendi. Geri almak için 3 saniye içinde dokunun.",
-    "undoStroke": "Son çizgiyi geri al"
+    "undoStroke": "Son çizgiyi geri al",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "savePng": "حفظ الملاحظة كصورة PNG",
@@ -1892,7 +1994,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "اكتب بإصبع واحد · إصبعان أو الزر الأيمن للمسح",
     "emptyHintZoom": "اكتب بإصبع واحد · إصبعان للتكبير والتحريك",
     "clearedToast": "تم مسح الورقة. اضغط تراجع خلال 3 ثوانٍ للاستعادة.",
-    "undoStroke": "تراجع عن آخر خط"
+    "undoStroke": "تراجع عن آخر خط",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "savePng": "नोट PNG के रूप में सहेजें",
@@ -1900,7 +2003,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "एक उंगली से लिखें · मिटाने के लिए दो उंगलियाँ या राइट-क्लिक",
     "emptyHintZoom": "एक उंगली से लिखें · ज़ूम और पैन के लिए दो उंगलियाँ",
     "clearedToast": "पन्ना साफ़ हुआ। 3 सेकंड में पहले जैसा करने के लिए अनडू दबाएँ।",
-    "undoStroke": "आखिरी रेखा वापस लें"
+    "undoStroke": "आखिरी रेखा वापस लें",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "savePng": "PNG হিসেবে নোট সংরক্ষণ করুন",
@@ -1908,7 +2012,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "এক আঙুলে লিখুন · মুছতে দুই আঙুল বা রাইট-ক্লিক",
     "emptyHintZoom": "এক আঙুলে লিখুন · জুম ও সরাতে দুই আঙুল",
     "clearedToast": "পাতা মুছে ফেলা হয়েছে। ৩ সেকেন্ডের মধ্যে পূর্বাবস্থায় ফেরান।",
-    "undoStroke": "শেষ দাগ বাতিল করুন"
+    "undoStroke": "শেষ দাগ বাতিল করুন",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "savePng": "Simpan catatan sebagai PNG",
@@ -1916,7 +2021,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Tulis dengan satu jari · Dua jari atau klik kanan untuk menghapus",
     "emptyHintZoom": "Tulis dengan satu jari · Cubit untuk perbesar & geser",
     "clearedToast": "Halaman dibersihkan. Ketuk urungkan dalam 3 detik untuk memulihkan.",
-    "undoStroke": "Urungkan goresan terakhir"
+    "undoStroke": "Urungkan goresan terakhir",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "savePng": "Lưu ghi chú dạng PNG",
@@ -1924,7 +2030,8 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "Viết bằng một ngón · Hai ngón hoặc chuột phải để tẩy",
     "emptyHintZoom": "Viết bằng một ngón · Chụm hai ngón để thu phóng và kéo",
     "clearedToast": "Đã xóa trang. Nhấn hoàn tác trong 3 giây để khôi phục.",
-    "undoStroke": "Hoàn tác nét vừa vẽ"
+    "undoStroke": "Hoàn tác nét vừa vẽ",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "savePng": "บันทึกโน้ตเป็น PNG",
@@ -1932,6 +2039,7 @@ for (const [code, labels] of Object.entries({
     "emptyHintFixed": "เขียนด้วยนิ้วเดียว · สองนิ้วหรือคลิกขวาเพื่อลบ",
     "emptyHintZoom": "เขียนด้วยนิ้วเดียว · ใช้สองนิ้วย่อขยายและเลื่อน",
     "clearedToast": "ล้างกระดาษแล้ว แตะเลิกทำภายใน 3 วินาทีเพื่อกู้คืน",
-    "undoStroke": "เลิกทำเส้นล่าสุด"
+    "undoStroke": "เลิกทำเส้นล่าสุด",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 })) Object.assign(messages[code], labels);

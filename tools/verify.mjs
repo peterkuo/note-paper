@@ -46,7 +46,7 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  const withoutMoreApps = html.replace(/<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/"[^>]*>/g, '');
+  const withoutMoreApps = html.replace(/<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/"[^>]*>/g, '').replace(/<a\b[^>]*id="feedback"[^>]*href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/[^"]*"[^>]*>[^<]*<\/a>/g, '');
   assert.doesNotMatch(withoutMoreApps, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
